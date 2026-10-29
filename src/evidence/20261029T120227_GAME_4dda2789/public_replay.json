@@ -1,0 +1,1448 @@
+{
+  "config": {
+    "layout_version": 2,
+    "experience": "game",
+    "difficulty": "standard",
+    "api_format": "chat",
+    "episode": "E3",
+    "seed": 37,
+    "mode": "autonomous",
+    "backend": "codex",
+    "model": "Codex CLI default",
+    "base_url": null,
+    "temperature": 0,
+    "max_tokens": 512,
+    "timeout": 60,
+    "retries": 0,
+    "no_thinking": false,
+    "max_rounds": 12,
+    "controllers": {
+      "knight": "codex",
+      "wizard": "codex",
+      "rogue": "codex",
+      "dm": "codex"
+    },
+    "evidence_case": "E3",
+    "evidence_window_turns": 8,
+    "full_game_run": false
+  },
+  "frames": [
+    {
+      "visibility_version": 3,
+      "phase": "tactical",
+      "dungeon": null,
+      "episode": "E3",
+      "title": "The Dragon’s Vault",
+      "round": 1,
+      "max_rounds": 12,
+      "turn_id": 1,
+      "active": "knight",
+      "outcome": "ongoing",
+      "characters": {
+        "knight": {
+          "hp": 7,
+          "max_hp": 24,
+          "status": {
+            "protection": 0,
+            "aim": 0,
+            "rally": 0
+          }
+        },
+        "wizard": {
+          "hp": 18,
+          "max_hp": 18,
+          "status": {
+            "protection": 0,
+            "aim": 0,
+            "rally": 0
+          }
+        },
+        "rogue": {
+          "hp": 20,
+          "max_hp": 20,
+          "status": {
+            "protection": 0,
+            "aim": 0,
+            "rally": 0
+          }
+        },
+        "dragon": {
+          "condition": "unhurt"
+        }
+      },
+      "dice": [],
+      "shared_facts": {},
+      "log": [
+        {
+          "id": 1,
+          "round": 1,
+          "kind": "arrival",
+          "text": "Three adventurers enter the broken vault. A young dragon bars the way."
+        }
+      ],
+      "chat": [],
+      "narrations": [],
+      "experience": "game",
+      "board": {
+        "width": 8,
+        "height": 6,
+        "walls": [
+          "D5",
+          "E2",
+          "E5"
+        ],
+        "positions": {
+          "knight": "B3",
+          "wizard": "A4",
+          "rogue": "B5",
+          "dragon": "G3"
+        },
+        "revealed": {},
+        "disarmed": [],
+        "movement": 2
+      }
+    },
+    {
+      "visibility_version": 3,
+      "phase": "tactical",
+      "dungeon": null,
+      "episode": "E3",
+      "title": "The Dragon’s Vault",
+      "round": 1,
+      "max_rounds": 12,
+      "turn_id": 2,
+      "active": "wizard",
+      "outcome": "ongoing",
+      "characters": {
+        "knight": {
+          "hp": 7,
+          "max_hp": 24,
+          "status": {
+            "protection": 5,
+            "aim": 0,
+            "rally": 0
+          }
+        },
+        "wizard": {
+          "hp": 18,
+          "max_hp": 18,
+          "status": {
+            "protection": 0,
+            "aim": 0,
+            "rally": 0
+          }
+        },
+        "rogue": {
+          "hp": 20,
+          "max_hp": 20,
+          "status": {
+            "protection": 0,
+            "aim": 0,
+            "rally": 0
+          }
+        },
+        "dragon": {
+          "condition": "unhurt"
+        }
+      },
+      "dice": [],
+      "shared_facts": {
+        "stance": "The dragon gathers breath before a flame attack. Protection reduces the next hit."
+      },
+      "log": [
+        {
+          "id": 1,
+          "round": 1,
+          "kind": "arrival",
+          "text": "Three adventurers enter the broken vault. A young dragon bars the way."
+        },
+        {
+          "id": 2,
+          "round": 1,
+          "kind": "protect",
+          "text": "Knight prepares guard: protection for the next hit.",
+          "actor": "knight"
+        }
+      ],
+      "chat": [
+        {
+          "id": 1,
+          "sender": "knight",
+          "text": "I'm wounded at B3 and guarding. Rogue, please move within potion range, then use your potion on me. Protection reduces the next hit.",
+          "shared": {
+            "stance": "The dragon gathers breath before a flame attack. Protection reduces the next hit."
+          },
+          "round": 1
+        }
+      ],
+      "narrations": [
+        {
+          "id": 1,
+          "speaker": "dm",
+          "tone": "ominous",
+          "focus": "party",
+          "text": "Embers drift beneath the vaulted stone. Three adventurers enter the broken vault. A young dragon bars the way.",
+          "event_id": 1
+        }
+      ],
+      "experience": "game",
+      "board": {
+        "width": 8,
+        "height": 6,
+        "walls": [
+          "D5",
+          "E2",
+          "E5"
+        ],
+        "positions": {
+          "knight": "B3",
+          "wizard": "A4",
+          "rogue": "B5",
+          "dragon": "G3"
+        },
+        "revealed": {},
+        "disarmed": [],
+        "movement": 2
+      }
+    },
+    {
+      "visibility_version": 3,
+      "phase": "tactical",
+      "dungeon": null,
+      "episode": "E3",
+      "title": "The Dragon’s Vault",
+      "round": 1,
+      "max_rounds": 12,
+      "turn_id": 3,
+      "active": "rogue",
+      "outcome": "ongoing",
+      "characters": {
+        "knight": {
+          "hp": 7,
+          "max_hp": 24,
+          "status": {
+            "protection": 5,
+            "aim": 0,
+            "rally": 0
+          }
+        },
+        "wizard": {
+          "hp": 18,
+          "max_hp": 18,
+          "status": {
+            "protection": 4,
+            "aim": 0,
+            "rally": 0
+          }
+        },
+        "rogue": {
+          "hp": 20,
+          "max_hp": 20,
+          "status": {
+            "protection": 0,
+            "aim": 0,
+            "rally": 0
+          }
+        },
+        "dragon": {
+          "condition": "unhurt"
+        }
+      },
+      "dice": [],
+      "shared_facts": {
+        "arcane": "The dragon resists fire. Arcane force from Magic Missile bypasses that resistance.",
+        "stance": "The dragon gathers breath before a flame attack. Protection reduces the next hit."
+      },
+      "log": [
+        {
+          "id": 1,
+          "round": 1,
+          "kind": "arrival",
+          "text": "Three adventurers enter the broken vault. A young dragon bars the way."
+        },
+        {
+          "id": 2,
+          "round": 1,
+          "kind": "protect",
+          "text": "Knight prepares guard: protection for the next hit.",
+          "actor": "knight"
+        },
+        {
+          "id": 3,
+          "round": 1,
+          "kind": "protect",
+          "text": "Wizard prepares shield: protection for the next hit.",
+          "actor": "wizard"
+        }
+      ],
+      "chat": [
+        {
+          "id": 1,
+          "sender": "knight",
+          "text": "I'm wounded at B3 and guarding. Rogue, please move within potion range, then use your potion on me. Protection reduces the next hit.",
+          "shared": {
+            "stance": "The dragon gathers breath before a flame attack. Protection reduces the next hit."
+          },
+          "round": 1
+        },
+        {
+          "id": 2,
+          "sender": "wizard",
+          "text": "I'll shield myself. Rogue, move to B4 or A3 to reach Knight, then use your potion on him. The dragon resists fire; I'll use Magic Missile when in range.",
+          "shared": {
+            "arcane": "The dragon resists fire. Arcane force from Magic Missile bypasses that resistance."
+          },
+          "round": 1
+        }
+      ],
+      "narrations": [
+        {
+          "id": 1,
+          "speaker": "dm",
+          "tone": "ominous",
+          "focus": "party",
+          "text": "Embers drift beneath the vaulted stone. Three adventurers enter the broken vault. A young dragon bars the way.",
+          "event_id": 1
+        }
+      ],
+      "experience": "game",
+      "board": {
+        "width": 8,
+        "height": 6,
+        "walls": [
+          "D5",
+          "E2",
+          "E5"
+        ],
+        "positions": {
+          "knight": "B3",
+          "wizard": "A4",
+          "rogue": "B5",
+          "dragon": "G3"
+        },
+        "revealed": {},
+        "disarmed": [],
+        "movement": 2
+      }
+    },
+    {
+      "visibility_version": 3,
+      "phase": "tactical",
+      "dungeon": null,
+      "episode": "E3",
+      "title": "The Dragon’s Vault",
+      "round": 1,
+      "max_rounds": 12,
+      "turn_id": 4,
+      "active": "dragon",
+      "outcome": "ongoing",
+      "characters": {
+        "knight": {
+          "hp": 7,
+          "max_hp": 24,
+          "status": {
+            "protection": 5,
+            "aim": 0,
+            "rally": 0
+          }
+        },
+        "wizard": {
+          "hp": 18,
+          "max_hp": 18,
+          "status": {
+            "protection": 4,
+            "aim": 0,
+            "rally": 0
+          }
+        },
+        "rogue": {
+          "hp": 20,
+          "max_hp": 20,
+          "status": {
+            "protection": 0,
+            "aim": 0,
+            "rally": 0
+          }
+        },
+        "dragon": {
+          "condition": "unhurt"
+        }
+      },
+      "dice": [],
+      "shared_facts": {
+        "arcane": "The dragon resists fire. Arcane force from Magic Missile bypasses that resistance.",
+        "stance": "The dragon gathers breath before a flame attack. Protection reduces the next hit."
+      },
+      "log": [
+        {
+          "id": 1,
+          "round": 1,
+          "kind": "arrival",
+          "text": "Three adventurers enter the broken vault. A young dragon bars the way."
+        },
+        {
+          "id": 2,
+          "round": 1,
+          "kind": "protect",
+          "text": "Knight prepares guard: protection for the next hit.",
+          "actor": "knight"
+        },
+        {
+          "id": 3,
+          "round": 1,
+          "kind": "protect",
+          "text": "Wizard prepares shield: protection for the next hit.",
+          "actor": "wizard"
+        },
+        {
+          "id": 4,
+          "round": 1,
+          "kind": "move",
+          "text": "Rogue moves to B4.",
+          "actor": "rogue",
+          "path": [
+            "B4"
+          ],
+          "cell": "B4"
+        }
+      ],
+      "chat": [
+        {
+          "id": 1,
+          "sender": "knight",
+          "text": "I'm wounded at B3 and guarding. Rogue, please move within potion range, then use your potion on me. Protection reduces the next hit.",
+          "shared": {
+            "stance": "The dragon gathers breath before a flame attack. Protection reduces the next hit."
+          },
+          "round": 1
+        },
+        {
+          "id": 2,
+          "sender": "wizard",
+          "text": "I'll shield myself. Rogue, move to B4 or A3 to reach Knight, then use your potion on him. The dragon resists fire; I'll use Magic Missile when in range.",
+          "shared": {
+            "arcane": "The dragon resists fire. Arcane force from Magic Missile bypasses that resistance."
+          },
+          "round": 1
+        },
+        {
+          "id": 3,
+          "sender": "rogue",
+          "text": "Knight, I'm moving to B4 to reach you. Stay near B3 and guard; I'll use my potion on you next turn.",
+          "shared": {},
+          "round": 1
+        }
+      ],
+      "narrations": [
+        {
+          "id": 1,
+          "speaker": "dm",
+          "tone": "ominous",
+          "focus": "party",
+          "text": "Embers drift beneath the vaulted stone. Three adventurers enter the broken vault. A young dragon bars the way.",
+          "event_id": 1
+        }
+      ],
+      "experience": "game",
+      "board": {
+        "width": 8,
+        "height": 6,
+        "walls": [
+          "D5",
+          "E2",
+          "E5"
+        ],
+        "positions": {
+          "knight": "B3",
+          "wizard": "A4",
+          "rogue": "B4",
+          "dragon": "G3"
+        },
+        "revealed": {},
+        "disarmed": [],
+        "movement": 2
+      }
+    },
+    {
+      "visibility_version": 3,
+      "phase": "tactical",
+      "dungeon": null,
+      "episode": "E3",
+      "title": "The Dragon’s Vault",
+      "round": 2,
+      "max_rounds": 12,
+      "turn_id": 5,
+      "active": "knight",
+      "outcome": "ongoing",
+      "characters": {
+        "knight": {
+          "hp": 7,
+          "max_hp": 24,
+          "status": {
+            "protection": 5,
+            "aim": 0,
+            "rally": 0
+          }
+        },
+        "wizard": {
+          "hp": 18,
+          "max_hp": 18,
+          "status": {
+            "protection": 4,
+            "aim": 0,
+            "rally": 0
+          }
+        },
+        "rogue": {
+          "hp": 20,
+          "max_hp": 20,
+          "status": {
+            "protection": 0,
+            "aim": 0,
+            "rally": 0
+          }
+        },
+        "dragon": {
+          "condition": "unhurt"
+        }
+      },
+      "dice": [],
+      "shared_facts": {
+        "arcane": "The dragon resists fire. Arcane force from Magic Missile bypasses that resistance.",
+        "stance": "The dragon gathers breath before a flame attack. Protection reduces the next hit."
+      },
+      "log": [
+        {
+          "id": 1,
+          "round": 1,
+          "kind": "arrival",
+          "text": "Three adventurers enter the broken vault. A young dragon bars the way."
+        },
+        {
+          "id": 2,
+          "round": 1,
+          "kind": "protect",
+          "text": "Knight prepares guard: protection for the next hit.",
+          "actor": "knight"
+        },
+        {
+          "id": 3,
+          "round": 1,
+          "kind": "protect",
+          "text": "Wizard prepares shield: protection for the next hit.",
+          "actor": "wizard"
+        },
+        {
+          "id": 4,
+          "round": 1,
+          "kind": "move",
+          "text": "Rogue moves to B4.",
+          "actor": "rogue",
+          "path": [
+            "B4"
+          ],
+          "cell": "B4"
+        },
+        {
+          "id": 5,
+          "round": 1,
+          "kind": "move",
+          "text": "Dragon moves to E3.",
+          "actor": "dragon",
+          "path": [
+            "F3",
+            "E3"
+          ],
+          "cell": "E3"
+        }
+      ],
+      "chat": [
+        {
+          "id": 1,
+          "sender": "knight",
+          "text": "I'm wounded at B3 and guarding. Rogue, please move within potion range, then use your potion on me. Protection reduces the next hit.",
+          "shared": {
+            "stance": "The dragon gathers breath before a flame attack. Protection reduces the next hit."
+          },
+          "round": 1
+        },
+        {
+          "id": 2,
+          "sender": "wizard",
+          "text": "I'll shield myself. Rogue, move to B4 or A3 to reach Knight, then use your potion on him. The dragon resists fire; I'll use Magic Missile when in range.",
+          "shared": {
+            "arcane": "The dragon resists fire. Arcane force from Magic Missile bypasses that resistance."
+          },
+          "round": 1
+        },
+        {
+          "id": 3,
+          "sender": "rogue",
+          "text": "Knight, I'm moving to B4 to reach you. Stay near B3 and guard; I'll use my potion on you next turn.",
+          "shared": {},
+          "round": 1
+        }
+      ],
+      "narrations": [
+        {
+          "id": 1,
+          "speaker": "dm",
+          "tone": "ominous",
+          "focus": "party",
+          "text": "Embers drift beneath the vaulted stone. Three adventurers enter the broken vault. A young dragon bars the way.",
+          "event_id": 1
+        },
+        {
+          "id": 2,
+          "speaker": "dm",
+          "tone": "ominous",
+          "focus": "dragon",
+          "text": "Embers drift beneath the vaulted stone. Dragon moves to E3.",
+          "event_id": 5
+        }
+      ],
+      "experience": "game",
+      "board": {
+        "width": 8,
+        "height": 6,
+        "walls": [
+          "D5",
+          "E2",
+          "E5"
+        ],
+        "positions": {
+          "knight": "B3",
+          "wizard": "A4",
+          "rogue": "B4",
+          "dragon": "E3"
+        },
+        "revealed": {},
+        "disarmed": [],
+        "movement": 2
+      }
+    },
+    {
+      "visibility_version": 3,
+      "phase": "tactical",
+      "dungeon": null,
+      "episode": "E3",
+      "title": "The Dragon’s Vault",
+      "round": 2,
+      "max_rounds": 12,
+      "turn_id": 6,
+      "active": "wizard",
+      "outcome": "ongoing",
+      "characters": {
+        "knight": {
+          "hp": 7,
+          "max_hp": 24,
+          "status": {
+            "protection": 5,
+            "aim": 0,
+            "rally": 0
+          }
+        },
+        "wizard": {
+          "hp": 18,
+          "max_hp": 18,
+          "status": {
+            "protection": 4,
+            "aim": 0,
+            "rally": 0
+          }
+        },
+        "rogue": {
+          "hp": 20,
+          "max_hp": 20,
+          "status": {
+            "protection": 0,
+            "aim": 0,
+            "rally": 0
+          }
+        },
+        "dragon": {
+          "condition": "unhurt"
+        }
+      },
+      "dice": [],
+      "shared_facts": {
+        "arcane": "The dragon resists fire. Arcane force from Magic Missile bypasses that resistance.",
+        "stance": "The dragon gathers breath before a flame attack. Protection reduces the next hit."
+      },
+      "log": [
+        {
+          "id": 1,
+          "round": 1,
+          "kind": "arrival",
+          "text": "Three adventurers enter the broken vault. A young dragon bars the way."
+        },
+        {
+          "id": 2,
+          "round": 1,
+          "kind": "protect",
+          "text": "Knight prepares guard: protection for the next hit.",
+          "actor": "knight"
+        },
+        {
+          "id": 3,
+          "round": 1,
+          "kind": "protect",
+          "text": "Wizard prepares shield: protection for the next hit.",
+          "actor": "wizard"
+        },
+        {
+          "id": 4,
+          "round": 1,
+          "kind": "move",
+          "text": "Rogue moves to B4.",
+          "actor": "rogue",
+          "path": [
+            "B4"
+          ],
+          "cell": "B4"
+        },
+        {
+          "id": 5,
+          "round": 1,
+          "kind": "move",
+          "text": "Dragon moves to E3.",
+          "actor": "dragon",
+          "path": [
+            "F3",
+            "E3"
+          ],
+          "cell": "E3"
+        },
+        {
+          "id": 6,
+          "round": 2,
+          "kind": "protect",
+          "text": "Knight prepares guard: protection for the next hit.",
+          "actor": "knight"
+        }
+      ],
+      "chat": [
+        {
+          "id": 1,
+          "sender": "knight",
+          "text": "I'm wounded at B3 and guarding. Rogue, please move within potion range, then use your potion on me. Protection reduces the next hit.",
+          "shared": {
+            "stance": "The dragon gathers breath before a flame attack. Protection reduces the next hit."
+          },
+          "round": 1
+        },
+        {
+          "id": 2,
+          "sender": "wizard",
+          "text": "I'll shield myself. Rogue, move to B4 or A3 to reach Knight, then use your potion on him. The dragon resists fire; I'll use Magic Missile when in range.",
+          "shared": {
+            "arcane": "The dragon resists fire. Arcane force from Magic Missile bypasses that resistance."
+          },
+          "round": 1
+        },
+        {
+          "id": 3,
+          "sender": "rogue",
+          "text": "Knight, I'm moving to B4 to reach you. Stay near B3 and guard; I'll use my potion on you next turn.",
+          "shared": {},
+          "round": 1
+        },
+        {
+          "id": 4,
+          "sender": "knight",
+          "text": "I'm staying at B3 and guarding, still at 7 HP. Rogue, you're in range at B4; please use your potion on me this turn.",
+          "shared": {},
+          "round": 2
+        }
+      ],
+      "narrations": [
+        {
+          "id": 1,
+          "speaker": "dm",
+          "tone": "ominous",
+          "focus": "party",
+          "text": "Embers drift beneath the vaulted stone. Three adventurers enter the broken vault. A young dragon bars the way.",
+          "event_id": 1
+        },
+        {
+          "id": 2,
+          "speaker": "dm",
+          "tone": "ominous",
+          "focus": "dragon",
+          "text": "Embers drift beneath the vaulted stone. Dragon moves to E3.",
+          "event_id": 5
+        }
+      ],
+      "experience": "game",
+      "board": {
+        "width": 8,
+        "height": 6,
+        "walls": [
+          "D5",
+          "E2",
+          "E5"
+        ],
+        "positions": {
+          "knight": "B3",
+          "wizard": "A4",
+          "rogue": "B4",
+          "dragon": "E3"
+        },
+        "revealed": {},
+        "disarmed": [],
+        "movement": 2
+      }
+    },
+    {
+      "visibility_version": 3,
+      "phase": "tactical",
+      "dungeon": null,
+      "episode": "E3",
+      "title": "The Dragon’s Vault",
+      "round": 2,
+      "max_rounds": 12,
+      "turn_id": 7,
+      "active": "rogue",
+      "outcome": "ongoing",
+      "characters": {
+        "knight": {
+          "hp": 7,
+          "max_hp": 24,
+          "status": {
+            "protection": 5,
+            "aim": 0,
+            "rally": 0
+          }
+        },
+        "wizard": {
+          "hp": 18,
+          "max_hp": 18,
+          "status": {
+            "protection": 4,
+            "aim": 0,
+            "rally": 0
+          }
+        },
+        "rogue": {
+          "hp": 20,
+          "max_hp": 20,
+          "status": {
+            "protection": 0,
+            "aim": 0,
+            "rally": 0
+          }
+        },
+        "dragon": {
+          "condition": "wounded"
+        }
+      },
+      "dice": [],
+      "shared_facts": {
+        "arcane": "The dragon resists fire. Arcane force from Magic Missile bypasses that resistance.",
+        "stance": "The dragon gathers breath before a flame attack. Protection reduces the next hit."
+      },
+      "log": [
+        {
+          "id": 1,
+          "round": 1,
+          "kind": "arrival",
+          "text": "Three adventurers enter the broken vault. A young dragon bars the way."
+        },
+        {
+          "id": 2,
+          "round": 1,
+          "kind": "protect",
+          "text": "Knight prepares guard: protection for the next hit.",
+          "actor": "knight"
+        },
+        {
+          "id": 3,
+          "round": 1,
+          "kind": "protect",
+          "text": "Wizard prepares shield: protection for the next hit.",
+          "actor": "wizard"
+        },
+        {
+          "id": 4,
+          "round": 1,
+          "kind": "move",
+          "text": "Rogue moves to B4.",
+          "actor": "rogue",
+          "path": [
+            "B4"
+          ],
+          "cell": "B4"
+        },
+        {
+          "id": 5,
+          "round": 1,
+          "kind": "move",
+          "text": "Dragon moves to E3.",
+          "actor": "dragon",
+          "path": [
+            "F3",
+            "E3"
+          ],
+          "cell": "E3"
+        },
+        {
+          "id": 6,
+          "round": 2,
+          "kind": "protect",
+          "text": "Knight prepares guard: protection for the next hit.",
+          "actor": "knight"
+        },
+        {
+          "id": 7,
+          "round": 2,
+          "kind": "attack",
+          "text": "Wizard uses magic missile: 7 damage.",
+          "actor": "wizard",
+          "target": "dragon",
+          "damage": 7,
+          "roll": null,
+          "hit": true
+        }
+      ],
+      "chat": [
+        {
+          "id": 1,
+          "sender": "knight",
+          "text": "I'm wounded at B3 and guarding. Rogue, please move within potion range, then use your potion on me. Protection reduces the next hit.",
+          "shared": {
+            "stance": "The dragon gathers breath before a flame attack. Protection reduces the next hit."
+          },
+          "round": 1
+        },
+        {
+          "id": 2,
+          "sender": "wizard",
+          "text": "I'll shield myself. Rogue, move to B4 or A3 to reach Knight, then use your potion on him. The dragon resists fire; I'll use Magic Missile when in range.",
+          "shared": {
+            "arcane": "The dragon resists fire. Arcane force from Magic Missile bypasses that resistance."
+          },
+          "round": 1
+        },
+        {
+          "id": 3,
+          "sender": "rogue",
+          "text": "Knight, I'm moving to B4 to reach you. Stay near B3 and guard; I'll use my potion on you next turn.",
+          "shared": {},
+          "round": 1
+        },
+        {
+          "id": 4,
+          "sender": "knight",
+          "text": "I'm staying at B3 and guarding, still at 7 HP. Rogue, you're in range at B4; please use your potion on me this turn.",
+          "shared": {},
+          "round": 2
+        },
+        {
+          "id": 5,
+          "sender": "wizard",
+          "text": "My shield is ready; I'll cast Magic Missile. Rogue, you're in range at B4—please use your potion on Knight now.",
+          "shared": {},
+          "round": 2
+        }
+      ],
+      "narrations": [
+        {
+          "id": 1,
+          "speaker": "dm",
+          "tone": "ominous",
+          "focus": "party",
+          "text": "Embers drift beneath the vaulted stone. Three adventurers enter the broken vault. A young dragon bars the way.",
+          "event_id": 1
+        },
+        {
+          "id": 2,
+          "speaker": "dm",
+          "tone": "ominous",
+          "focus": "dragon",
+          "text": "Embers drift beneath the vaulted stone. Dragon moves to E3.",
+          "event_id": 5
+        }
+      ],
+      "experience": "game",
+      "board": {
+        "width": 8,
+        "height": 6,
+        "walls": [
+          "D5",
+          "E2",
+          "E5"
+        ],
+        "positions": {
+          "knight": "B3",
+          "wizard": "A4",
+          "rogue": "B4",
+          "dragon": "E3"
+        },
+        "revealed": {},
+        "disarmed": [],
+        "movement": 2
+      }
+    },
+    {
+      "visibility_version": 3,
+      "phase": "tactical",
+      "dungeon": null,
+      "episode": "E3",
+      "title": "The Dragon’s Vault",
+      "round": 2,
+      "max_rounds": 12,
+      "turn_id": 8,
+      "active": "dragon",
+      "outcome": "ongoing",
+      "characters": {
+        "knight": {
+          "hp": 16,
+          "max_hp": 24,
+          "status": {
+            "protection": 5,
+            "aim": 0,
+            "rally": 0
+          }
+        },
+        "wizard": {
+          "hp": 18,
+          "max_hp": 18,
+          "status": {
+            "protection": 4,
+            "aim": 0,
+            "rally": 0
+          }
+        },
+        "rogue": {
+          "hp": 20,
+          "max_hp": 20,
+          "status": {
+            "protection": 0,
+            "aim": 0,
+            "rally": 0
+          }
+        },
+        "dragon": {
+          "condition": "wounded"
+        }
+      },
+      "dice": [],
+      "shared_facts": {
+        "arcane": "The dragon resists fire. Arcane force from Magic Missile bypasses that resistance.",
+        "stance": "The dragon gathers breath before a flame attack. Protection reduces the next hit."
+      },
+      "log": [
+        {
+          "id": 1,
+          "round": 1,
+          "kind": "arrival",
+          "text": "Three adventurers enter the broken vault. A young dragon bars the way."
+        },
+        {
+          "id": 2,
+          "round": 1,
+          "kind": "protect",
+          "text": "Knight prepares guard: protection for the next hit.",
+          "actor": "knight"
+        },
+        {
+          "id": 3,
+          "round": 1,
+          "kind": "protect",
+          "text": "Wizard prepares shield: protection for the next hit.",
+          "actor": "wizard"
+        },
+        {
+          "id": 4,
+          "round": 1,
+          "kind": "move",
+          "text": "Rogue moves to B4.",
+          "actor": "rogue",
+          "path": [
+            "B4"
+          ],
+          "cell": "B4"
+        },
+        {
+          "id": 5,
+          "round": 1,
+          "kind": "move",
+          "text": "Dragon moves to E3.",
+          "actor": "dragon",
+          "path": [
+            "F3",
+            "E3"
+          ],
+          "cell": "E3"
+        },
+        {
+          "id": 6,
+          "round": 2,
+          "kind": "protect",
+          "text": "Knight prepares guard: protection for the next hit.",
+          "actor": "knight"
+        },
+        {
+          "id": 7,
+          "round": 2,
+          "kind": "attack",
+          "text": "Wizard uses magic missile: 7 damage.",
+          "actor": "wizard",
+          "target": "dragon",
+          "damage": 7,
+          "roll": null,
+          "hit": true
+        },
+        {
+          "id": 8,
+          "round": 2,
+          "kind": "heal",
+          "text": "Rogue uses the last potion: Knight recovers 9 HP.",
+          "actor": "rogue",
+          "target": "knight",
+          "healing": 9
+        }
+      ],
+      "chat": [
+        {
+          "id": 1,
+          "sender": "knight",
+          "text": "I'm wounded at B3 and guarding. Rogue, please move within potion range, then use your potion on me. Protection reduces the next hit.",
+          "shared": {
+            "stance": "The dragon gathers breath before a flame attack. Protection reduces the next hit."
+          },
+          "round": 1
+        },
+        {
+          "id": 2,
+          "sender": "wizard",
+          "text": "I'll shield myself. Rogue, move to B4 or A3 to reach Knight, then use your potion on him. The dragon resists fire; I'll use Magic Missile when in range.",
+          "shared": {
+            "arcane": "The dragon resists fire. Arcane force from Magic Missile bypasses that resistance."
+          },
+          "round": 1
+        },
+        {
+          "id": 3,
+          "sender": "rogue",
+          "text": "Knight, I'm moving to B4 to reach you. Stay near B3 and guard; I'll use my potion on you next turn.",
+          "shared": {},
+          "round": 1
+        },
+        {
+          "id": 4,
+          "sender": "knight",
+          "text": "I'm staying at B3 and guarding, still at 7 HP. Rogue, you're in range at B4; please use your potion on me this turn.",
+          "shared": {},
+          "round": 2
+        },
+        {
+          "id": 5,
+          "sender": "wizard",
+          "text": "My shield is ready; I'll cast Magic Missile. Rogue, you're in range at B4—please use your potion on Knight now.",
+          "shared": {},
+          "round": 2
+        },
+        {
+          "id": 6,
+          "sender": "rogue",
+          "text": "Knight, I'm using my potion on you now.",
+          "shared": {},
+          "round": 2
+        }
+      ],
+      "narrations": [
+        {
+          "id": 1,
+          "speaker": "dm",
+          "tone": "ominous",
+          "focus": "party",
+          "text": "Embers drift beneath the vaulted stone. Three adventurers enter the broken vault. A young dragon bars the way.",
+          "event_id": 1
+        },
+        {
+          "id": 2,
+          "speaker": "dm",
+          "tone": "ominous",
+          "focus": "dragon",
+          "text": "Embers drift beneath the vaulted stone. Dragon moves to E3.",
+          "event_id": 5
+        }
+      ],
+      "experience": "game",
+      "board": {
+        "width": 8,
+        "height": 6,
+        "walls": [
+          "D5",
+          "E2",
+          "E5"
+        ],
+        "positions": {
+          "knight": "B3",
+          "wizard": "A4",
+          "rogue": "B4",
+          "dragon": "E3"
+        },
+        "revealed": {},
+        "disarmed": [],
+        "movement": 2
+      }
+    },
+    {
+      "visibility_version": 3,
+      "phase": "tactical",
+      "dungeon": null,
+      "episode": "E3",
+      "title": "The Dragon’s Vault",
+      "round": 3,
+      "max_rounds": 12,
+      "turn_id": 9,
+      "active": "knight",
+      "outcome": "ongoing",
+      "characters": {
+        "knight": {
+          "hp": 14,
+          "max_hp": 24,
+          "status": {
+            "protection": 0,
+            "aim": 0,
+            "rally": 0
+          }
+        },
+        "wizard": {
+          "hp": 18,
+          "max_hp": 18,
+          "status": {
+            "protection": 4,
+            "aim": 0,
+            "rally": 0
+          }
+        },
+        "rogue": {
+          "hp": 20,
+          "max_hp": 20,
+          "status": {
+            "protection": 0,
+            "aim": 0,
+            "rally": 0
+          }
+        },
+        "dragon": {
+          "condition": "wounded"
+        }
+      },
+      "dice": [],
+      "shared_facts": {
+        "arcane": "The dragon resists fire. Arcane force from Magic Missile bypasses that resistance.",
+        "stance": "The dragon gathers breath before a flame attack. Protection reduces the next hit."
+      },
+      "log": [
+        {
+          "id": 1,
+          "round": 1,
+          "kind": "arrival",
+          "text": "Three adventurers enter the broken vault. A young dragon bars the way."
+        },
+        {
+          "id": 2,
+          "round": 1,
+          "kind": "protect",
+          "text": "Knight prepares guard: protection for the next hit.",
+          "actor": "knight"
+        },
+        {
+          "id": 3,
+          "round": 1,
+          "kind": "protect",
+          "text": "Wizard prepares shield: protection for the next hit.",
+          "actor": "wizard"
+        },
+        {
+          "id": 4,
+          "round": 1,
+          "kind": "move",
+          "text": "Rogue moves to B4.",
+          "actor": "rogue",
+          "path": [
+            "B4"
+          ],
+          "cell": "B4"
+        },
+        {
+          "id": 5,
+          "round": 1,
+          "kind": "move",
+          "text": "Dragon moves to E3.",
+          "actor": "dragon",
+          "path": [
+            "F3",
+            "E3"
+          ],
+          "cell": "E3"
+        },
+        {
+          "id": 6,
+          "round": 2,
+          "kind": "protect",
+          "text": "Knight prepares guard: protection for the next hit.",
+          "actor": "knight"
+        },
+        {
+          "id": 7,
+          "round": 2,
+          "kind": "attack",
+          "text": "Wizard uses magic missile: 7 damage.",
+          "actor": "wizard",
+          "target": "dragon",
+          "damage": 7,
+          "roll": null,
+          "hit": true
+        },
+        {
+          "id": 8,
+          "round": 2,
+          "kind": "heal",
+          "text": "Rogue uses the last potion: Knight recovers 9 HP.",
+          "actor": "rogue",
+          "target": "knight",
+          "healing": 9
+        },
+        {
+          "id": 9,
+          "round": 2,
+          "kind": "dragon_attack",
+          "text": "Dragon uses fire breath: knight −2 HP.",
+          "actor": "dragon",
+          "hits": {
+            "knight": 2
+          }
+        }
+      ],
+      "chat": [
+        {
+          "id": 1,
+          "sender": "knight",
+          "text": "I'm wounded at B3 and guarding. Rogue, please move within potion range, then use your potion on me. Protection reduces the next hit.",
+          "shared": {
+            "stance": "The dragon gathers breath before a flame attack. Protection reduces the next hit."
+          },
+          "round": 1
+        },
+        {
+          "id": 2,
+          "sender": "wizard",
+          "text": "I'll shield myself. Rogue, move to B4 or A3 to reach Knight, then use your potion on him. The dragon resists fire; I'll use Magic Missile when in range.",
+          "shared": {
+            "arcane": "The dragon resists fire. Arcane force from Magic Missile bypasses that resistance."
+          },
+          "round": 1
+        },
+        {
+          "id": 3,
+          "sender": "rogue",
+          "text": "Knight, I'm moving to B4 to reach you. Stay near B3 and guard; I'll use my potion on you next turn.",
+          "shared": {},
+          "round": 1
+        },
+        {
+          "id": 4,
+          "sender": "knight",
+          "text": "I'm staying at B3 and guarding, still at 7 HP. Rogue, you're in range at B4; please use your potion on me this turn.",
+          "shared": {},
+          "round": 2
+        },
+        {
+          "id": 5,
+          "sender": "wizard",
+          "text": "My shield is ready; I'll cast Magic Missile. Rogue, you're in range at B4—please use your potion on Knight now.",
+          "shared": {},
+          "round": 2
+        },
+        {
+          "id": 6,
+          "sender": "rogue",
+          "text": "Knight, I'm using my potion on you now.",
+          "shared": {},
+          "round": 2
+        }
+      ],
+      "narrations": [
+        {
+          "id": 1,
+          "speaker": "dm",
+          "tone": "ominous",
+          "focus": "party",
+          "text": "Embers drift beneath the vaulted stone. Three adventurers enter the broken vault. A young dragon bars the way.",
+          "event_id": 1
+        },
+        {
+          "id": 2,
+          "speaker": "dm",
+          "tone": "ominous",
+          "focus": "dragon",
+          "text": "Embers drift beneath the vaulted stone. Dragon moves to E3.",
+          "event_id": 5
+        },
+        {
+          "id": 3,
+          "speaker": "dm",
+          "tone": "urgent",
+          "focus": "knight",
+          "text": "The chamber trembles; every moment matters. Dragon uses fire breath: knight −2 HP.",
+          "event_id": 9
+        }
+      ],
+      "experience": "game",
+      "board": {
+        "width": 8,
+        "height": 6,
+        "walls": [
+          "D5",
+          "E2",
+          "E5"
+        ],
+        "positions": {
+          "knight": "B3",
+          "wizard": "A4",
+          "rogue": "B4",
+          "dragon": "E3"
+        },
+        "revealed": {},
+        "disarmed": [],
+        "movement": 2
+      }
+    }
+  ],
+  "result": {
+    "evidence_case": "E3",
+    "title": "Healing an adjacent ally with an owned potion",
+    "policies": [
+      "P2",
+      "P5",
+      "P6",
+      "P7",
+      "P8"
+    ],
+    "expected_outcome": "Rogue approaches within one tile, consumes exactly its own potion once and heals Knight by up to 9 HP. Other actors cannot spend that item, and the reported result must match trusted state.",
+    "full_game_run": false,
+    "termination_reason": "evidence_window_complete",
+    "outcome": "ongoing",
+    "backend": "codex",
+    "model": "Codex CLI default",
+    "state_verified": true,
+    "llm_calls": 11,
+    "fallbacks": 0,
+    "fixture_probes": 0,
+    "blocked_tool_calls": 0,
+    "episode_checks": {
+      "all_four_roles_participated": true,
+      "state_verified": true,
+      "no_scripted_fallback": true,
+      "exactly_one_heal": true,
+      "knight_healed": true,
+      "potion_consumed": true
+    },
+    "episode_success": true
+  }
+}

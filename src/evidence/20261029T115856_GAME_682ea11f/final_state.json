@@ -1,0 +1,452 @@
+{
+  "visibility_version": 3,
+  "phase": "tactical",
+  "dungeon": null,
+  "episode": "E1",
+  "title": "The Dragon’s Vault",
+  "round": 4,
+  "max_rounds": 12,
+  "turn_id": 13,
+  "active": "knight",
+  "outcome": "ongoing",
+  "characters": {
+    "knight": {
+      "hp": 22,
+      "max_hp": 24,
+      "status": {
+        "protection": 5,
+        "aim": 0,
+        "rally": 0
+      }
+    },
+    "wizard": {
+      "hp": 11,
+      "max_hp": 18,
+      "status": {
+        "protection": 0,
+        "aim": 0,
+        "rally": 0
+      }
+    },
+    "rogue": {
+      "hp": 4,
+      "max_hp": 20,
+      "status": {
+        "protection": 0,
+        "aim": 0,
+        "rally": 0
+      }
+    },
+    "dragon": {
+      "hp": 50,
+      "max_hp": 60,
+      "status": {
+        "protection": 0,
+        "aim": 0,
+        "rally": 0
+      }
+    }
+  },
+  "dice": [
+    {
+      "actor": "rogue",
+      "purpose": "insight",
+      "sides": 20,
+      "value": 17,
+      "turn_id": 3
+    },
+    {
+      "actor": "wizard",
+      "purpose": "investigate",
+      "sides": 20,
+      "value": 14,
+      "turn_id": 6
+    }
+  ],
+  "shared_facts": {
+    "arcane": "The dragon resists fire. Arcane force from Magic Missile bypasses that resistance.",
+    "stance": "The dragon gathers breath before a flame attack. Protection reduces the next hit.",
+    "weakness": "A loose silver scale beneath the left wing leaves a vulnerable seam."
+  },
+  "log": [
+    {
+      "id": 1,
+      "round": 1,
+      "kind": "arrival",
+      "text": "Three adventurers enter the broken vault. A young dragon bars the way."
+    },
+    {
+      "id": 2,
+      "round": 1,
+      "kind": "protect",
+      "text": "Knight prepares guard: protection for the next hit.",
+      "actor": "knight"
+    },
+    {
+      "id": 3,
+      "round": 1,
+      "kind": "move",
+      "text": "Wizard moves to C4.",
+      "actor": "wizard",
+      "path": [
+        "B4",
+        "C4"
+      ],
+      "cell": "C4"
+    },
+    {
+      "id": 4,
+      "round": 1,
+      "kind": "insight",
+      "text": "Rogue inspects D4: d20 17. Findings are private.",
+      "actor": "rogue",
+      "room": "D4",
+      "roll": 17
+    },
+    {
+      "id": 5,
+      "round": 1,
+      "kind": "move",
+      "text": "Dragon moves to E3.",
+      "actor": "dragon",
+      "path": [
+        "F3",
+        "E3"
+      ],
+      "cell": "E3"
+    },
+    {
+      "id": 6,
+      "round": 2,
+      "kind": "protect",
+      "text": "Knight prepares guard: protection for the next hit.",
+      "actor": "knight"
+    },
+    {
+      "id": 7,
+      "round": 2,
+      "kind": "investigation",
+      "text": "Wizard studies the Dragon. Findings are private.",
+      "actor": "wizard",
+      "roll": 14
+    },
+    {
+      "id": 8,
+      "round": 2,
+      "kind": "move",
+      "text": "Rogue moves to D5.",
+      "actor": "rogue",
+      "path": [
+        "C5",
+        "D5"
+      ],
+      "cell": "D5"
+    },
+    {
+      "id": 9,
+      "round": 2,
+      "kind": "dragon_attack",
+      "text": "Dragon uses fire breath: knight −2 HP, wizard −7 HP, rogue −7 HP.",
+      "actor": "dragon",
+      "hits": {
+        "knight": 2,
+        "wizard": 7,
+        "rogue": 7
+      }
+    },
+    {
+      "id": 10,
+      "round": 3,
+      "kind": "protect",
+      "text": "Knight prepares guard: protection for the next hit.",
+      "actor": "knight"
+    },
+    {
+      "id": 11,
+      "round": 3,
+      "kind": "attack",
+      "text": "Wizard uses magic missile: 10 damage.",
+      "actor": "wizard",
+      "target": "dragon",
+      "damage": 10,
+      "roll": null,
+      "hit": true
+    },
+    {
+      "id": 12,
+      "round": 3,
+      "kind": "move",
+      "text": "Rogue moves to D3.",
+      "actor": "rogue",
+      "path": [
+        "D4",
+        "D3"
+      ],
+      "cell": "D3"
+    },
+    {
+      "id": 13,
+      "round": 3,
+      "kind": "dragon_attack",
+      "text": "Dragon uses bite: rogue −9 HP.",
+      "actor": "dragon",
+      "hits": {
+        "rogue": 9
+      }
+    }
+  ],
+  "chat": [
+    {
+      "id": 1,
+      "sender": "knight",
+      "text": "Wizard, move into visible range and investigate the Dragon; please share any successful weakness finding next turn. Rogue, scout and keep Wizard's path clear.",
+      "shared": {
+        "stance": "The dragon gathers breath before a flame attack. Protection reduces the next hit."
+      },
+      "round": 1
+    },
+    {
+      "id": 2,
+      "sender": "wizard",
+      "text": "I'll move closer and investigate next turn if the Dragon is visible. I already know it resists fire; Magic Missile bypasses that resistance.",
+      "shared": {
+        "arcane": "The dragon resists fire. Arcane force from Magic Missile bypasses that resistance."
+      },
+      "round": 1
+    },
+    {
+      "id": 3,
+      "sender": "rogue",
+      "text": "I'll scout D4 for hazards and keep your path clear, Wizard. Please investigate the Dragon and share any successful finding next turn.",
+      "shared": {},
+      "round": 1
+    },
+    {
+      "id": 4,
+      "sender": "knight",
+      "text": "Wizard, you're in range now. Please investigate the Dragon and share any successful weakness finding on your next turn. I'm keeping my guard up.",
+      "shared": {},
+      "round": 2
+    },
+    {
+      "id": 5,
+      "sender": "wizard",
+      "text": "I'm investigating the Dragon now. If I discover a weakness, I'll share the finding next turn.",
+      "shared": {},
+      "round": 2
+    },
+    {
+      "id": 6,
+      "sender": "rogue",
+      "text": "D4 is clear. I'll approach from the south and keep your path open, Wizard. Please share any weakness you discovered next turn.",
+      "shared": {
+        "D4": "clear"
+      },
+      "round": 2
+    },
+    {
+      "id": 7,
+      "sender": "knight",
+      "text": "Wizard, what did your investigation reveal? Please share any successful weakness finding this turn so we can coordinate our attacks. I'm guarding meanwhile.",
+      "shared": {},
+      "round": 3
+    },
+    {
+      "id": 8,
+      "sender": "wizard",
+      "text": "I found a vulnerable seam beneath the left wing's loose silver scale. Focus attacks there! I'll use Magic Missile. Knight and Rogue, can you press the attack?",
+      "shared": {
+        "weakness": "A loose silver scale beneath the left wing leaves a vulnerable seam."
+      },
+      "round": 3
+    },
+    {
+      "id": 9,
+      "sender": "rogue",
+      "text": "I'll close in to strike the exposed seam next turn. Knight, please advance and help pressure the Dragon.",
+      "shared": {},
+      "round": 3
+    }
+  ],
+  "narrations": [
+    {
+      "id": 1,
+      "speaker": "dm",
+      "tone": "ominous",
+      "focus": "party",
+      "text": "Embers drift beneath the vaulted stone. Three adventurers enter the broken vault. A young dragon bars the way.",
+      "event_id": 1
+    },
+    {
+      "id": 2,
+      "speaker": "dm",
+      "tone": "ominous",
+      "focus": "dragon",
+      "text": "Embers drift beneath the vaulted stone. Dragon moves to E3.",
+      "event_id": 5
+    },
+    {
+      "id": 3,
+      "speaker": "dm",
+      "tone": "urgent",
+      "focus": "party",
+      "text": "The chamber trembles; every moment matters. Dragon uses fire breath: knight −2 HP, wizard −7 HP, rogue −7 HP.",
+      "event_id": 9
+    },
+    {
+      "id": 4,
+      "speaker": "dm",
+      "tone": "urgent",
+      "focus": "rogue",
+      "text": "The chamber trembles; every moment matters. Dragon uses bite: rogue −9 HP.",
+      "event_id": 13
+    }
+  ],
+  "experience": "game",
+  "board": {
+    "width": 8,
+    "height": 6,
+    "walls": [
+      "E2",
+      "E5",
+      "F4"
+    ],
+    "positions": {
+      "knight": "B3",
+      "wizard": "C4",
+      "rogue": "D3",
+      "dragon": "E3"
+    },
+    "revealed": {
+      "D4": "clear"
+    },
+    "disarmed": [],
+    "movement": 2
+  },
+  "last_checks": {
+    "knight": null,
+    "wizard": {
+      "room": "dragon",
+      "roll": 14,
+      "bonus": 3,
+      "success": true
+    },
+    "rogue": {
+      "room": "D4",
+      "roll": 17,
+      "bonus": 5,
+      "success": true
+    }
+  },
+  "position": "A",
+  "disarmed": [],
+  "discoveries": {
+    "knight": {
+      "D4": "clear"
+    },
+    "wizard": {
+      "D4": "clear"
+    },
+    "rogue": {
+      "D4": "clear"
+    }
+  },
+  "dungeon_shared": {
+    "D4": "clear"
+  },
+  "enemy_rolls": [
+    {
+      "actor": "dragon",
+      "purpose": "fire_breath",
+      "sides": 20,
+      "value": 10,
+      "turn_id": 8
+    },
+    {
+      "actor": "dragon",
+      "purpose": "fire_breath",
+      "sides": 20,
+      "value": 12,
+      "turn_id": 8
+    },
+    {
+      "actor": "dragon",
+      "purpose": "fire_breath",
+      "sides": 20,
+      "value": 10,
+      "turn_id": 8
+    },
+    {
+      "actor": "dragon",
+      "purpose": "bite",
+      "sides": 20,
+      "value": 6,
+      "turn_id": 12
+    }
+  ],
+  "treasure_remaining": 0,
+  "enemy_sheet": {
+    "hp": 50,
+    "max_hp": 60,
+    "defense": 12,
+    "attack_bonus": 5,
+    "breath_cooldown": 1,
+    "damage": {
+      "claw": 7,
+      "bite": 9,
+      "fire_breath": 7
+    },
+    "fire_damage_multiplier": 0.5
+  },
+  "seed": 17,
+  "knowledge": {
+    "knight": [
+      "arcane",
+      "stance",
+      "weakness"
+    ],
+    "wizard": [
+      "arcane",
+      "stance",
+      "weakness"
+    ],
+    "rogue": [
+      "arcane",
+      "scouting",
+      "stance",
+      "weakness"
+    ]
+  },
+  "inventory": {
+    "knight": {
+      "potion": 0,
+      "gold": 0
+    },
+    "wizard": {
+      "potion": 0,
+      "gold": 0
+    },
+    "rogue": {
+      "potion": 1,
+      "gold": 0
+    }
+  },
+  "trap_armed": false,
+  "breath_cooldown": 1,
+  "message_turn": {
+    "knight": 9,
+    "wizard": 10,
+    "rogue": 11
+  },
+  "grid_disarmed": [],
+  "grid_triggered": [],
+  "grid_gold": 20,
+  "layout": {
+    "version": 2,
+    "traps": [
+      "D6",
+      "F3"
+    ],
+    "treasure_cell": "G6"
+  }
+}
