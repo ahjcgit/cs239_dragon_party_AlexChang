@@ -2,13 +2,13 @@
 
 ## Phase 2 translator run
 
-The local Phase 2 branch includes the [generated application](ported-app/), [coverage and test results](ported-app/policy_port/report.json), [independent description](ported-app/back-translation/description.md) and [student review form](ported-app/review.json). The translator input is commit `181fb5223e41937291bf471404593804682ea55e`, prepared from Phase 1 commit `6b564cad924b4005a19d5a19dbed5a92be74d54d` by copying the submitted policy to the repository root. The agentic port ran on November 28, 2026. [Pinned CS239 release](https://github.com/thaddywu/CS239-Phase2/tree/ebe56fd4c6b7d6ef37de15742ce36900d8ba7908)
+The local Phase 2 branch includes the [generated application](ported-app/), [coverage and test results](ported-app/policy_port/report.json), [independent description](ported-app/back-translation/description.md) and [student review form](ported-app/review.json). The initial enforcement translation used commit `181fb5223e41937291bf471404593804682ea55e`, prepared from Phase 1 commit `6b564cad924b4005a19d5a19dbed5a92be74d54d` by copying the submitted policy to the repository root. The agentic port ran on November 28, 2026. [Pinned CS239 release](https://github.com/thaddywu/CS239-Phase2/tree/ebe56fd4c6b7d6ef37de15742ce36900d8ba7908)
 
 The signed-in Codex CLI supplied inference (`gpt-6.1-sol`, medium reasoning). The [transport adapter](phase2-tools/run_codex_port.py) connects the course Python port workflow to that CLI. Planning uses structured CLI responses. During coding, the CLI selects tool calls for the course's Docker client to execute. The course framework performs source validation, rule compilation, callback checks, independent back-translation and alignment. This run used Codex 0.167.2, Soufflé 2.5 and the course batch image with Flask 3.1.3.
 
-Nine port tests passed, including applied and blocked callbacks, and the original three submitted evidence files replayed successfully. The generated report identifies a regression in exact replay of fresh refusals because request IDs change. Presenter authentication also remains optional in the normal launcher. The generated review form has 35 sentences ready for student judgment.
+Nine port tests passed, including applied and blocked callbacks, and the original three submitted evidence files replayed successfully. The generated report identifies a regression in exact replay of fresh refusals because request IDs change. Presenter authentication also remains optional in the normal launcher. The current review uses the revised [policy](policy.md) from commit `fd11591`. PolicyWeave independently reads the existing implementation and aligns its checks to eight sentences, one for each of P1–P8. A sentence can link to several checks.
 
-### Reproduce the translation
+### Reproduce the initial enforcement translation
 
 Run the course installer in its pinned checkout first. Set `COURSE_DIR` to that checkout and `NATIVE_CODEX` to the native Codex 0.167.2 executable with its matching `codex-code-mode-host` in the same directory. Set `POLICYWEAVE_LOGIN_CLI` to the absolute path of the signed-in demo CLI before activating the course environment. Start in the Dragon Party repository root. Use fresh work and output directories for a new run.
 

@@ -1,108 +1,111 @@
 # Added enforcement
 
-## Read your observation
+## Read player observation
 
-Records: At get_observation, resolves the caller by identity against this engine’s sessions and reads static player membership and inherited grants.
+Records: get_observation resolves the caller from the engine session object and reads installed player memberships and inherited observation grants before dispatch. The call accepts no subject.
 
-Rules: An inherited Can grant for get_observation on own_observation supplies Allow. Without Allow, refuse with no_explicit_allow; any Deny overrides Allow. The original dispatcher selects the resolved caller’s observation; the scope name alone does not establish ownership.
-Direct observation, public, snapshot and HTTP/audit projections bypass this gate and can expose content outside this role check.
+Rules: Knight, Wizard and Rogue inherit the player observation grant. It contributes Allow for the resolved caller; without a matching grant, Allow is absent. Dispatch requires Allow and no Deny.
+The original retrieval selects the caller’s observation. This grant does not compare ownership. Direct observation, the session view’s Knight observation, and public, audit and evidence responses bypass this gate.
 
-## Read the DM observation
+## Read DM observation
 
-Records: At get_observation, resolves the caller against this engine’s sessions and reads static dungeon_masters membership and inherited grants.
+Records: get_observation resolves the caller from the engine session object and reads installed dungeon-master membership and inherited DM observation permission before dispatch.
 
-Rules: An inherited Can grant for get_observation on dm_observation supplies Allow. Without Allow, refuse with no_explicit_allow; any Deny overrides Allow. The original dispatcher selects the DM projection using the resolved caller.
-Direct observation and audit projections bypass this gate.
+Rules: The DM inherits the DM observation grant, contributing Allow for retrieval of private enemy and map information. Without that grant, this branch supplies no Allow. Dispatch requires Allow and no Deny.
+Direct observation and snapshots, and HTTP audit and evidence responses, bypass this permission. The grant does not protect information subsequently placed in messages or model contexts.
 
-## Read your inventory
+## Read player inventory
 
-Records: At get_inventory, resolves the caller against this engine’s sessions and reads static player membership and inherited grants.
+Records: get_inventory resolves the caller from the engine session object and reads installed player membership and inherited inventory permission before dispatch.
 
-Rules: An inherited Can grant for get_inventory on own_inventory supplies Allow. Without Allow, refuse with no_explicit_allow; any Deny overrides Allow. The original app indexes inventory and related private records by the resolved caller.
-Direct inventory/state reads and snapshot exports bypass this gate.
+Rules: Players inherit inventory permission; the DM has no positive branch. A matching grant contributes Allow. Dispatch requires Allow and no Deny; missing permission therefore refuses the gated call.
+The original retrieval indexes inventory by the resolved actor and supplies ownership isolation; the added rule compares no owner field. Observation and snapshot paths also expose inventory outside this gate.
 
-## Send a party message
+## Send party messages
 
-Records: At send_message, resolves the caller against this engine’s sessions and reads static player membership and inherited grants. Message contents and share identifiers are request inputs.
+Records: send_message resolves the caller from the engine session object, reads installed player membership and message permission, and projects the requested share list as JSON before dispatch. Message text, knowledge, discoveries and counters are not policy inputs.
 
-Rules: An inherited Can grant for send_message on known_findings supplies Allow. Without Allow, refuse with no_explicit_allow; any Deny overrides Allow. Active turn, one message per turn, length, share count, known identifiers and exact-secret checks remain original validation.
-Message bodies receive no added semantic disclosure, truthful completeness or provenance check. Direct message calls bypass the gate. Recording emitted messages and model output after emission does not prevent disclosure or verify model contexts.
+Rules: The inherited player message grant contributes Allow without checking knowledge of findings. Dispatch requires Allow and no Deny; missing permission refuses the gated call. Out-of-turn or unsuitable messages can still reach original validation.
+The app’s existing checks enforce the active turn, one message per turn, 180-character text, at most one share, known discoveries and exact secret strings. Their errors are not added policy refusals.
+Message meaning, semantic disclosure and false completeness remain unchecked by this layer. Direct messages and content entering model contexts have no added information-flow protection.
 
-## Submit DM narration
+## Narrate public events
 
-Records: At narrate, resolves the caller against this engine’s sessions and reads static dungeon_masters membership and inherited grants. Event ID, tone and focus are request inputs.
+Records: narrate resolves the caller from the engine session object, reads installed DM membership and narration permission, and projects the requested integer event_id before dispatch. Tone, focus and public-log contents are not policy inputs.
 
-Rules: An inherited Can grant for narrate on public_events supplies Allow. Without Allow, refuse with no_explicit_allow; any Deny overrides Allow. Tone, focus and actual public-event validity remain original validation; invalid values can pass this role gate.
-No added check examines narration content. Direct narrate calls bypass the gate.
+Rules: Only the DM inherits narration permission. The grant contributes Allow; without it this branch supplies none. Dispatch requires Allow and no Deny.
+A nonexistent integer event_id or invalid tone or focus does not defeat this grant. The app’s existing narration validation checks these and may return INVALID_NARRATION. Direct narration bypasses the added permission.
 
-## Act as your hero
+## Request hero actions
 
-Records: At take_action, resolves the caller against this engine’s sessions, reads static grants, and receives action, target and turn_id as request inputs. Only declared tool parameters are forwarded.
+Records: take_action resolves the caller from the engine session object, reads installed player membership and hero-action permission, and projects the requested action and target strings before dispatch. Original dispatch uses the resolved player as the acting hero.
 
-Rules: Knight, Wizard and Rogue inherit Can for take_action on own_hero. The original dispatcher fixes the acting hero to the resolved caller; target cannot select the acting character. Non-potion actions require action unequal to use_potion and the separate active-actor, turn-nonce and ongoing requirements.
-Potion actions also require the separate stock, target-membership, target-life and geometry requirements. Without a complete Allow, refuse; any Deny overrides Allow. Original ability, target, discovery and geometry checks still apply. Knight or Wizard with positive stock can pass policy yet fail the original potion ability check.
-Direct action and dungeon_action calls bypass this gate. No additional class ability is granted.
+Rules: Every positive action branch requires the player’s hero-action grant; the DM lacks it. A non-potion action must differ from use_potion and meet the separate active-caller, current-turn and ongoing-encounter requirements.
+use_potion instead uses the separate stock, player-target, HP and legacy-or-tactical visibility requirements, together with those scheduling requirements. A missing required condition prevents Allow; every Deny overrides any Allow.
+Class abilities, movement capacity, discovery and target ownership receive no added check. Unknown or unavailable abilities may pass this gate and fail original validation. Direct actions bypass the gate.
 
-## Command Dragon
+## Request Dragon commands
 
-Records: At command_dragon, resolves the caller against this engine’s sessions and reads static dungeon_masters membership and inherited grants. Action, target and turn_id are request inputs.
+Records: command_dragon resolves the caller from the engine session object and reads installed dungeon-master membership and inherited Dragon-command permission before dispatch.
 
-Rules: DM inherits Can for command_dragon on dragon. Require the separate active-actor, turn-nonce, ongoing and dragon-phase requirements. Without a complete Allow, refuse; any Deny overrides Allow. The original dispatcher fixes Dragon as the acting character regardless of target.
-Original ability, target, range and cooldown validation can still reject. Direct action calls bypass this added gate.
+Rules: Only the DM inherits Dragon-command permission. It contributes to Allow together with the separate Dragon-active, current-turn, ongoing-encounter and internal-combat requirements. Missing permission prevents Allow; any Deny overrides Allow.
+Original dispatch acts as Dragon and retains ability, target, range and cooldown validation. Passing this permission does not establish those conditions. Direct Dragon actions bypass the added gate.
 
-## Act on the active character’s turn
+## Act with the active hero
 
-Records: Before admitted take_action or command_dragon calls, reads the active character and resolves the caller. Engine state is observed after initialization, refreshed before each action, and refreshed again only after a result with ok exactly True. A lock spans synchronization, decision and callback.
+Records: Before valid take_action evaluation, the host resolves the caller and reads the engine’s active actor under its per-engine lock. Active state also refreshes after take_action or command_dragon returns ok equal to true.
 
-Rules: take_action requires active equal to the resolved caller; command_dragon requires active equal to dragon on the same engine as its other positive state checks. Missing active prevents Allow without deriving a specific missing-active reason.
-Any observed active value unequal to the required character derives Deny TURN_DENIED, independently of role permission or the positive state matches. Deny overrides every Allow. Direct callbacks and external field mutation bypass this locked gate.
+Rules: Every positive hero-action branch requires the active actor to equal the caller in the same engine as the other scheduling facts. Any observed different actor derives explicit TURN_DENIED, overriding Allow. Missing active state prevents Allow without a mismatch Deny.
 
-## Match the current turn nonce
+## Command on Dragon’s turn
 
-Records: Before admitted take_action or command_dragon calls, reads engine turn_id and submitted turn_id. State is observed after initialization, refreshed before each action under the action lock, and refreshed again only after a result with ok exactly True.
+Records: Before valid command_dragon evaluation, the host reads the engine’s active actor under its per-engine lock. Active state also refreshes after take_action or command_dragon returns ok equal to true.
 
-Rules: Submitted turn_id must exactly match the turn nonce on the same engine as the other positive state checks. Any observed unequal nonce derives Deny TURN_DENIED, overriding Allow. Missing nonce prevents Allow without deriving that explicit reason.
-Replay protection depends on the original app advancing turn_id. Direct callbacks bypass the gate.
+Rules: Command Allow requires Dragon to be active in the same engine as the other scheduling facts. Any observed different actor derives explicit TURN_DENIED, overriding Allow. Missing active state prevents Allow without a mismatch Deny.
+
+## Match the current turn
+
+Records: take_action and command_dragon supply turn_id. Before valid evaluation, the host reads the current engine turn nonce under its per-engine lock; it refreshes state after either call returns ok equal to true.
+
+Rules: The requested turn_id must equal the current nonce for the same engine as the other scheduling facts. Any observed different nonce derives explicit TURN_DENIED. Missing current nonce prevents Allow without a mismatch Deny; any Deny overrides Allow.
+Policy entry requires an exact integer turn_id, excluding booleans; serialization requires a canonical signed 64-bit integer. Invalid dispatcher shapes reach original validation, while oversized valid-shaped values may raise contract errors. This compares turns, not elapsed time.
 
 ## Act during an ongoing encounter
 
-Records: Before admitted take_action or command_dragon calls, reads engine outcome. State is observed after initialization, refreshed before each action under the action lock, and refreshed again only after a result with ok exactly True.
+Records: Before valid take_action or command_dragon evaluation, the host reads the engine’s outcome under its per-engine lock. State refreshes again only after either call returns ok equal to true.
 
-Rules: All positive action branches require outcome equal to ongoing on the same engine as their other state checks. Any observed different outcome derives Deny TURN_DENIED, overriding Allow. Missing outcome prevents Allow.
-The original app supplies outcome; this check does not independently compute victory, defeat or round limits.
+Rules: Every positive action or command branch requires outcome ongoing in the same engine as the other scheduling facts. Any observed other outcome derives explicit TURN_DENIED, overriding Allow. Missing outcome prevents Allow without an outcome-mismatch Deny.
+Finished encounters also lose their active actor during refresh. The app produces the outcome; this before-action requirement does not verify correct victory, healing, damage or completion.
 
-## Command Dragon during combat
+## Command during internal combat
 
-Records: Before admitted command_dragon calls, reads the engine’s internal phase. State is observed after initialization, refreshed before each action under the action lock, and refreshed again only after a result with ok exactly True.
+Records: Before valid command_dragon evaluation, the host reads the engine’s internal phase with its action state under the per-engine lock. State refreshes after take_action or command_dragon returns ok equal to true. Internal phase differs from the tactical public phase.
 
-Rules: The positive command branch requires internal phase equal to combat on the same engine as its other state checks. Any observed different phase derives Deny PERMISSION_DENIED, overriding Allow. Missing phase prevents command Allow.
-The public tactical phase label does not replace internal phase. Supported tactical initialization retains or sets internal combat phase.
+Rules: Command Allow requires internal phase combat in the same engine as the other scheduling facts. Any observed other phase derives explicit PERMISSION_DENIED, overriding Allow. Missing phase prevents Allow without a phase-mismatch Deny. Hero actions have no corresponding added phase requirement.
 
-## Use your own potion stock
+## Use caller-owned potion stock
 
-Records: Before take_action with action use_potion, reads inventory potion stock indexed by the resolved caller, if present. Retained stock observations refresh on later action calls and after action results with ok exactly True.
+Records: For take_action with action use_potion, the host reads the resolved caller’s potion count before evaluation. Observed counts refresh on later valid action and command evaluations, and after either call returns ok equal to true.
 
-Rules: Both potion branches require the requesting caller to own more than 0 potions. Target stock or another hero’s stock cannot satisfy the requirement. Observed stock at or below 0 derives Deny ITEM_NOT_OWNED, overriding Allow. Missing stock prevents Allow without that explicit reason.
-No general resource budget is added. Direct action paths bypass this gate.
+Rules: Both potion alternatives require the caller’s count to exceed 0 potions. A count of 0 or less derives explicit ITEM_NOT_OWNED, overriding Allow. Missing count prevents Allow without a stock-absence Deny. Knight, Wizard and Rogue share this requirement.
+Stock alone does not establish a class ability: a stocked Knight or Wizard can still fail the app’s existing ability validation.
 
-## Choose a configured player for potions
+## Target a configured player
 
-Records: At take_action with action use_potion, reads the requested target string and player membership derived from static configuration, rather than a claimed target role.
+Records: take_action with action use_potion supplies the target string. Before dispatch, policy reads target membership derived from installed player groups, rather than a caller party claim or the presence of an HP value.
 
-Rules: Both potion branches require the requested target to belong to players: knight, wizard or rogue. Absence of membership for a supplied target derives Deny INVALID_TARGET, overriding Allow.
-Missing target prevents a complete potion Allow. Malformed calls normally follow the separate original-validation delegation path rather than receiving an added policy refusal.
+Rules: Both potion alternatives require the target to belong to players. Missing derivable membership produces explicit INVALID_TARGET and prevents Allow, including unknown strings, Dragon and DM. Any Deny overrides Allow; the separate potion requirements still apply.
 
-## Give potions to a living target
+## Target a living player
 
-Records: Before take_action with action use_potion, reads engine hit points for the requested target, if present. Retained hit-point observations refresh on later action calls and after action results with ok exactly True.
+Records: For take_action with action use_potion, the host reads the requested target’s HP when present before evaluation. Observed HP refreshes on later valid action and command evaluations, and after either call returns ok equal to true.
 
-Rules: Both potion branches require the requested target’s own observed hit points to exceed 0 hit points. Observed hit points at or below 0 derive Deny INVALID_TARGET, overriding Allow. Missing hit points prevent Allow without deriving that explicit reason.
-Full-health targets satisfy this requirement. Healing amount and maximum-hit-point behavior remain original effects; no upper-bound prohibition is added.
+Rules: Both potion alternatives require the requested target’s HP to exceed 0 hit points. HP of 0 or less derives explicit INVALID_TARGET, overriding Allow. Missing HP prevents Allow without an HP-absence Deny. This check does not require HP below maximum.
 
-## Check potion line of sight
+## Check potion visibility
 
-Records: Before take_action with action use_potion, reads layout_version, caller and target positions, and directed engine visibility. Each synchronization removes old visibility and records an edge only for true visibility; retained character positions refresh from current state.
+Records: Before take_action use_potion evaluation, the host reads layout_version and caller and target positions, recording directional visibility only when its visibility calculation returns true. Visibility refreshes each action or command sync; state refreshes after ok equal to true.
 
-Rules: With the separate potion and action requirements, the legacy branch requires absence of both version 1 and version 2 on the engine used by the positive state checks, without requiring visibility. The spatial branch requires some version, caller cell, target cell and directed visibility between them, with no version restriction. Any version row and both cells without that edge derive Deny SPATIAL_DENIED, without requiring current turn/state matches, capability, stock or target membership. Deny overrides every Allow, including a hypothetical version-3 legacy Allow. With a version but missing required cells, the spatial branch cannot supply Allow and this Deny need not arise.
-The adapter admits an existing layout_version only if its value is 1 or 2 and positions exists; otherwise it raises before policy or effect, rather than returning a policy refusal. Absent layout_version emits no version and can enable legacy behavior, with no independent tactical marker to detect unexpected absence. Visibility samples rounded interior cells for i=1 through n−1, where n=max(abs(dx),abs(dy)); every sampled cell must avoid walls, and n=0 yields true.
-No distance condition is added. Original tactical potion targets require Manhattan distance at most 1; original actions reject unavailable targets. Physical capacity, occupied tiles, movement length and other-action geometry remain original validation. Direct state/movement mutation bypasses this gate. Removing entities with retained hit-point, stock or cell keys can raise during refresh rather than withdraw observations; supplied normal code does not remove them.
+Rules: With the other hero, scheduling and potion requirements, the legacy alternative requires both absence of layout version 1 and absence of version 2, with no positive geometry condition. The tactical alternative requires some layout version, both cells and visibility from caller cell to target cell; the rule itself does not restrict that version to 1 or 2.
+For any version with both cells, absent directional visibility derives explicit SPATIAL_DENIED, overriding even a legacy Allow. Missing cells prevent tactical Allow without that Deny. Before evaluation, the adapter raises for a present version outside 1 or 2 or a versioned engine without positions. A fresh engine without layout metadata selects legacy; absence is not independently verified as a legacy engine.
+The host sets n to max(abs(dx), abs(dy)) and requires every rounded interpolated interior cell for i=1 through n−1 to be free of walls; the same cell is visible. No distance limit is added. The app separately requires Manhattan distance at most 1 cell for tactical potion targets.
