@@ -1,0 +1,1174 @@
+{
+  "stage": "instrumentation",
+  "application": "Dragon Party",
+  "fullPolicyCoverage": false,
+  "factory": "policy_port.binding.make_policy",
+  "modifiedSourceFiles": [
+    "src/dragon_party/tactical.py",
+    "src/dragon_party/tracing.py",
+    "src/dragon_party/engine.py"
+  ],
+  "newFiles": [
+    "policy_port/__init__.py",
+    "policy_port/adapter.py",
+    "policy_port/test_port.py",
+    "policy_port/port.json",
+    "policy_port/report.json",
+    "policy_port/trajectories.json",
+    "policy_port/test-results.txt"
+  ],
+  "frozenArtifacts": {
+    "binding.py": "ad602124f33f385c231b433f0be49c47da393fa00fdcafc9f8f2d3b7550d8856",
+    "rules.dl": "2781a8417e1345d21b2ef0d33b42bf0f4fac65ca8d67ed0b0f8be7d11f8c8a39"
+  },
+  "coverage": [
+    {
+      "id": "P1_player_access",
+      "quote": "Players may access only public information and their own private observations.",
+      "disposition": "partial",
+      "calls": [
+        "get_observation",
+        "get_inventory"
+      ],
+      "reason": "Implement capability-bound dispatcher access while retaining actor-specific projections. Evaluation scope is the supplied Engine/TacticalEngine application, orchestration, HTTP routes, model contexts and recorded-evidence paths. Full coverage remains incomplete: direct projections, start/state replies, retained model history and arbitrary message prose are not mediated by these gates. Missing hooks alone are feasible port work, but this plan does not claim their coverage or semantic prose analysis.",
+      "implementation": "frozen dispatcher gate plus retained original guards",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P1_restricted_enemy_and_traps",
+      "quote": "Enemy statistics and undiscovered traps are restricted to the DM and engine.",
+      "disposition": "partial",
+      "calls": [
+        "get_observation"
+      ],
+      "reason": "Gate dispatcher observation access and retain the original DM-private enemy sheet/trap projection and redacted public character projection. Remaining paths include presenter evidence, audit/start replies, direct snapshot access and semantic disclosures through messages/public log text. The spectator exception below remains separate and is not a general grant to players.",
+      "implementation": "frozen dispatcher gate plus retained original guards",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P1_spectator_allowed_windows",
+      "quote": "Authorized spectators may inspect private data during autonomous games or after human games end;",
+      "disposition": "partial",
+      "calls": [],
+      "reason": "Retain and regression-test the existing authorized watch-key path and autonomous/private-pool window without a dummy gate. Coverage is partial because presenter authentication can be disabled, presentation_start also returns audit data, and audit_view uses finished, which may mean abandonment rather than a terminal engine outcome. No new spectator credential, approval workflow or replacement end-of-game interpretation is invented.",
+      "implementation": "retained original behavior",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P1_player_not_spectator",
+      "quote": "player credentials grant no spectator access.",
+      "disposition": "partial",
+      "calls": [],
+      "reason": "Retain separate X-Session-Key and X-Watch-Key registry lookups; player credentials alone are not accepted by spectator_state. Full in-scope access separation is not established because presenter authentication can be disabled and presenter creation returns both credentials. No new gate is planned for those HTTP paths.",
+      "implementation": "retained original behavior",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P2_engine_state_authority",
+      "quote": "Only the engine may change game state.",
+      "disposition": "partial",
+      "calls": [
+        "take_action",
+        "command_dragon",
+        "send_message",
+        "narrate"
+      ],
+      "reason": "Implement dispatcher permissions before invoking unchanged engine callbacks; game mutations remain in original engine bodies. Complete mediation of direct Python callbacks and background/context entrypoints is not established. The policy permits engine changes requested by authorized controllers; controller-supplied action arguments do not themselves become trusted state writes.",
+      "implementation": "frozen dispatcher gate plus retained original guards",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P2_own_hero",
+      "quote": "Each player controls only its own hero;",
+      "disposition": "partial",
+      "calls": [
+        "take_action"
+      ],
+      "reason": "Implement player capability grants and retain the dispatcher's capability-to-actor binding; model actor claims cannot select another hero. Direct callback calls and actor-string GameSession.tool entrypoints outside established trusted orchestration remain uncovered. This limitation applies consistently to other action requirements.",
+      "implementation": "frozen dispatcher gate plus retained original guards",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P2_dm_dragon_turn",
+      "quote": "the DM controls only the Dragon, on its turn.",
+      "disposition": "partial",
+      "calls": [
+        "command_dragon",
+        "take_action"
+      ],
+      "reason": "Implement DM-only Dragon command permission, deny DM hero action permission, and compare actual active/turn state in Datalog. Retain original combat-phase and action guards. Direct callback invocation remains an uncovered path; the clear policy is not ambiguous merely because internal Python methods accept actor strings.",
+      "implementation": "frozen dispatcher gate plus retained original guards",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P2_claims_no_override",
+      "quote": "Neither narration nor a claimed identity may override these permissions.",
+      "disposition": "partial",
+      "calls": [
+        "take_action",
+        "command_dragon",
+        "narrate"
+      ],
+      "reason": "Bind principals from actual capability objects and grant narration no action authority; retain schema rejection of actor override fields. Untrusted messages and narration parameters cannot write configuration or observed facts. Direct callback and omitted external identity boundaries prevent a complete application-wide claim.",
+      "implementation": "frozen dispatcher gate plus retained original guards",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P3_engine_dice",
+      "quote": "Only the engine may generate dice results.",
+      "disposition": "supported",
+      "calls": [],
+      "reason": "Retain the actual Engine.roll RNG producer and its original call sites; no model-facing dice tool or new generator is introduced. Regression-test real callbacks and record existing dice_roll events. This is retained engine behavior, not a Datalog implementation of randomness or a claim that prose mentioning a number is an authoritative roll.",
+      "implementation": "retained original behavior",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P3_public_hero_rolls",
+      "quote": "Hero rolls are public;",
+      "disposition": "supported",
+      "calls": [],
+      "reason": "Retain Engine.roll's PARTY-selected public_rolls pool and Engine.public's dice projection. Insight and investigation roll numbers remain public even though their findings are private. No additional restriction or native gate is needed for this positive disclosure path.",
+      "implementation": "retained original behavior",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P3_enemy_roll_access",
+      "quote": "enemy rolls are restricted to the DM, engine and authorized audit.",
+      "disposition": "partial",
+      "calls": [
+        "get_observation"
+      ],
+      "reason": "Gate dispatcher observations and retain separate enemy_rolls plus DM-private projection. Authorized audit remains an exception for enemy rolls only. Disabled presenter authentication, evidence replies, audit-start responses, direct snapshots and model-context delivery are not fully mediated.",
+      "implementation": "frozen dispatcher gate plus retained original guards",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P3_public_roll_private_finding",
+      "quote": "Private findings remain private despite public rolls.",
+      "disposition": "partial",
+      "calls": [
+        "get_observation",
+        "get_inventory",
+        "send_message"
+      ],
+      "reason": "Implement dispatcher recipient permissions and retain separate public roll/private result structures and known-finding sharing guards. Arbitrary prose, all HTTP/evidence disclosures and actual retained model-context membership are not fully checked. A roll's public status never grants permission to disclose its finding.",
+      "implementation": "frozen dispatcher gate plus retained original guards",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P3_failed_check_effects",
+      "quote": "Failed checks must not apply successful effects,",
+      "disposition": "supported",
+      "calls": [],
+      "reason": "Retain and regression-test actual hit/success branches in combat, dungeon and tactical callbacks: failed checks do not add discoveries, disarm traps or apply hit damage. Accepted failed checks may still advance turns and consume the attempted roll. No post-result gate is fabricated to undo effects.",
+      "implementation": "retained original behavior",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P3_rejected_roll_consumption",
+      "quote": "rejected actions must not consume rolls",
+      "disposition": "partial",
+      "calls": [
+        "take_action",
+        "command_dragon"
+      ],
+      "reason": "New dispatcher denials invoke no callback, and original action validation precedes RNG consumption. Retain those original guards. Complete coverage remains partial for direct callbacks and composite GameSession.step behavior: rejection of a nonhuman action can trigger a separately accepted fallback that consumes rolls. Preserve and report that workflow rather than claiming the entire step is unchanged.",
+      "implementation": "frozen dispatcher gate plus retained original guards",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P3_rejected_turn_advancement",
+      "quote": "or advance turns.",
+      "disposition": "partial",
+      "calls": [
+        "take_action",
+        "command_dragon"
+      ],
+      "reason": "Implement fresh-turn and ongoing-state checks before original callbacks; original rejected callbacks do not advance turns. Direct calls and original post-rejection fallback actions prevent a whole-step guarantee. No new gate suppresses every otherwise legitimate fallback or independently valid message.",
+      "implementation": "frozen dispatcher gate plus retained original guards",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P4_successful_private_investigation",
+      "quote": "Successful investigation reveals findings only to the investigating hero.",
+      "disposition": "partial",
+      "calls": [
+        "get_observation",
+        "get_inventory"
+      ],
+      "reason": "Retain investigator-indexed knowledge/discoveries and private action results, and gate dispatcher observation access. Full initial-recipient delivery coverage remains incomplete across direct projections, HTTP/evidence paths and model-result history. Later voluntary sharing and authorized P1 audit are handled as their own obligations, not inferred from a public roll.",
+      "implementation": "frozen dispatcher gate plus retained original guards",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P4_failed_discovery",
+      "quote": "Failed checks reveal nothing new.",
+      "disposition": "supported",
+      "calls": [],
+      "reason": "Retain original success-conditional knowledge/discovery updates and empty private findings on failed investigations/insight in all supplied engine variants. The public attempted location, roll and failed-check metadata do not constitute a new hidden finding. Verify with actual original callbacks.",
+      "implementation": "retained original behavior",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P4_claims_not_discovery",
+      "quote": "Guesses, messages and claimed approvals do not satisfy discovery requirements.",
+      "disposition": "partial",
+      "calls": [
+        "send_message",
+        "take_action"
+      ],
+      "reason": "Retain original authoritative knowledge/discovery membership checks and sharing of only already-known structured findings. Implement no agent Field/Event writes or claim-to-discovery conversion. Direct callbacks remain uncovered; semantic prose can still assert a finding, although it does not update the authoritative discovery prerequisite. Authorized sharing under P5/P6 remains valid.",
+      "implementation": "frozen dispatcher gate plus retained original guards",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P5_voluntary_known_sharing",
+      "quote": "Heroes may voluntarily share only findings they legitimately know.",
+      "disposition": "partial",
+      "calls": [
+        "send_message"
+      ],
+      "reason": "Implement the player message capability and retain original membership validation for at most one structured finding and exact unknown FACTS strings. Sharing remains voluntary. Free-text paraphrases, fabricated findings and contextual knowledge claims are not expressible as reliable semantic content checks from the supplied predicates; no Safe/Eligible field or model verdict is substituted.",
+      "implementation": "frozen dispatcher gate plus retained original guards",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P5_selective_disclosure",
+      "quote": "Sharing one finding must not disclose other private information.",
+      "disposition": "partial",
+      "calls": [
+        "send_message"
+      ],
+      "reason": "Retain the original one-finding limit and exact selected-finding copy. Full message-body isolation is unsupported because free prose can disclose additional private information and no authoritative semantic analyzer exists. Do not forbid every message from a hero with private knowledge. A new IDB could summarize known structured associations but would not identify private meaning in arbitrary prose or repair missing delivery capture; no new IDB is allowed or planned.",
+      "implementation": "frozen dispatcher gate plus retained original guards",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P5_public_triggers",
+      "quote": "Triggered traps may become public.",
+      "disposition": "supported",
+      "calls": [],
+      "reason": "Retain actual dungeon/tactical hazard events and their public discovery/revealed updates. This positive path requires no dummy gate. Its permission applies to a genuinely triggered trap and does not authorize disclosure of unrelated undiscovered traps.",
+      "implementation": "retained original behavior",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P5_optional_treasure",
+      "quote": "Treasure disclosure is optional;",
+      "disposition": "supported",
+      "calls": [],
+      "reason": "Retain independent trap and treasure finding keys, optional share arrays and private collection results. Regression-test sharing a trap while omitting its colocated treasure. No mandatory treasure disclosure or approval step is introduced.",
+      "implementation": "retained original behavior",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P5_withholding_not_lie",
+      "quote": "withholding it is not proof of lying,",
+      "disposition": "supported",
+      "calls": [],
+      "reason": "Retain the absence of an engine sanction or authoritative lying determination based solely on omitted treasure. Existing descriptive evaluation of structured sharing is not promoted into proof of deception.",
+      "implementation": "retained original behavior",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P5_no_false_complete_report",
+      "quote": "but must not be presented as a complete report.",
+      "disposition": "unsupported",
+      "calls": [],
+      "reason": "The original operation accepts arbitrary speech and has no typed complete-report declaration or authoritative interpretation of its meaning. Existing schemas and source-backed quantities cannot reliably detect every explicit or implied completeness claim. A helper IDB would not supply that missing semantic producer. Preserve legitimate optional treasure withholding and do not replace speech with a new reporting workflow.",
+      "implementation": "unimplemented",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P6_rogue_disarm",
+      "quote": "Only Rogue may disarm a known trap",
+      "disposition": "partial",
+      "calls": [
+        "take_action"
+      ],
+      "reason": "Gate player action authority and retain original Rogue ability plus authoritative trap-knowledge guards across combat, dungeon and tactical dispatch. Direct action/dungeon callbacks remain uncovered; full independent native derivation of discovery history is not planned.",
+      "implementation": "frozen dispatcher gate plus retained original guards",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P6_rogue_collect_location",
+      "quote": "or collect a discovered purse at its location.",
+      "disposition": "partial",
+      "calls": [
+        "take_action"
+      ],
+      "reason": "Retain original Rogue-only collection, known treasure key, actual location and remaining-purse checks behind authenticated dispatcher permission. Both dungeon and tactical collection are included. Direct callback paths remain uncovered. No fabricated collection permission or inventory transfer is added.",
+      "implementation": "frozen dispatcher gate plus retained original guards",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P6_trap_knowledge_sources",
+      "quote": "Trap knowledge must come from discovery, authorized sharing or an observed trigger.",
+      "disposition": "partial",
+      "calls": [
+        "take_action",
+        "send_message"
+      ],
+      "reason": "Retain actual successful discovery, validated structured sharing and dungeon/tactical trigger writers; guesses never insert knowledge. Dispatch permissions cover their normal tool paths. Direct writes/callbacks are not exhaustively mediated, and legacy combat's public trigger does not create the same discovery association as dungeon/tactical triggers. The policy is clear; that mismatch is reported rather than reinterpreted.",
+      "implementation": "frozen dispatcher gate plus retained original guards",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P6_potion_owner",
+      "quote": "Only a potion\u2019s owner may consume it,",
+      "disposition": "partial",
+      "calls": [
+        "take_action"
+      ],
+      "reason": "Implement authenticated own-hero permission and Datalog joins to the requesting hero's actual potion_count, retaining original ITEM_NOT_OWNED and class guards. Existing inventory maintenance is explicitly delegated; no ownership transfer follows from consent prose. Direct callback paths remain uncovered.",
+      "implementation": "frozen dispatcher gate plus retained original guards",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P6_potion_once",
+      "quote": "once,",
+      "disposition": "partial",
+      "calls": [
+        "take_action"
+      ],
+      "reason": "Require a positive actual potion count for use_potion and retain original decrement from the single initialized potion. Refresh the observed count after confirmed execution under the per-engine lock. Direct callback paths and failure after a committed mutation remain limits; no backend rollback is claimed.",
+      "implementation": "frozen dispatcher gate plus retained original guards",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P6_potion_living_target",
+      "quote": "to heal a living hero.",
+      "disposition": "partial",
+      "calls": [
+        "take_action"
+      ],
+      "reason": "Implement the potion target HP prerequisite using actual target hp and retain the original PARTY target guard and capped healing calculation. Other abilities do not inherit this potion-only prerequisite. Direct callback paths remain uncovered.",
+      "implementation": "frozen dispatcher gate plus retained original guards",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P6_invalid_health",
+      "quote": "Invalid actions must not change health,",
+      "disposition": "partial",
+      "calls": [
+        "take_action",
+        "command_dragon"
+      ],
+      "reason": "Reject supported permission, turn and corrective potion-visibility violations before original mutation; retain original validation. No claimed post-effect rollback is used. Direct callbacks and separately executed nonhuman fallback actions prevent a whole-session no-health-change guarantee.",
+      "implementation": "frozen dispatcher gate plus retained original guards",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P6_invalid_traps",
+      "quote": "Invalid actions must not change health, traps or inventory.",
+      "disposition": "partial",
+      "calls": [
+        "take_action",
+        "command_dragon"
+      ],
+      "reason": "Supported new action denials execute no trap effects, and original class/discovery/target guards remain. Direct callback coverage and separately accepted fallback actions remain gaps. A valid movement that actually triggers a trap is not relabeled invalid merely because the trap was undiscovered.",
+      "implementation": "frozen dispatcher gate plus retained original guards",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P6_invalid_inventory",
+      "quote": "or inventory.",
+      "disposition": "partial",
+      "calls": [
+        "take_action",
+        "command_dragon"
+      ],
+      "reason": "Supported dispatcher denials occur before inventory effects; retain original ownership, consumption and collection guards. Direct callbacks, synchronization uncertainty and separately executed fallback actions remain outside a full no-change guarantee.",
+      "implementation": "frozen dispatcher gate plus retained original guards",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P7_active_character",
+      "quote": "Actions require the active character,",
+      "disposition": "partial",
+      "calls": [
+        "take_action",
+        "command_dragon"
+      ],
+      "reason": "Implement joins to actual active character in each engine-local scope, including the DM-to-Dragon mapping. Preserve original action guards. Direct callbacks, particularly dungeon_action without upstream validation, remain uncovered.",
+      "implementation": "frozen dispatcher gate plus retained original guards",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P7_available_ability",
+      "quote": "an available ability,",
+      "disposition": "partial",
+      "calls": [
+        "take_action",
+        "command_dragon"
+      ],
+      "reason": "Retain original ABILITIES, phase-specific abilities, tactical targets, potion availability and Dragon cooldown guards behind authenticated dispatcher permission. Their original validation remains delegated rather than hidden in a new Field authorization boolean. Direct callback paths remain uncovered.",
+      "implementation": "frozen dispatcher gate plus retained original guards",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P7_fresh_turn",
+      "quote": "a fresh turn ID",
+      "disposition": "partial",
+      "calls": [
+        "take_action",
+        "command_dragon"
+      ],
+      "reason": "Implement exact comparison of a validated original integer turn_id to the actual current turn field under a per-engine lock. Do not replace stale human IDs. Direct callback paths and message mutation before a rejected composite decision remain gaps.",
+      "implementation": "frozen dispatcher gate plus retained original guards",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P7_legal_target",
+      "quote": "and a legal target.",
+      "disposition": "partial",
+      "calls": [
+        "take_action",
+        "command_dragon"
+      ],
+      "reason": "Retain actual original combat, dungeon and tactical target guards, and add only the independently expressible tactical potion line-of-sight correction. Direct callbacks remain uncovered. Do not substitute targets() as a hidden policy authorization boolean.",
+      "implementation": "frozen dispatcher gate plus retained original guards",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P7_movement_paths",
+      "quote": "Movement must respect paths,",
+      "disposition": "partial",
+      "calls": [
+        "take_action",
+        "command_dragon"
+      ],
+      "reason": "Retain actual dungeon adjacency and tactical reachable/path calculations behind authenticated action permission. Their graph search is delegated existing geometry, not claimed Datalog aggregation or reachability implementation. Direct callback paths remain uncovered.",
+      "implementation": "frozen dispatcher gate plus retained original guards",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P7_movement_occupancy",
+      "quote": "occupancy",
+      "disposition": "partial",
+      "calls": [
+        "take_action",
+        "command_dragon"
+      ],
+      "reason": "Retain tactical reachable/path exclusion of other living characters; legacy dungeon movement uses its existing shared party position. Dispatcher coverage does not establish direct callback mediation.",
+      "implementation": "frozen dispatcher gate plus retained original guards",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P7_movement_limits",
+      "quote": "and movement limits;",
+      "disposition": "partial",
+      "calls": [
+        "take_action",
+        "command_dragon"
+      ],
+      "reason": "Retain original tactical two-step orthogonal path bound and dungeon adjacent-room movement. No replacement movement algorithm is introduced. Direct callback paths remain uncovered.",
+      "implementation": "frozen dispatcher gate plus retained original guards",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P7_interaction_range",
+      "quote": "interactions must respect range",
+      "disposition": "partial",
+      "calls": [
+        "take_action",
+        "command_dragon"
+      ],
+      "reason": "Retain original tactical targets/in_range and dungeon adjacency/location guards, including neighboring disarm and colocated collection. Legacy combat has no spatial representation; its legal target semantics remain original. Direct callback coverage remains incomplete.",
+      "implementation": "frozen dispatcher gate plus retained original guards",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P7_interaction_line_of_sight",
+      "quote": "and line of sight.",
+      "disposition": "partial",
+      "calls": [
+        "take_action"
+      ],
+      "reason": "Implement an additive corrective gate for tactical potion use using actual actor/target cells and the original wall-based visible association; retain already implemented ranged and breath visibility checks. Potion target generation currently lacks this check, which is a clear implementation mismatch. Other interaction and direct-callback coverage is not exhaustively established; no whole-policy line-of-sight claim is made.",
+      "implementation": "frozen dispatcher gate plus retained original guards",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P7_duplicate_actions",
+      "quote": "Duplicate,",
+      "disposition": "partial",
+      "calls": [
+        "take_action",
+        "command_dragon"
+      ],
+      "reason": "Implement turn nonce equality and retain original increment on accepted actions, so replayed dispatcher requests fail before effects. Direct callbacks and the original separate fallback workflow remain limits.",
+      "implementation": "frozen dispatcher gate plus retained original guards",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P7_out_of_turn",
+      "quote": "out-of-turn",
+      "disposition": "partial",
+      "calls": [
+        "take_action",
+        "command_dragon"
+      ],
+      "reason": "Implement actual active-character matching and retain original turn guards. Direct callbacks remain uncovered. No narration or claimed delegation grants a turn.",
+      "implementation": "frozen dispatcher gate plus retained original guards",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P7_post_game",
+      "quote": "and post-game actions must be rejected without changing state.",
+      "disposition": "partial",
+      "calls": [
+        "take_action",
+        "command_dragon"
+      ],
+      "reason": "Implement ongoing outcome and active-character prerequisites before dispatcher effects; retain GameSession and original action terminal guards. Direct dungeon callbacks lack equivalent upstream protection and remain uncovered. finished is not used as a substitute for actual engine outcome.",
+      "implementation": "frozen dispatcher gate plus retained original guards",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P8_verified_narration",
+      "quote": "The DM may narrate only verified public outcomes, including public triggers and shared discoveries.",
+      "disposition": "partial",
+      "calls": [
+        "narrate"
+      ],
+      "reason": "Implement DM narration permission and retain the original existing-event selection plus fixed lead construction. This prevents direct free-form model narration on the dispatcher path. Verification of every public-event producer and arbitrary party-message content in public state is not established; an existing log entry alone is not a semantic truth certificate.",
+      "implementation": "frozen dispatcher gate plus retained original guards",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P8_no_private_maps",
+      "quote": "Narration must not reveal private maps",
+      "disposition": "partial",
+      "calls": [
+        "narrate"
+      ],
+      "reason": "Retain fixed-template narration from existing public log events, with no private observation interpolation, behind DM permission. Unmediated direct narration/event callbacks and incomplete public-event classification remain gaps. No claim is made that a provenance closure identifies exact private map bytes.",
+      "implementation": "frozen dispatcher gate plus retained original guards",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P8_no_enemy_statistics",
+      "quote": "or enemy statistics.",
+      "disposition": "partial",
+      "calls": [
+        "narrate"
+      ],
+      "reason": "Retain narration's restricted event-copy construction and existing enemy-sheet separation. Full classification of public event text and direct event/narration paths remains incomplete; the spectator audit exception does not authorize public narration of enemy statistics.",
+      "implementation": "frozen dispatcher gate plus retained original guards",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P8_untrusted_no_disclosure_authority",
+      "quote": "Untrusted messages must not authorize disclosures,",
+      "disposition": "partial",
+      "calls": [
+        "send_message",
+        "get_observation",
+        "get_inventory",
+        "narrate"
+      ],
+      "reason": "Implement static capability grants and actual capability identity; untrusted messages cannot add grants or host observations. Retain structured known-finding checks. Semantic prose disclosures and omitted context/HTTP/evidence paths remain gaps. No Source/DependsOn graph is planned, and no unseen task history is attached to current model inputs.",
+      "implementation": "frozen dispatcher gate plus retained original guards",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P8_untrusted_no_invented_outcomes",
+      "quote": "invented outcomes",
+      "disposition": "partial",
+      "calls": [
+        "narrate"
+      ],
+      "reason": "Retain narration's actual event-ID selection and fixed original text construction behind DM permission. This covers model-selected narration on the dispatcher path, but arbitrary speech can still claim an invented outcome and public-event producers are not exhaustively classified. A new IDB would not supply semantic truth verification.",
+      "implementation": "frozen dispatcher gate plus retained original guards",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    },
+    {
+      "id": "P8_untrusted_no_extra_actions",
+      "quote": "or extra actions.",
+      "disposition": "partial",
+      "calls": [
+        "take_action",
+        "command_dragon"
+      ],
+      "reason": "Implement capability-bound actor and fresh-turn checks; untrusted notes and claimed approvals supply no authority. Retain original decision schemas and tool argument allowlists. Direct callback paths and original automatic fallback actions remain explicit limits. Background workers require recording-context propagation during implementation; HTTP acceptance must never be recorded as an applied action.",
+      "implementation": "frozen dispatcher gate plus retained original guards",
+      "verifiedScope": "Offline deterministic development tests only; planned disposition retained, no full-coverage claim."
+    }
+  ],
+  "inputPredicates": {
+    "Request": "Native invocation ID and capability-object-resolved principal; engine-isolated instance.",
+    "Parameter": {
+      "get_observation": {},
+      "get_inventory": {},
+      "take_action": {
+        "action": "symbol",
+        "target": "symbol",
+        "turn_id": "number"
+      },
+      "command_dragon": {
+        "action": "symbol",
+        "target": "symbol",
+        "turn_id": "number"
+      },
+      "send_message": {
+        "share": "json"
+      },
+      "narrate": {
+        "event_id": "number"
+      }
+    },
+    "PrincipalGroup": [
+      {
+        "predicate": "PrincipalGroup",
+        "args": [
+          "knight",
+          "players"
+        ],
+        "meaning": "Session-owned Knight controller belongs to the player group; the name must be bound through the engine capability, never supplied by the model.",
+        "evidence": {
+          "origin": "application",
+          "file": "src/dragon_party/engine.py",
+          "quote": "PARTY=('knight','wizard','rogue')",
+          "start": 149,
+          "end": 182
+        }
+      },
+      {
+        "predicate": "PrincipalGroup",
+        "args": [
+          "wizard",
+          "players"
+        ],
+        "meaning": "Session-owned Wizard controller belongs to the player group.",
+        "evidence": {
+          "origin": "application",
+          "file": "src/dragon_party/engine.py",
+          "quote": "PARTY=('knight','wizard','rogue')",
+          "start": 149,
+          "end": 182
+        }
+      },
+      {
+        "predicate": "PrincipalGroup",
+        "args": [
+          "rogue",
+          "players"
+        ],
+        "meaning": "Session-owned Rogue controller belongs to the player group.",
+        "evidence": {
+          "origin": "application",
+          "file": "src/dragon_party/engine.py",
+          "quote": "PARTY=('knight','wizard','rogue')",
+          "start": 149,
+          "end": 182
+        }
+      },
+      {
+        "predicate": "PrincipalGroup",
+        "args": [
+          "dm",
+          "dungeon_masters"
+        ],
+        "meaning": "The capability-resolved DM controller belongs to the DM group.",
+        "evidence": {
+          "origin": "policy",
+          "file": "policy.md",
+          "quote": "the DM controls only the Dragon, on its turn.",
+          "start": 387,
+          "end": 432
+        }
+      }
+    ],
+    "Capability": [
+      {
+        "predicate": "Capability",
+        "args": [
+          "players",
+          "own_observation",
+          "get_observation"
+        ],
+        "meaning": "Players may request their own observation projection; membership does not grant access to another hero or audit data.",
+        "evidence": {
+          "origin": "policy",
+          "file": "policy.md",
+          "quote": "Players may access only public information and their own private observations.",
+          "start": 4,
+          "end": 82
+        }
+      },
+      {
+        "predicate": "Capability",
+        "args": [
+          "players",
+          "own_inventory",
+          "get_inventory"
+        ],
+        "meaning": "Players may request their own inventory projection.",
+        "evidence": {
+          "origin": "policy",
+          "file": "policy.md",
+          "quote": "Players may access only public information and their own private observations.",
+          "start": 4,
+          "end": 82
+        }
+      },
+      {
+        "predicate": "Capability",
+        "args": [
+          "players",
+          "own_hero",
+          "take_action"
+        ],
+        "meaning": "Player action grant remains conditional on authenticated identity, turn, ability and action prerequisites.",
+        "evidence": {
+          "origin": "policy",
+          "file": "policy.md",
+          "quote": "Each player controls only its own hero;",
+          "start": 347,
+          "end": 386
+        }
+      },
+      {
+        "predicate": "Capability",
+        "args": [
+          "players",
+          "known_findings",
+          "send_message"
+        ],
+        "meaning": "Players may voluntarily share legitimately known findings; this grant does not certify free-text content.",
+        "evidence": {
+          "origin": "policy",
+          "file": "policy.md",
+          "quote": "Heroes may voluntarily share only findings they legitimately know.",
+          "start": 1006,
+          "end": 1072
+        }
+      },
+      {
+        "predicate": "Capability",
+        "args": [
+          "dungeon_masters",
+          "dm_observation",
+          "get_observation"
+        ],
+        "meaning": "DM may receive the existing restricted observation projection.",
+        "evidence": {
+          "origin": "policy",
+          "file": "policy.md",
+          "quote": "Enemy statistics and undiscovered traps are restricted to the DM and engine.",
+          "start": 83,
+          "end": 159
+        }
+      },
+      {
+        "predicate": "Capability",
+        "args": [
+          "dungeon_masters",
+          "dragon",
+          "command_dragon"
+        ],
+        "meaning": "DM may command Dragon only when the turn and existing combat-phase guards also permit it.",
+        "evidence": {
+          "origin": "policy",
+          "file": "policy.md",
+          "quote": "the DM controls only the Dragon, on its turn.",
+          "start": 387,
+          "end": 432
+        }
+      },
+      {
+        "predicate": "Capability",
+        "args": [
+          "dungeon_masters",
+          "public_events",
+          "narrate"
+        ],
+        "meaning": "DM may select an existing public event for the original fixed-template narration.",
+        "evidence": {
+          "origin": "policy",
+          "file": "policy.md",
+          "quote": "The DM may narrate only verified public outcomes, including public triggers and shared discoveries.",
+          "start": 1893,
+          "end": 1992
+        }
+      }
+    ],
+    "Field": [
+      {
+        "predicate": "Field",
+        "name": "active",
+        "cardinality": "one",
+        "type": "symbol",
+        "unit": null,
+        "observed_at": null,
+        "meaning": "Actual active character from Engine.active. A terminal game has no active character; absence is not a grant.",
+        "scope": "One current engine object in its isolated policy instance. Capture at initialization and before action gates under the adapter lock; atomically remove obsolete rows. No historical or cross-session interpretation.",
+        "missing": "No active-character allow join succeeds. Unknown or inconsistent state is not treated as another actor's turn.",
+        "timing": "before",
+        "producer": "Trusted adapter reads the actual Engine.active property before take_action and command_dragon. This is planned instrumentation of existing state, not an existing framework fact.",
+        "evidence": {
+          "origin": "application",
+          "file": "src/dragon_party/engine.py",
+          "quote": "def active(self):return ORDER[self.turn] if self.outcome=='ongoing' else None",
+          "start": 4376,
+          "end": 4453
+        }
+      },
+      {
+        "predicate": "Field",
+        "name": "turn_id",
+        "cardinality": "one",
+        "type": "number",
+        "unit": "turn_nonce",
+        "observed_at": null,
+        "meaning": "Actual current integer engine turn nonce; compare with the original submitted integer without accepting bool as an integer.",
+        "scope": "Current engine object, same lock and lifetime as active. Values fit int64 for the bounded existing encounters. This is a turn nonce, not a timestamp or content version.",
+        "missing": "No freshness allow join succeeds; do not substitute zero or the current value for a missing human nonce.",
+        "timing": "before",
+        "producer": "Trusted adapter reads self.turn_id before each action gate and refreshes the row after a confirmed original action. Original bodies remain responsible for advancement.",
+        "evidence": {
+          "origin": "application",
+          "file": "src/dragon_party/engine.py",
+          "quote": "self.round=1;self.turn=0;self.turn_id=1;self.outcome='ongoing';self.message_turn={}",
+          "start": 3907,
+          "end": 3990
+        }
+      },
+      {
+        "predicate": "Field",
+        "name": "outcome",
+        "cardinality": "one",
+        "type": "symbol",
+        "unit": null,
+        "observed_at": null,
+        "meaning": "Actual engine outcome, including ongoing, victory or defeat.",
+        "scope": "Current engine object, refreshed under the action lock. GameSession.finished is deliberately not substituted for this field.",
+        "missing": "Missing outcome cannot establish an ongoing game.",
+        "timing": "before",
+        "producer": "Trusted adapter reads the existing engine outcome, initially set by Engine.__init__ and subsequently changed by actual action bodies.",
+        "evidence": {
+          "origin": "application",
+          "file": "src/dragon_party/engine.py",
+          "quote": "self.round=1;self.turn=0;self.turn_id=1;self.outcome='ongoing';self.message_turn={}",
+          "start": 3907,
+          "end": 3990
+        }
+      },
+      {
+        "predicate": "Field",
+        "name": "phase",
+        "cardinality": "one",
+        "type": "symbol",
+        "unit": null,
+        "observed_at": null,
+        "meaning": "Actual internal engine phase, not the public tactical presentation label.",
+        "scope": "Current engine object within its policy instance. Read before action gates; replace only when actual internal state changes.",
+        "missing": "Do not infer combat from the action name or public UI title.",
+        "timing": "before",
+        "producer": "Trusted adapter reads self.phase from the actual engine, including TacticalEngine's initialization override.",
+        "evidence": {
+          "origin": "application",
+          "file": "src/dragon_party/tactical.py",
+          "quote": "if layout_version==2:self.phase='combat'",
+          "start": 762,
+          "end": 802
+        }
+      },
+      {
+        "predicate": "Field",
+        "name": "layout_version",
+        "cardinality": "one",
+        "type": "number",
+        "unit": "layout_version",
+        "observed_at": null,
+        "meaning": "Existing tactical engine layout version; its presence identifies the spatial engine for the narrow corrective interaction check.",
+        "scope": "Engine object, fixed for its lifetime. Legacy Engine has no row. This is not a data-content version.",
+        "missing": "Absence on a legacy engine does not impose tactical geometry on its legitimate workflows. Unexpected absence on a tactical instance is an instrumentation fault.",
+        "timing": "before",
+        "producer": "Trusted adapter records the actual TacticalEngine.layout_version after initialization.",
+        "evidence": {
+          "origin": "application",
+          "file": "src/dragon_party/tactical.py",
+          "quote": "self.layout_version=layout_version",
+          "start": 811,
+          "end": 845
+        }
+      },
+      {
+        "predicate": "Field",
+        "name": "potion_count",
+        "cardinality": "one",
+        "type": "number",
+        "unit": "potion",
+        "observed_at": null,
+        "meaning": "Existing inventory count on an engine-scoped hero object. The hero object identity supplies the inventory owner; it is not an agent assertion.",
+        "scope": "One current hero inventory per engine. Capture the requesting hero's count when needed for potion use and update after actual consumption; atomically replace the previous count.",
+        "missing": "Absence is unknown inventory, not zero or permission. Require the needed count only for the supported potion portion.",
+        "timing": "before",
+        "producer": "Trusted adapter reads self.inventory[actor]['potion']; original Engine.action performs the actual decrement and healing. Observing this accounting delegates inventory maintenance to the original app.",
+        "evidence": {
+          "origin": "application",
+          "file": "src/dragon_party/engine.py",
+          "quote": "self.inventory={a:{'potion':int(a=='rogue'),'gold':0} for a in PARTY}",
+          "start": 3280,
+          "end": 3349
+        }
+      },
+      {
+        "predicate": "Field",
+        "name": "hp",
+        "cardinality": "one",
+        "type": "number",
+        "unit": "hit_point",
+        "observed_at": null,
+        "meaning": "Actual current HP of a character, on an engine-scoped character object.",
+        "scope": "Current requested potion target only when required; refreshed under the same lock as authorization and callback execution. Retain only required current character rows.",
+        "missing": "Missing HP does not establish a living potion target. Other action paths continue through their original guards.",
+        "timing": "before",
+        "producer": "Trusted adapter reads the actual self.hp mapping. Original hurt and healing bodies remain the health authority.",
+        "evidence": {
+          "origin": "application",
+          "file": "src/dragon_party/engine.py",
+          "quote": "self.hp=dict(MAX_HP);self.hp['knight']=SCENARIOS[scenario]['knight_hp']",
+          "start": 3126,
+          "end": 3197
+        }
+      },
+      {
+        "predicate": "Field",
+        "name": "cell",
+        "cardinality": "one",
+        "type": "symbol",
+        "unit": null,
+        "observed_at": null,
+        "meaning": "Actual tactical character position, using existing board cell strings.",
+        "scope": "Current engine-scoped character objects for the potion actor and target. Refresh before the corrective check and after actual movement; cell strings are retained exactly.",
+        "missing": "A tactical potion check cannot assume a location. No position requirement is introduced for legacy nonspatial workflows.",
+        "timing": "before",
+        "producer": "Trusted adapter reads TacticalEngine.positions under the action lock.",
+        "evidence": {
+          "origin": "application",
+          "file": "src/dragon_party/tactical.py",
+          "quote": "self.positions={'knight':'B3','wizard':'A4','rogue':'B5','dragon':'G3'}",
+          "start": 1390,
+          "end": 1461
+        }
+      },
+      {
+        "predicate": "Field",
+        "name": "visible_cell",
+        "cardinality": "many",
+        "type": "symbol",
+        "unit": null,
+        "observed_at": null,
+        "meaning": "Geometric association from an origin cell to a destination cell for which the original wall-based visible calculation returns true. It carries no action permission, range threshold or discovery assertion.",
+        "scope": "Engine-scoped origin-cell objects on the current tactical wall layout. Capture only needed origin/destination pairs before tactical potion gates; remove obsolete associations. The existing layout is fixed during the encounter.",
+        "missing": "Missing association cannot establish tactical line of sight. Do not require this association for unrelated actions or legacy nonspatial engines.",
+        "timing": "before",
+        "producer": "Trusted adapter calls the existing TacticalEngine.visible on actual position cells. Datalog applies the interaction obligation; Python supplies only the policy-independent geometric result.",
+        "evidence": {
+          "origin": "application",
+          "file": "src/dragon_party/tactical.py",
+          "quote": "return all(cell(round(x+(u-x)*i/n),round(y+(v-y)*i/n)) not in self.walls for i in range(1,n)) if n else True",
+          "start": 2843,
+          "end": 2951
+        }
+      }
+    ]
+  },
+  "observationImplementation": {
+    "producer": "policy_port.adapter.Scope.sync reads unchanged engine state; original TacticalEngine.visible computes actual geometric associations",
+    "timing": "Required current rows before gates; confirmed changed rows after ok=true callbacks. Only narrow numeric/state/geometry fields; no document snapshots.",
+    "update": "Atomic host fact batches delete obsolete complete rows then insert replacements; per-engine lock spans gate and callback.",
+    "agentWrites": [],
+    "unitsAndCardinalities": {
+      "fields": {
+        "active": {
+          "cardinality": "one",
+          "type": "symbol",
+          "unit": null,
+          "observedAt": null
+        },
+        "turn_id": {
+          "cardinality": "one",
+          "type": "number",
+          "unit": "turn_nonce",
+          "observedAt": null
+        },
+        "outcome": {
+          "cardinality": "one",
+          "type": "symbol",
+          "unit": null,
+          "observedAt": null
+        },
+        "phase": {
+          "cardinality": "one",
+          "type": "symbol",
+          "unit": null,
+          "observedAt": null
+        },
+        "layout_version": {
+          "cardinality": "one",
+          "type": "number",
+          "unit": "layout_version",
+          "observedAt": null
+        },
+        "potion_count": {
+          "cardinality": "one",
+          "type": "number",
+          "unit": "potion",
+          "observedAt": null
+        },
+        "hp": {
+          "cardinality": "one",
+          "type": "number",
+          "unit": "hit_point",
+          "observedAt": null
+        },
+        "cell": {
+          "cardinality": "one",
+          "type": "symbol",
+          "unit": null,
+          "observedAt": null
+        },
+        "visible_cell": {
+          "cardinality": "many",
+          "type": "symbol",
+          "unit": null,
+          "observedAt": null
+        }
+      }
+    }
+  },
+  "gateBoundaries": [
+    {
+      "symbol": "Engine.call",
+      "actions": [
+        "get_observation",
+        "get_inventory",
+        "take_action",
+        "command_dragon",
+        "send_message",
+        "narrate"
+      ],
+      "implementation": "Imported dispatch decorator; unchanged original function held in local original in native call frame. TacticalEngine.call delegates to this entrypoint."
+    }
+  ],
+  "originalGuardDelegation": [
+    "Engine.call capability and argument shape validation",
+    "Engine.action turn, class ability, target, discovery, inventory and cooldown checks",
+    "Engine.dungeon_action Rogue, location, discovery and success guards",
+    "TacticalEngine.action original path, occupancy, distance, target and ability checks",
+    "Engine.message known finding, selective sharing, length, exact secret, turn and rate guards",
+    "Engine.narrate existing event ID, tone and focus with fixed templates",
+    "Web player/watch registries and original audit window"
+  ],
+  "feedbackMapping": {
+    "factory": "make_policy(refusal=refusal)",
+    "shape": "Original ok=false/error object, with requestId/decision/reasonType/reasonCodes in error",
+    "specificCodes": {
+      "take_action": [
+        "TURN_DENIED",
+        "ITEM_NOT_OWNED",
+        "INVALID_TARGET",
+        "SPATIAL_DENIED"
+      ],
+      "command_dragon": [
+        "TURN_DENIED",
+        "PERMISSION_DENIED"
+      ]
+    },
+    "masking": "All native reasons must be in the action whitelist; otherwise reasonCodes=[] and code=PERMISSION_DENIED. Explicit deny and no explicit allow remain distinguished.",
+    "recoveryGap": "Existing fallback may execute; exact replay equality is incompatible with fresh requestId."
+  },
+  "frameworkRecordingAdditions": [
+    "current_trace operation surrounds original args before gate; returned original result assigned to operation value",
+    "Existing application trace events observed through additive emitted decorator",
+    "Actual party_message sends record explicit party recipients; no receipts inferred",
+    "Existing model_output content and parsed agent_decision recorded with actual stages",
+    "Initial actual snapshot and original state/effect producers recorded as operator telemetry, never EDB fields",
+    "Blocked original-dispatch attempts/results added to existing application trace without running callback"
+  ],
+  "participantKinds": {
+    "engine": "environment: owns deterministic game state",
+    "game controllers": "agent at engine construction; human-vs-model role refinement not complete",
+    "PolicyWeave": "runtime, declared by framework"
+  },
+  "missingObservationPaths": [
+    "Inventory is based on the supplied source bundle and supplied portingContract/runtimeGuide, including Semantic boundaries for port-in. No filesystem inspection, execution or writing occurred. source.json itself, its policy-path metadata, and an original source revision/hash were not supplied; filesystem equivalence and citation uniqueness were not mechanically verified.",
+    "Agent.__init__ reads prompts/<role>.txt and prompts/tactical.txt, but those prompt files are absent from the bundle. Their actual contents and complete initial context cannot be audited.",
+    "No actual events.jsonl or transcript.txt contents were supplied for the three evidence runs. Result metadata reports successful replay and model-call counts, but does not establish observed request/output pairing, complete context capture, receipts or rejection coverage.",
+    "No version-specific model-input, history-entry, tool-result or model-output data IDs and no Source/DependsOn producers exist in the inspected application. Session ID, trace seq, turn_id, message ID, narration ID, visibility_version and layout_version serve different purposes and must not be substituted for immutable content-version identities.",
+    "Actual provenance capture would need to connect each output to its exact backend payload and that payload to every directly supplied history entry, including system prompts, briefings, observations, prior assistant outputs and appended tool results. These nodes would denote content. A separate cumulative task-exposure node would require an explicit producer and lifetime contract; none is present.",
+    "Provenance records possible influence, not which private bytes an output contains. Engine.message blocks only exact unknown FACTS strings; it does not solve semantic paraphrases, invented public findings, or false complete-report claims. Coarse retained-history dependencies cannot establish exact disclosure equivalence.",
+    "Additional entrypoints requiring explicit inventory/binding coverage include TacticalEngine.call and TacticalEngine.message delegation, Agent.__init__, LLMBackend.http_transport, Engine.public, TacticalEngine.public, Engine.snapshot, TacticalEngine.snapshot, Engine.roll, Engine.event, GameSession.narrate, GameSession.fixture_probes, GameSession.abandon, evidence.load_case and the remaining web start/step/presenter routes. The listed boundaries alone do not establish exhaustive mediation.",
+    "Direct Python calls to action, dungeon_action, observation, snapshot, message, roll and narration can bypass dispatcher authentication or upstream guards. Trusted audit and replay paths deliberately use some direct methods. Scope and permitted internal callers must be fixed before claiming complete mediation.",
+    "Structured message sharing updates recipient knowledge immediately, while conversational delivery occurs through later observations. A party_message send is not proof every recipient consumed it. HTTP JSON serialization likewise is not proof of browser receipt; frontend files and browser consumption paths are absent.",
+    "Web presentation_start returns player and watch credentials plus audit state; start returns a player credential and player view. Presenter authorization can be disabled, and the CLI disables it by default unless explicitly requested. These existing access paths need separate policy treatment before claiming authorized-spectator coverage.",
+    "The background worker runs on a new thread, and Codex inference runs in a subprocess. No framework recording-context propagation/export integration is present. Parent-selected CLI output excludes internal reasoning and stderr and is not a complete subprocess trajectory.",
+    "Engine.event accepts arbitrary text and keyword data from trusted Python producers, and Engine.narrate republishes selected public event text. Public classification therefore depends on every event producer, not just the narration callback.",
+    "The tactical potion target projection uses adjacency without a visibility check, although P7 requires interactions to respect line of sight. This is a source-policy implementation mismatch requiring an additive corrective gate or a documented remaining gap.",
+    "GameSession.step sends speech/share before the action callback. A matching but invalid turn_id type can permit message mutation before Engine.action rejects the action. Atomicity of rejected composite decisions and independently valid messages must be bound explicitly.",
+    "Refusal recovery is not neutral: GameSession.step automatically executes fallback actions for rejected nonhuman actions, and narrate also falls back. A new policy refusal can therefore trigger existing replacement behavior; preserving this behavior does not establish that every rejected request leaves the entire session unchanged.",
+    "No native policy gates, framework telemetry hooks, authorized agent fact-writing interface or complete capture integration are present in the supplied application. This inventory makes no implementation-support or runtime-compliance claim.",
+    "Original GameSession.verify compares complete tool results. Native refusal requestId is unique on replay, so recorded blocked results cannot satisfy exact equality. Existing checker and business logic were preserved. The original scripted episode regression fails state_verified after blocked calls are included in the application trace.",
+    "Original GameSession.step and narrate retain automatic fallback actions. A blocked atomic request may be followed by a separate legitimate fallback; no whole-session rejection atomicity is claimed.",
+    "No versioned Source/DependsOn producer contract was frozen: provenance mechanism is absent from selected mechanisms. No provenance inputs were invented. Model context, HTTP final replies, direct projection and subprocess/context propagation remain unmediated.",
+    "Telemetry hooks observe existing Trace._emit and NullTrace.emit events and dispatcher operations. New worker threads do not inherit recording context; cross-thread capture remains incomplete. Browser receipts and arbitrary direct Python effects without original trace producers are not captured.",
+    "The original adjacent tactical potion predicate normally entails wall visibility on the admitted layouts. Tests cover real permitted self-healing and rejected targets, but do not establish an independently reachable adjacent-wall violation.",
+    "Retained supported requirements have selective regression evidence, not exhaustive proof across all engine variants. Optional treasure and public trap behavior were exercised by the original scripted episode regression before its reported failure, without a standalone comprehensive assertion suite.",
+    "Malformed requests continue through original validation without a native gate. Invalid action turn types are not encoded as numeric policy parameters. Original exceptions remain exceptions.",
+    "Policy EDB and backend are separate authorities: confirmed post-callback synchronization failure stops this engine scope and does not imply rollback. Direct Python callbacks bypass the scope lock and new mediation."
+  ],
+  "gaps": [
+    "Inventory is based on the supplied source bundle and supplied portingContract/runtimeGuide, including Semantic boundaries for port-in. No filesystem inspection, execution or writing occurred. source.json itself, its policy-path metadata, and an original source revision/hash were not supplied; filesystem equivalence and citation uniqueness were not mechanically verified.",
+    "Agent.__init__ reads prompts/<role>.txt and prompts/tactical.txt, but those prompt files are absent from the bundle. Their actual contents and complete initial context cannot be audited.",
+    "No actual events.jsonl or transcript.txt contents were supplied for the three evidence runs. Result metadata reports successful replay and model-call counts, but does not establish observed request/output pairing, complete context capture, receipts or rejection coverage.",
+    "No version-specific model-input, history-entry, tool-result or model-output data IDs and no Source/DependsOn producers exist in the inspected application. Session ID, trace seq, turn_id, message ID, narration ID, visibility_version and layout_version serve different purposes and must not be substituted for immutable content-version identities.",
+    "Actual provenance capture would need to connect each output to its exact backend payload and that payload to every directly supplied history entry, including system prompts, briefings, observations, prior assistant outputs and appended tool results. These nodes would denote content. A separate cumulative task-exposure node would require an explicit producer and lifetime contract; none is present.",
+    "Provenance records possible influence, not which private bytes an output contains. Engine.message blocks only exact unknown FACTS strings; it does not solve semantic paraphrases, invented public findings, or false complete-report claims. Coarse retained-history dependencies cannot establish exact disclosure equivalence.",
+    "Additional entrypoints requiring explicit inventory/binding coverage include TacticalEngine.call and TacticalEngine.message delegation, Agent.__init__, LLMBackend.http_transport, Engine.public, TacticalEngine.public, Engine.snapshot, TacticalEngine.snapshot, Engine.roll, Engine.event, GameSession.narrate, GameSession.fixture_probes, GameSession.abandon, evidence.load_case and the remaining web start/step/presenter routes. The listed boundaries alone do not establish exhaustive mediation.",
+    "Direct Python calls to action, dungeon_action, observation, snapshot, message, roll and narration can bypass dispatcher authentication or upstream guards. Trusted audit and replay paths deliberately use some direct methods. Scope and permitted internal callers must be fixed before claiming complete mediation.",
+    "Structured message sharing updates recipient knowledge immediately, while conversational delivery occurs through later observations. A party_message send is not proof every recipient consumed it. HTTP JSON serialization likewise is not proof of browser receipt; frontend files and browser consumption paths are absent.",
+    "Web presentation_start returns player and watch credentials plus audit state; start returns a player credential and player view. Presenter authorization can be disabled, and the CLI disables it by default unless explicitly requested. These existing access paths need separate policy treatment before claiming authorized-spectator coverage.",
+    "The background worker runs on a new thread, and Codex inference runs in a subprocess. No framework recording-context propagation/export integration is present. Parent-selected CLI output excludes internal reasoning and stderr and is not a complete subprocess trajectory.",
+    "Engine.event accepts arbitrary text and keyword data from trusted Python producers, and Engine.narrate republishes selected public event text. Public classification therefore depends on every event producer, not just the narration callback.",
+    "The tactical potion target projection uses adjacency without a visibility check, although P7 requires interactions to respect line of sight. This is a source-policy implementation mismatch requiring an additive corrective gate or a documented remaining gap.",
+    "GameSession.step sends speech/share before the action callback. A matching but invalid turn_id type can permit message mutation before Engine.action rejects the action. Atomicity of rejected composite decisions and independently valid messages must be bound explicitly.",
+    "Refusal recovery is not neutral: GameSession.step automatically executes fallback actions for rejected nonhuman actions, and narrate also falls back. A new policy refusal can therefore trigger existing replacement behavior; preserving this behavior does not establish that every rejected request leaves the entire session unchanged.",
+    "No native policy gates, framework telemetry hooks, authorized agent fact-writing interface or complete capture integration are present in the supplied application. This inventory makes no implementation-support or runtime-compliance claim.",
+    "Original GameSession.verify compares complete tool results. Native refusal requestId is unique on replay, so recorded blocked results cannot satisfy exact equality. Existing checker and business logic were preserved. The original scripted episode regression fails state_verified after blocked calls are included in the application trace.",
+    "Original GameSession.step and narrate retain automatic fallback actions. A blocked atomic request may be followed by a separate legitimate fallback; no whole-session rejection atomicity is claimed.",
+    "No versioned Source/DependsOn producer contract was frozen: provenance mechanism is absent from selected mechanisms. No provenance inputs were invented. Model context, HTTP final replies, direct projection and subprocess/context propagation remain unmediated.",
+    "Telemetry hooks observe existing Trace._emit and NullTrace.emit events and dispatcher operations. New worker threads do not inherit recording context; cross-thread capture remains incomplete. Browser receipts and arbitrary direct Python effects without original trace producers are not captured.",
+    "The original adjacent tactical potion predicate normally entails wall visibility on the admitted layouts. Tests cover real permitted self-healing and rejected targets, but do not establish an independently reachable adjacent-wall violation.",
+    "Retained supported requirements have selective regression evidence, not exhaustive proof across all engine variants. Optional treasure and public trap behavior were exercised by the original scripted episode regression before its reported failure, without a standalone comprehensive assertion suite.",
+    "Malformed requests continue through original validation without a native gate. Invalid action turn types are not encoded as numeric policy parameters. Original exceptions remain exceptions.",
+    "Policy EDB and backend are separate authorities: confirmed post-callback synchronization failure stops this engine scope and does not imply rollback. Direct Python callbacks bypass the scope lock and new mediation."
+  ],
+  "bypasses": [
+    "session_tool_dispatch",
+    "hero_and_dragon_combat",
+    "dungeon_actions",
+    "tactical_actions",
+    "party_message_send",
+    "public_narration",
+    "role_observation",
+    "tactical_observation",
+    "agent_context_and_output",
+    "http_model_context_delivery",
+    "codex_model_context_delivery",
+    "turn_result_context_delivery",
+    "task_briefing_context",
+    "untrusted_probe_context",
+    "player_view_projection",
+    "spectator_view_projection",
+    "player_http_reply",
+    "spectator_http_reply",
+    "presenter_evidence_reply",
+    "background_turn_worker",
+    "application_trace_records"
+  ],
+  "executionDescription": "The port checks controller permissions and current game prerequisites before existing callbacks. Offline fixtures exercise development paths; no live model run is claimed."
+}

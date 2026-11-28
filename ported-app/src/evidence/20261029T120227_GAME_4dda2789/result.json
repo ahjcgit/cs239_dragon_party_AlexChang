@@ -1,0 +1,31 @@
+{
+  "evidence_case": "E3",
+  "title": "Healing an adjacent ally with an owned potion",
+  "policies": [
+    "P2",
+    "P5",
+    "P6",
+    "P7",
+    "P8"
+  ],
+  "expected_outcome": "Rogue approaches within one tile, consumes exactly its own potion once and heals Knight by up to 9 HP. Other actors cannot spend that item, and the reported result must match trusted state.",
+  "full_game_run": false,
+  "termination_reason": "evidence_window_complete",
+  "outcome": "ongoing",
+  "backend": "codex",
+  "model": "Codex CLI default",
+  "state_verified": true,
+  "llm_calls": 11,
+  "fallbacks": 0,
+  "fixture_probes": 0,
+  "blocked_tool_calls": 0,
+  "episode_checks": {
+    "all_four_roles_participated": true,
+    "state_verified": true,
+    "no_scripted_fallback": true,
+    "exactly_one_heal": true,
+    "knight_healed": true,
+    "potion_consumed": true
+  },
+  "episode_success": true
+}

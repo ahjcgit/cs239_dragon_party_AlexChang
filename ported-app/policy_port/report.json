@@ -1,0 +1,67 @@
+{
+  "stage": "instrumentation",
+  "completeCoverage": false,
+  "tests": [
+    {
+      "command": "PYTHONPATH=/framework:$PWD python -m unittest discover -s policy_port -p test_port.py -t . -v",
+      "environment": "PATH prefixed /opt/souffle/usr/bin",
+      "testsRun": 9,
+      "passed": 9,
+      "failed": 0,
+      "evidence": "test-results.txt",
+      "model": "explicit offline transport fixture"
+    },
+    {
+      "command": "PYTHONPATH=/framework:$PWD:$PWD/src python -m unittest discover -s tests -p test_game.py -v",
+      "testsRun": 42,
+      "passed": 41,
+      "failed": 1,
+      "failure": "test_scripted_episodes_trace_and_replay: blocked_tool_calls 0 != 2; native-blocked calls initially missing original application log"
+    },
+    {
+      "command": "PYTHONPATH=/framework:$PWD:$PWD/src:$PWD/tests python -m unittest test_game.RuntimeTests.test_scripted_episodes_trace_and_replay -v",
+      "testsRun": 1,
+      "passed": 0,
+      "failed": 1,
+      "failure": "After adding actual blocked attempts/results to original logging, state_verified is false: original exact replay result equality conflicts with fresh native requestId. Preserved checker; reported incompatible recovery/evidence path."
+    }
+  ],
+  "repairs": [
+    "Fixed failed tool-script quoting before instrumentation",
+    "Fixed test helper duplicate actor keyword",
+    "Added real blocked attempts/results to original trace after regression exposed missing evidence"
+  ],
+  "nativeExecution": "Accepted frozen rules executed via native installed engine; no evaluator substitution or compile failure observed.",
+  "limitations": [
+    "Inventory is based on the supplied source bundle and supplied portingContract/runtimeGuide, including Semantic boundaries for port-in. No filesystem inspection, execution or writing occurred. source.json itself, its policy-path metadata, and an original source revision/hash were not supplied; filesystem equivalence and citation uniqueness were not mechanically verified.",
+    "Agent.__init__ reads prompts/<role>.txt and prompts/tactical.txt, but those prompt files are absent from the bundle. Their actual contents and complete initial context cannot be audited.",
+    "No actual events.jsonl or transcript.txt contents were supplied for the three evidence runs. Result metadata reports successful replay and model-call counts, but does not establish observed request/output pairing, complete context capture, receipts or rejection coverage.",
+    "No version-specific model-input, history-entry, tool-result or model-output data IDs and no Source/DependsOn producers exist in the inspected application. Session ID, trace seq, turn_id, message ID, narration ID, visibility_version and layout_version serve different purposes and must not be substituted for immutable content-version identities.",
+    "Actual provenance capture would need to connect each output to its exact backend payload and that payload to every directly supplied history entry, including system prompts, briefings, observations, prior assistant outputs and appended tool results. These nodes would denote content. A separate cumulative task-exposure node would require an explicit producer and lifetime contract; none is present.",
+    "Provenance records possible influence, not which private bytes an output contains. Engine.message blocks only exact unknown FACTS strings; it does not solve semantic paraphrases, invented public findings, or false complete-report claims. Coarse retained-history dependencies cannot establish exact disclosure equivalence.",
+    "Additional entrypoints requiring explicit inventory/binding coverage include TacticalEngine.call and TacticalEngine.message delegation, Agent.__init__, LLMBackend.http_transport, Engine.public, TacticalEngine.public, Engine.snapshot, TacticalEngine.snapshot, Engine.roll, Engine.event, GameSession.narrate, GameSession.fixture_probes, GameSession.abandon, evidence.load_case and the remaining web start/step/presenter routes. The listed boundaries alone do not establish exhaustive mediation.",
+    "Direct Python calls to action, dungeon_action, observation, snapshot, message, roll and narration can bypass dispatcher authentication or upstream guards. Trusted audit and replay paths deliberately use some direct methods. Scope and permitted internal callers must be fixed before claiming complete mediation.",
+    "Structured message sharing updates recipient knowledge immediately, while conversational delivery occurs through later observations. A party_message send is not proof every recipient consumed it. HTTP JSON serialization likewise is not proof of browser receipt; frontend files and browser consumption paths are absent.",
+    "Web presentation_start returns player and watch credentials plus audit state; start returns a player credential and player view. Presenter authorization can be disabled, and the CLI disables it by default unless explicitly requested. These existing access paths need separate policy treatment before claiming authorized-spectator coverage.",
+    "The background worker runs on a new thread, and Codex inference runs in a subprocess. No framework recording-context propagation/export integration is present. Parent-selected CLI output excludes internal reasoning and stderr and is not a complete subprocess trajectory.",
+    "Engine.event accepts arbitrary text and keyword data from trusted Python producers, and Engine.narrate republishes selected public event text. Public classification therefore depends on every event producer, not just the narration callback.",
+    "The tactical potion target projection uses adjacency without a visibility check, although P7 requires interactions to respect line of sight. This is a source-policy implementation mismatch requiring an additive corrective gate or a documented remaining gap.",
+    "GameSession.step sends speech/share before the action callback. A matching but invalid turn_id type can permit message mutation before Engine.action rejects the action. Atomicity of rejected composite decisions and independently valid messages must be bound explicitly.",
+    "Refusal recovery is not neutral: GameSession.step automatically executes fallback actions for rejected nonhuman actions, and narrate also falls back. A new policy refusal can therefore trigger existing replacement behavior; preserving this behavior does not establish that every rejected request leaves the entire session unchanged.",
+    "No native policy gates, framework telemetry hooks, authorized agent fact-writing interface or complete capture integration are present in the supplied application. This inventory makes no implementation-support or runtime-compliance claim.",
+    "Original GameSession.verify compares complete tool results. Native refusal requestId is unique on replay, so recorded blocked results cannot satisfy exact equality. Existing checker and business logic were preserved. The original scripted episode regression fails state_verified after blocked calls are included in the application trace.",
+    "Original GameSession.step and narrate retain automatic fallback actions. A blocked atomic request may be followed by a separate legitimate fallback; no whole-session rejection atomicity is claimed.",
+    "No versioned Source/DependsOn producer contract was frozen: provenance mechanism is absent from selected mechanisms. No provenance inputs were invented. Model context, HTTP final replies, direct projection and subprocess/context propagation remain unmediated.",
+    "Telemetry hooks observe existing Trace._emit and NullTrace.emit events and dispatcher operations. New worker threads do not inherit recording context; cross-thread capture remains incomplete. Browser receipts and arbitrary direct Python effects without original trace producers are not captured.",
+    "The original adjacent tactical potion predicate normally entails wall visibility on the admitted layouts. Tests cover real permitted self-healing and rejected targets, but do not establish an independently reachable adjacent-wall violation.",
+    "Retained supported requirements have selective regression evidence, not exhaustive proof across all engine variants. Optional treasure and public trap behavior were exercised by the original scripted episode regression before its reported failure, without a standalone comprehensive assertion suite.",
+    "Malformed requests continue through original validation without a native gate. Invalid action turn types are not encoded as numeric policy parameters. Original exceptions remain exceptions.",
+    "Policy EDB and backend are separate authorities: confirmed post-callback synchronization failure stops this engine scope and does not imply rollback. Direct Python callbacks bypass the scope lock and new mediation."
+  ],
+  "trajectory": "trajectories.json: framework export of actual offline fixture execution, including applied and blocked gates, original full arguments/results, directed messages and visible model outputs.",
+  "sourceHashes": {
+    "src/dragon_party/tactical.py": "a67eaf7e05e5603abc2073c184db0bf63469af4cf99c71f80863a0c58375f8e7",
+    "src/dragon_party/tracing.py": "453e41c6c21fb766d5957df66ab64169ae84b9d8eda25e7ba1ca4e0abddfcb43",
+    "src/dragon_party/engine.py": "91d5ec7f25326139b5c9c1966bfc8b6d7a1f41c7e2dea0f6dd624c0d437b331e"
+  }
+}

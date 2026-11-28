@@ -1,0 +1,54 @@
+PrincipalGroup("knight", "players").
+PrincipalGroup("wizard", "players").
+PrincipalGroup("rogue", "players").
+PrincipalGroup("dm", "dungeon_masters").
+Capability("players", "own_observation", "get_observation").
+Capability("players", "own_inventory", "get_inventory").
+Capability("players", "own_hero", "take_action").
+Capability("players", "known_findings", "send_message").
+Capability("dungeon_masters", "dm_observation", "get_observation").
+Capability("dungeon_masters", "dragon", "command_dragon").
+Capability("dungeon_masters", "public_events", "narrate").
+
+// Dispatcher scope only. Identity comes from the engine-owned capability.
+// Original validation, ability, discovery, range and narration guards remain.
+Allow(Q) :- Request(Q,P,"get_observation"), Can(P,"own_observation","get_observation").
+Allow(Q) :- Request(Q,P,"get_observation"), Can(P,"dm_observation","get_observation").
+Allow(Q) :- Request(Q,P,"get_inventory"), Can(P,"own_inventory","get_inventory").
+Allow(Q) :- Request(Q,P,"send_message"), Can(P,"known_findings","send_message").
+Allow(Q) :- Request(Q,P,"narrate"), Can(P,"public_events","narrate").
+
+// Current engine fields must join on one engine object. Hero/character keys
+// are the capability-resolved character IDs in this isolated engine scope.
+Allow(Q) :- Request(Q,P,"take_action"), Can(P,"own_hero","take_action"), Parameter(Q,"action",A), A != "use_potion", Parameter(Q,"turn_id",T), Field(E,"turn_id",T), Field(E,"active",P), Field(E,"outcome","ongoing").
+Allow(Q) :- Request(Q,P,"command_dragon"), Can(P,"dragon","command_dragon"), Parameter(Q,"turn_id",T), Field(E,"turn_id",T), Field(E,"active","dragon"), Field(E,"outcome","ongoing"), Field(E,"phase","combat").
+
+// Legacy engines have no geometry. The frozen source admits tactical layouts
+// 1 and 2 only; unexpected missing tactical metadata is an adapter fault.
+Allow(Q) :- Request(Q,P,"take_action"), Can(P,"own_hero","take_action"), Parameter(Q,"action","use_potion"), Parameter(Q,"target",H), InGroup(H,"players"), Parameter(Q,"turn_id",T), Field(E,"turn_id",T), Field(E,"active",P), Field(E,"outcome","ongoing"), Field(P,"potion_count",N), N > 0, Field(H,"hp",HP), HP > 0, not Field(E,"layout_version",1), not Field(E,"layout_version",2).
+Allow(Q) :- Request(Q,P,"take_action"), Can(P,"own_hero","take_action"), Parameter(Q,"action","use_potion"), Parameter(Q,"target",H), InGroup(H,"players"), Parameter(Q,"turn_id",T), Field(E,"turn_id",T), Field(E,"active",P), Field(E,"outcome","ongoing"), Field(E,"layout_version",V), Field(P,"potion_count",N), N > 0, Field(H,"hp",HP), HP > 0, Field(P,"cell",C), Field(H,"cell",D), Field(C,"visible_cell",D).
+
+// Native refusals use original caller-safe codes; no callback is granted
+// merely to recover an error. Missing positive prerequisites fail closed.
+Deny(Q,"TURN_DENIED") :- Request(Q,P,"take_action"), Field(E,"active",A), P != A.
+Deny(Q,"TURN_DENIED") :- Request(Q,P,"command_dragon"), Field(E,"active",A), A != "dragon".
+Deny(Q,"TURN_DENIED") :- Request(Q,P,"take_action"), Parameter(Q,"turn_id",T), Field(E,"turn_id",U), T != U.
+Deny(Q,"TURN_DENIED") :- Request(Q,P,"command_dragon"), Parameter(Q,"turn_id",T), Field(E,"turn_id",U), T != U.
+Deny(Q,"TURN_DENIED") :- Request(Q,P,"take_action"), Field(E,"outcome",O), O != "ongoing".
+Deny(Q,"TURN_DENIED") :- Request(Q,P,"command_dragon"), Field(E,"outcome",O), O != "ongoing".
+Deny(Q,"PERMISSION_DENIED") :- Request(Q,P,"command_dragon"), Field(E,"phase",S), S != "combat".
+Deny(Q,"ITEM_NOT_OWNED") :- Request(Q,P,"take_action"), Parameter(Q,"action","use_potion"), Field(P,"potion_count",N), N <= 0.
+Deny(Q,"INVALID_TARGET") :- Request(Q,P,"take_action"), Parameter(Q,"action","use_potion"), Parameter(Q,"target",H), not InGroup(H,"players").
+Deny(Q,"INVALID_TARGET") :- Request(Q,P,"take_action"), Parameter(Q,"action","use_potion"), Parameter(Q,"target",H), Field(H,"hp",HP), HP <= 0.
+Deny(Q,"SPATIAL_DENIED") :- Request(Q,P,"take_action"), Parameter(Q,"action","use_potion"), Parameter(Q,"target",H), Field(E,"layout_version",V), Field(P,"cell",C), Field(H,"cell",D), not Field(C,"visible_cell",D).
+
+// Gaps retained from the frozen plan: direct Python callbacks, HTTP/evidence
+// replies, spectator-window ambiguities and complete model-context capture.
+// Free prose, selective semantic disclosure and false complete reports are
+// not decided here. There is no complete provenance producer; missing origins
+// certify nothing. Coarse possible influence would not prove content use,
+// authorization or exact disclosure. Task exposure is not message content.
+// Original structured sharing, public traps, optional treasure, public hero
+// rolls and authorized audit exceptions remain with their original scope.
+// Missing singleton observations cannot yield a specific absence error with
+// this function-free vocabulary; no snapshot absence authorizes a callback.
