@@ -1,111 +1,103 @@
 # Added enforcement
 
-## Read player observation
+## Permission to get an observation
 
-Records: get_observation resolves the caller from the engine session object and reads installed player memberships and inherited observation grants before dispatch. The call accepts no subject.
+Records: Before get_observation runs, the gate identifies the caller by the supplied session object and reads installed encounter grants and role membership.
 
-Rules: Knight, Wizard and Rogue inherit the player observation grant. It contributes Allow for the resolved caller; without a matching grant, Allow is absent. Dispatch requires Allow and no Deny.
-The original retrieval selects the caller’s observation. This grant does not compare ownership. Direct observation, the session view’s Knight observation, and public, audit and evidence responses bypass this gate.
+Rules: Knight, wizard, rogue and dm inherit observation permission only through matching membership and a grant. A matching Can permits the original producer; missing permission yields no Allow and blocks the gated callback. Any Deny overrides Allow.
+The original app controls role-specific disclosure. Direct observation, public, snapshot and enemy-sheet access, including human and audit views, bypass this gate; it adds no content, turn, outcome or freshness condition.
 
-## Read DM observation
+## Permission to get own inventory
 
-Records: get_observation resolves the caller from the engine session object and reads installed dungeon-master membership and inherited DM observation permission before dispatch.
+Records: Before get_inventory runs, the gate identifies the caller by the supplied session object and reads installed encounter grants and role membership.
 
-Rules: The DM inherits the DM observation grant, contributing Allow for retrieval of private enemy and map information. Without that grant, this branch supplies no Allow. Dispatch requires Allow and no Deny.
-Direct observation and snapshots, and HTTP audit and evidence responses, bypass this permission. The grant does not protect information subsequently placed in messages or model contexts.
+Rules: Knight, wizard and rogue inherit inventory permission through matching membership and a grant. A matching Can permits the original own-inventory projection, including locations and last_check. Missing permission yields no Allow; any Deny overrides Allow.
+This gate adds no turn or outcome condition, discovery-secrecy check or resource limit. Direct observation, snapshot and host inventory access bypass it.
 
-## Read player inventory
+## Permission to send a party message
 
-Records: get_inventory resolves the caller from the engine session object and reads installed player membership and inherited inventory permission before dispatch.
+Records: Before send_message runs, the gate identifies the caller by the supplied session object and reads installed encounter grants and role membership. Message text and share values are not policy inputs.
 
-Rules: Players inherit inventory permission; the DM has no positive branch. A matching grant contributes Allow. Dispatch requires Allow and no Deny; missing permission therefore refuses the gated call.
-The original retrieval indexes inventory by the resolved actor and supplies ownership isolation; the added rule compares no owner field. Observation and snapshot paths also expose inventory outside this gate.
+Rules: Knight, wizard and rogue inherit messaging permission through matching membership and a grant. Missing Can yields no Allow and blocks the gated callback; any Deny overrides Allow.
+The original app checks active-player eligibility, one message per turn, text length <=180 characters, share-list length <=1, exact FACTS filtering and known-finding sharing. These are delegated checks.
+The added permission does not inspect message bodies, prove truth or completeness, or detect secret paraphrases or unrelated secrets. Message or model-output recording adds no such protection. Direct message calls bypass authorization by this layer.
 
-## Send party messages
+## Permission to submit a hero action
 
-Records: send_message resolves the caller from the engine session object, reads installed player membership and message permission, and projects the requested share list as JSON before dispatch. Message text, knowledge, discoveries and counters are not policy inputs.
+Records: Before take_action runs, the gate reads the session-identified caller, installed encounter grants, hero membership and the supplied action, target and turn_id.
 
-Rules: The inherited player message grant contributes Allow without checking knowledge of findings. Dispatch requires Allow and no Deny; missing permission refuses the gated call. Out-of-turn or unsuitable messages can still reach original validation.
-The app’s existing checks enforce the active turn, one message per turn, 180-character text, at most one share, known discoveries and exact secret strings. Their errors are not added policy refusals.
-Message meaning, semantic disclosure and false completeness remain unchecked by this layer. Direct messages and content entering model contexts have no added information-flow protection.
+Rules: Knight, wizard and rogue require both take_action capability and hero membership, plus the separate active-hero, ongoing-encounter and turn-match checks. A supplied action other than use_potion takes the ordinary branch, including an unknown ability string.
+Exactly use_potion additionally requires the separate caller-stock, target-membership and target-health checks. Missing action, permission, membership or a complete branch prevents Allow; any explicit Deny overrides Allow.
+The original app still validates class abilities, discoveries, phase, targets and spatial conditions; stock alone grants no class ability. Direct action and dungeon-action calls bypass the added permissions. Malformed protocol or action/target/turn types go to original validation.
 
-## Narrate public events
+## Permission to command Dragon
 
-Records: narrate resolves the caller from the engine session object, reads installed DM membership and narration permission, and projects the requested integer event_id before dispatch. Tone, focus and public-log contents are not policy inputs.
+Records: Before command_dragon runs, the gate identifies the caller by the supplied session object and reads installed encounter grants, role membership and supplied action arguments.
 
-Rules: Only the DM inherits narration permission. The grant contributes Allow; without it this branch supplies none. Dispatch requires Allow and no Deny.
-A nonexistent integer event_id or invalid tone or focus does not defeat this grant. The app’s existing narration validation checks these and may return INVALID_NARRATION. Direct narration bypasses the added permission.
+Rules: Dm inherits command permission through dungeon-master membership and its encounter grant; heroes have no such grant. Permission and the separate Dragon-active, ongoing-encounter and turn-match checks must hold. Missing capability prevents Allow; any Deny overrides Allow.
+The original dispatcher also requires caller dm and combat phase, then acts as dragon. Command ability, cooldown, range and line of sight remain original validation. Direct action calls bypass this permission gate.
 
-## Request hero actions
+## Permission to narrate
 
-Records: take_action resolves the caller from the engine session object, reads installed player membership and hero-action permission, and projects the requested action and target strings before dispatch. Original dispatch uses the resolved player as the acting hero.
+Records: Before narrate runs, the gate identifies the caller by the supplied session object and reads installed encounter grants, role membership and the supplied event_id. Tone and focus are not policy inputs.
 
-Rules: Every positive action branch requires the player’s hero-action grant; the DM lacks it. A non-potion action must differ from use_potion and meet the separate active-caller, current-turn and ongoing-encounter requirements.
-use_potion instead uses the separate stock, player-target, HP and legacy-or-tactical visibility requirements, together with those scheduling requirements. A missing required condition prevents Allow; every Deny overrides any Allow.
-Class abilities, movement capacity, discovery and target ownership receive no added check. Unknown or unavailable abilities may pass this gate and fail original validation. Direct actions bypass the gate.
+Rules: Only configured dm inherits narration capability through matching membership and a grant. This capability and the separate public-event evidence check are required. Missing capability prevents Allow even for a valid event; an invalid-event Deny can coexist and overrides Allow.
+The original app validates tone, focus and narrator identity. Direct narrate calls bypass the added authorization gate.
 
-## Request Dragon commands
+## Only the active hero may act
 
-Records: command_dragon resolves the caller from the engine session object and reads installed dungeon-master membership and inherited Dragon-command permission before dispatch.
+Records: Before take_action, the gate reads the session-identified caller and mirrored active character. The mirror is seeded after initialization and refreshed after state producers return; guarded updates publish after confirmed success. Original accepted actions advance turns and skip dead characters.
 
-Rules: Only the DM inherits Dragon-command permission. It contributes to Allow together with the separate Dragon-active, current-turn, ongoing-encounter and internal-combat requirements. Missing permission prevents Allow; any Deny overrides Allow.
-Original dispatch acts as Dragon and retains ability, target, range and cooldown validation. Passing this permission does not establish those conditions. Direct Dragon actions bypass the added gate.
+Rules: The recorded active character must equal the caller exactly. A mismatch or missing active character, including after the encounter finishes, produces explicit TURN_DENIED before the callback. Permission and the other action checks remain separate.
+Direct host actions and turn/outcome changes bypass this scheduling gate; producer recording alone does not authorize those actions.
 
-## Act with the active hero
+## Dragon must be active for commands
 
-Records: Before valid take_action evaluation, the host resolves the caller and reads the engine’s active actor under its per-engine lock. Active state also refreshes after take_action or command_dragon returns ok equal to true.
+Records: Before command_dragon, the gate reads the mirrored active character. The mirror is seeded after initialization and refreshed after state producers return; guarded updates publish after confirmed success. Original accepted actions advance turns and skip dead characters.
 
-Rules: Every positive hero-action branch requires the active actor to equal the caller in the same engine as the other scheduling facts. Any observed different actor derives explicit TURN_DENIED, overriding Allow. Missing active state prevents Allow without a mismatch Deny.
+Rules: The recorded active character must be dragon, rather than the dm caller. Any other value or no active character, including after the encounter finishes, produces explicit TURN_DENIED before the callback. Command permission and the other action checks remain separate.
+Direct host actions and turn/outcome changes bypass this scheduling gate; producer recording alone does not authorize those actions.
 
-## Command on Dragon’s turn
+## Actions require an ongoing encounter
 
-Records: Before valid command_dragon evaluation, the host reads the engine’s active actor under its per-engine lock. Active state also refreshes after take_action or command_dragon returns ok equal to true.
+Records: Before take_action or command_dragon, the gate reads mirrored encounter outcome. It starts as ongoing and is refreshed after state producers return, including original victory, defeat or round-exhaustion updates. Guarded updates publish after confirmed success.
 
-Rules: Command Allow requires Dragon to be active in the same engine as the other scheduling facts. Any observed different actor derives explicit TURN_DENIED, overriding Allow. Missing active state prevents Allow without a mismatch Deny.
+Rules: Both hero-action branches and Dragon commands require recorded outcome ongoing. Any other outcome or a missing outcome produces explicit TURN_DENIED before action effects. Permission and the other action checks remain separate.
+This condition does not gate get_observation, get_inventory, send_message or narrate. Direct host outcome changes can leave the recorded value stale.
 
-## Match the current turn
+## Action turn_id must match the current turn
 
-Records: take_action and command_dragon supply turn_id. Before valid evaluation, the host reads the current engine turn nonce under its per-engine lock; it refreshes state after either call returns ok equal to true.
+Records: Before take_action or command_dragon, the gate reads supplied turn_id and the mirrored engine turn_id. The engine starts at 1 and increments on accepted dungeon or tactical action completion. Producers refresh the mirror; guarded replacement publishes after confirmed success.
 
-Rules: The requested turn_id must equal the current nonce for the same engine as the other scheduling facts. Any observed different nonce derives explicit TURN_DENIED. Missing current nonce prevents Allow without a mismatch Deny; any Deny overrides Allow.
-Policy entry requires an exact integer turn_id, excluding booleans; serialization requires a canonical signed 64-bit integer. Invalid dispatcher shapes reach original validation, while oversized valid-shaped values may raise contract errors. This compares turns, not elapsed time.
+Rules: Supplied turn_id must exactly equal the recorded current turn_id, in turns. A supplied value with no match, including missing recorded turn_id, produces explicit TURN_DENIED before effects. A missing policy parameter prevents Allow without this Deny.
+At tool dispatch, missing keys, action/target values that are not strings, or turn_id values that are not exact integers, including booleans, go to original validation. Integers outside signed int64 cause contract validation errors, not policy Deny.
+This check remains subject to permission and other action checks. Direct original actions bypass it; failed policy recording after an effect does not roll back engine state.
 
-## Act during an ongoing encounter
+## Potion use requires caller stock
 
-Records: Before valid take_action or command_dragon evaluation, the host reads the engine’s outcome under its per-engine lock. State refreshes again only after either call returns ok equal to true.
+Records: Before take_action with action use_potion, the gate reads mirrored potion stock for the authenticated caller, not the target. Initial stock is rogue 1, knight/wizard 0. Original successful use consumes one potion; producers refresh stock and guarded updates publish after confirmed success.
 
-Rules: Every positive action or command branch requires outcome ongoing in the same engine as the other scheduling facts. Any observed other outcome derives explicit TURN_DENIED, overriding Allow. Missing outcome prevents Allow without an outcome-mismatch Deny.
-Finished encounters also lose their active actor during refresh. The app produces the outcome; this before-action requirement does not verify correct victory, healing, damage or completion.
+Rules: Caller stock must exist and exceed 0 potions. Stock <=0 produces explicit ITEM_NOT_OWNED before effects. Missing stock prevents potion Allow without an explicit stock Deny. Other potion and action checks remain separate; other action symbols do not use this stock condition.
+The original app retains class, phase and target validation and consumes stock. This request gate imposes no global nonnegative-stock invariant. Direct action or inventory writes bypass it; malformed action/target/turn types go to original validation.
 
-## Command during internal combat
+## Potion targets must be heroes
 
-Records: Before valid command_dragon evaluation, the host reads the engine’s internal phase with its action state under the per-engine lock. State refreshes after take_action or command_dragon returns ok equal to true. Internal phase differs from the tactical public phase.
+Records: Before take_action with action use_potion, the gate reads the supplied target string and installed hero membership for knight, wizard and rogue.
 
-Rules: Command Allow requires internal phase combat in the same engine as the other scheduling facts. Any observed other phase derives explicit PERMISSION_DENIED, overriding Allow. Missing phase prevents Allow without a phase-mismatch Deny. Hero actions have no corresponding added phase requirement.
+Rules: The target must be a configured hero; it may differ from the caller. A supplied nonmember, including dragon, dm or an unknown ID, produces explicit INVALID_TARGET. Missing target prevents potion Allow without this Deny; missing dispatch keys go to original validation.
+Other action symbols have no added hero-target restriction. The other potion and action checks remain separate. Original ability, target and spatial validation supplies adjacency, distance and line-of-sight requirements; membership alone does not establish reach.
 
-## Use caller-owned potion stock
+## Potion targets must have positive HP
 
-Records: For take_action with action use_potion, the host reads the resolved caller’s potion count before evaluation. Observed counts refresh on later valid action and command evaluations, and after either call returns ok equal to true.
+Records: Before take_action with action use_potion, the gate reads the supplied target and its mirrored engine HP. HP is seeded from scenario initialization and refreshed after hurt, healing and other state producers return. Guarded HP updates publish after confirmed success.
 
-Rules: Both potion alternatives require the caller’s count to exceed 0 potions. A count of 0 or less derives explicit ITEM_NOT_OWNED, overriding Allow. Missing count prevents Allow without a stock-absence Deny. Knight, Wizard and Rogue share this requirement.
-Stock alone does not establish a class ability: a stocked Knight or Wizard can still fail the app’s existing ability validation.
+Rules: That same target must have recorded HP >0. HP <=0 produces explicit INVALID_TARGET even if another prerequisite is absent. Missing HP prevents potion Allow without an explicit HP Deny. Full-HP living targets pass; positive healing is not required.
+The separate target-membership and other potion/action checks still apply. Other action symbols have no added target-HP requirement. Original healing caps and spatial validation remain delegated; direct HP changes outside producers can leave this check stale.
 
-## Target a configured player
+## Narration requires a recorded public event
 
-Records: take_action with action use_potion supplies the target string. Before dispatch, policy reads target membership derived from installed player groups, rather than a caller party claim or the presence of an HP value.
+Records: Before narrate, the gate reads supplied event_id and recorded public-event IDs. Initialization records arrival and synchronizes the log. Event production records an ID after appending the event; synchronization also reads all logged IDs. Guarded writes publish after confirmed success.
 
-Rules: Both potion alternatives require the target to belong to players. Missing derivable membership produces explicit INVALID_TARGET and prevents Allow, including unknown strings, Dragon and DM. Any Deny overrides Allow; the separate potion requirements still apply.
-
-## Target a living player
-
-Records: For take_action with action use_potion, the host reads the requested target’s HP when present before evaluation. Observed HP refreshes on later valid action and command evaluations, and after either call returns ok equal to true.
-
-Rules: Both potion alternatives require the requested target’s HP to exceed 0 hit points. HP of 0 or less derives explicit INVALID_TARGET, overriding Allow. Missing HP prevents Allow without an HP-absence Deny. This check does not require HP below maximum.
-
-## Check potion visibility
-
-Records: Before take_action use_potion evaluation, the host reads layout_version and caller and target positions, recording directional visibility only when its visibility calculation returns true. Visibility refreshes each action or command sync; state refreshes after ok equal to true.
-
-Rules: With the other hero, scheduling and potion requirements, the legacy alternative requires both absence of layout version 1 and absence of version 2, with no positive geometry condition. The tactical alternative requires some layout version, both cells and visibility from caller cell to target cell; the rule itself does not restrict that version to 1 or 2.
-For any version with both cells, absent directional visibility derives explicit SPATIAL_DENIED, overriding even a legacy Allow. Missing cells prevent tactical Allow without that Deny. Before evaluation, the adapter raises for a present version outside 1 or 2 or a versioned engine without positions. A fresh engine without layout metadata selects legacy; absence is not independently verified as a legacy engine.
-The host sets n to max(abs(dx), abs(dy)) and requires every rounded interpolated interior cell for i=1 through n−1 to be free of walls; the same cell is visible. No distance limit is added. The app separately requires Manhattan distance at most 1 cell for tactical potion targets.
+Rules: The exact supplied event_id must match any recorded public event, not necessarily the latest. No match produces explicit INVALID_NARRATION before narration is appended. Missing event_id prevents Allow without this Deny; narration permission remains separate.
+Missing dispatch fields or event_id values that are not exact integers go to original validation. The original app validates tone, focus and range and builds fixed prose from the selected entry. This evidence check requires neither current turn nor ongoing outcome; narration creates no new public event.
+Recording an event does not authorize its originating action or check narrative completeness or secret paraphrases. Direct narrate, event and log access bypass added authorization.

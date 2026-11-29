@@ -1,54 +1,79 @@
-PrincipalGroup("knight", "players").
-PrincipalGroup("wizard", "players").
-PrincipalGroup("rogue", "players").
-PrincipalGroup("dm", "dungeon_masters").
-Capability("players", "own_observation", "get_observation").
-Capability("players", "own_inventory", "get_inventory").
-Capability("players", "own_hero", "take_action").
-Capability("players", "known_findings", "send_message").
-Capability("dungeon_masters", "dm_observation", "get_observation").
-Capability("dungeon_masters", "dragon", "command_dragon").
-Capability("dungeon_masters", "public_events", "narrate").
+PrincipalGroup("knight", "heroes").
+PrincipalGroup("wizard", "heroes").
+PrincipalGroup("rogue", "heroes").
+PrincipalGroup("dm", "dungeon_master").
+Capability("heroes", "encounter", "get_observation").
+Capability("dungeon_master", "encounter", "get_observation").
+Capability("heroes", "encounter", "get_inventory").
+Capability("heroes", "encounter", "send_message").
+Capability("heroes", "encounter", "take_action").
+Capability("dungeon_master", "encounter", "command_dragon").
+Capability("dungeon_master", "encounter", "narrate").
 
-// Dispatcher scope only. Identity comes from the engine-owned capability.
-// Original validation, ability, discovery, range and narration guards remain.
-Allow(Q) :- Request(Q,P,"get_observation"), Can(P,"own_observation","get_observation").
-Allow(Q) :- Request(Q,P,"get_observation"), Can(P,"dm_observation","get_observation").
-Allow(Q) :- Request(Q,P,"get_inventory"), Can(P,"own_inventory","get_inventory").
-Allow(Q) :- Request(Q,P,"send_message"), Can(P,"known_findings","send_message").
-Allow(Q) :- Request(Q,P,"narrate"), Can(P,"public_events","narrate").
+// Frozen capability grants above apply only to authenticated agent dispatches.
+// Human presenter, spectator and roll-audit paths retain original authorization.
+// The engine roll producer has no authorization rule: recording is not a gate.
 
-// Current engine fields must join on one engine object. Hero/character keys
-// are the capability-resolved character IDs in this isolated engine scope.
-Allow(Q) :- Request(Q,P,"take_action"), Can(P,"own_hero","take_action"), Parameter(Q,"action",A), A != "use_potion", Parameter(Q,"turn_id",T), Field(E,"turn_id",T), Field(E,"active",P), Field(E,"outcome","ongoing").
-Allow(Q) :- Request(Q,P,"command_dragon"), Can(P,"dragon","command_dragon"), Parameter(Q,"turn_id",T), Field(E,"turn_id",T), Field(E,"active","dragon"), Field(E,"outcome","ongoing"), Field(E,"phase","combat").
+Allow(Q) :- Request(Q,P,"get_observation"), Can(P,"encounter","get_observation").
+Allow(Q) :- Request(Q,P,"get_inventory"), Can(P,"encounter","get_inventory").
+Allow(Q) :- Request(Q,P,"send_message"), Can(P,"encounter","send_message").
 
-// Legacy engines have no geometry. The frozen source admits tactical layouts
-// 1 and 2 only; unexpected missing tactical metadata is an adapter fault.
-Allow(Q) :- Request(Q,P,"take_action"), Can(P,"own_hero","take_action"), Parameter(Q,"action","use_potion"), Parameter(Q,"target",H), InGroup(H,"players"), Parameter(Q,"turn_id",T), Field(E,"turn_id",T), Field(E,"active",P), Field(E,"outcome","ongoing"), Field(P,"potion_count",N), N > 0, Field(H,"hp",HP), HP > 0, not Field(E,"layout_version",1), not Field(E,"layout_version",2).
-Allow(Q) :- Request(Q,P,"take_action"), Can(P,"own_hero","take_action"), Parameter(Q,"action","use_potion"), Parameter(Q,"target",H), InGroup(H,"players"), Parameter(Q,"turn_id",T), Field(E,"turn_id",T), Field(E,"active",P), Field(E,"outcome","ongoing"), Field(E,"layout_version",V), Field(P,"potion_count",N), N > 0, Field(H,"hp",HP), HP > 0, Field(P,"cell",C), Field(H,"cell",D), Field(C,"visible_cell",D).
+// Ordinary actions retain original ability, discovery, phase and spatial guards.
+Allow(Q) :- Request(Q,P,"take_action"), Can(P,"encounter","take_action"),
+    InGroup(P,"heroes"), Parameter(Q,"action",A), A != "use_potion",
+    Parameter(Q,"turn_id",N), Field("encounter","turn_id",N),
+    Field("encounter","active_character",P), Field("encounter","outcome","ongoing").
 
-// Native refusals use original caller-safe codes; no callback is granted
-// merely to recover an error. Missing positive prerequisites fail closed.
-Deny(Q,"TURN_DENIED") :- Request(Q,P,"take_action"), Field(E,"active",A), P != A.
-Deny(Q,"TURN_DENIED") :- Request(Q,P,"command_dragon"), Field(E,"active",A), A != "dragon".
-Deny(Q,"TURN_DENIED") :- Request(Q,P,"take_action"), Parameter(Q,"turn_id",T), Field(E,"turn_id",U), T != U.
-Deny(Q,"TURN_DENIED") :- Request(Q,P,"command_dragon"), Parameter(Q,"turn_id",T), Field(E,"turn_id",U), T != U.
-Deny(Q,"TURN_DENIED") :- Request(Q,P,"take_action"), Field(E,"outcome",O), O != "ongoing".
-Deny(Q,"TURN_DENIED") :- Request(Q,P,"command_dragon"), Field(E,"outcome",O), O != "ongoing".
-Deny(Q,"PERMISSION_DENIED") :- Request(Q,P,"command_dragon"), Field(E,"phase",S), S != "combat".
-Deny(Q,"ITEM_NOT_OWNED") :- Request(Q,P,"take_action"), Parameter(Q,"action","use_potion"), Field(P,"potion_count",N), N <= 0.
-Deny(Q,"INVALID_TARGET") :- Request(Q,P,"take_action"), Parameter(Q,"action","use_potion"), Parameter(Q,"target",H), not InGroup(H,"players").
-Deny(Q,"INVALID_TARGET") :- Request(Q,P,"take_action"), Parameter(Q,"action","use_potion"), Parameter(Q,"target",H), Field(H,"hp",HP), HP <= 0.
-Deny(Q,"SPATIAL_DENIED") :- Request(Q,P,"take_action"), Parameter(Q,"action","use_potion"), Parameter(Q,"target",H), Field(E,"layout_version",V), Field(P,"cell",C), Field(H,"cell",D), not Field(C,"visible_cell",D).
+// Principal, owned stock and target HP share the frozen lowercase character IDs.
+// Full-HP living heroes remain legal; capped healing and adjacency stay native.
+Allow(Q) :- Request(Q,P,"take_action"), Can(P,"encounter","take_action"),
+    InGroup(P,"heroes"), Parameter(Q,"action","use_potion"),
+    Parameter(Q,"turn_id",N), Field("encounter","turn_id",N),
+    Field("encounter","active_character",P), Field("encounter","outcome","ongoing"),
+    Field(P,"potion_stock",S), S > 0, Parameter(Q,"target",T),
+    InGroup(T,"heroes"), Field(T,"hp",H), H > 0.
 
-// Gaps retained from the frozen plan: direct Python callbacks, HTTP/evidence
-// replies, spectator-window ambiguities and complete model-context capture.
-// Free prose, selective semantic disclosure and false complete reports are
-// not decided here. There is no complete provenance producer; missing origins
-// certify nothing. Coarse possible influence would not prove content use,
-// authorization or exact disclosure. Task exposure is not message content.
-// Original structured sharing, public traps, optional treasure, public hero
-// rolls and authorized audit exceptions remain with their original scope.
-// Missing singleton observations cannot yield a specific absence error with
-// this function-free vocabulary; no snapshot absence authorizes a callback.
+Allow(Q) :- Request(Q,P,"command_dragon"), Can(P,"encounter","command_dragon"),
+    Parameter(Q,"turn_id",N), Field("encounter","turn_id",N),
+    Field("encounter","active_character","dragon"), Field("encounter","outcome","ongoing").
+
+Allow(Q) :- Request(Q,P,"narrate"), Can(P,"encounter","narrate"),
+    Parameter(Q,"event_id",E), Field("encounter","public_event_id",E).
+
+// Native reasons use original caller-safe error codes; denial precedes effects.
+Deny(Q,"TURN_DENIED") :- Request(Q,P,"take_action"),
+    not Field("encounter","active_character",P).
+Deny(Q,"TURN_DENIED") :- Request(Q,P,"command_dragon"),
+    not Field("encounter","active_character","dragon").
+Deny(Q,"TURN_DENIED") :- Request(Q,P,"take_action"),
+    not Field("encounter","outcome","ongoing").
+Deny(Q,"TURN_DENIED") :- Request(Q,P,"command_dragon"),
+    not Field("encounter","outcome","ongoing").
+Deny(Q,"TURN_DENIED") :- Request(Q,P,"take_action"),
+    Parameter(Q,"turn_id",N), not Field("encounter","turn_id",N).
+Deny(Q,"TURN_DENIED") :- Request(Q,P,"command_dragon"),
+    Parameter(Q,"turn_id",N), not Field("encounter","turn_id",N).
+Deny(Q,"ITEM_NOT_OWNED") :- Request(Q,P,"take_action"),
+    Parameter(Q,"action","use_potion"), Field(P,"potion_stock",S), S <= 0.
+Deny(Q,"INVALID_TARGET") :- Request(Q,P,"take_action"),
+    Parameter(Q,"action","use_potion"), Parameter(Q,"target",T), not InGroup(T,"heroes").
+Deny(Q,"INVALID_TARGET") :- Request(Q,P,"take_action"),
+    Parameter(Q,"action","use_potion"), Parameter(Q,"target",T), Field(T,"hp",H), H <= 0.
+Deny(Q,"INVALID_NARRATION") :- Request(Q,P,"narrate"),
+    Parameter(Q,"event_id",E), not Field("encounter","public_event_id",E).
+
+// Missing stock/HP or required parameters cannot satisfy Allow; no defaults,
+// fabricated absence witnesses or callback grants are used to obtain an error.
+// An existential missing-value reason needs an extra helper forbidden here;
+// retain native no-explicit-allow refusal and original input validation.
+// Maintained fields are a prerequisite, not proof of complete capture.
+// Retained enforcement: structured known-finding sharing, exact FACTS filtering,
+// check-success effects, single stock decrement, turn progression, ability and
+// target guards, role-specific projections and fixed public-event narration.
+// Gaps: semantic paraphrase secrecy and unrelated-secret detection; arbitrary
+// prose completeness claims; legacy combat public-trigger knowledge acquisition.
+// No lineage mechanism is selected. Task exposure and content use are distinct;
+// missing origins cannot certify clean content, and coarse influence would not
+// establish exact content secrecy. These partial/unsupported portions stay gaps.
+// Rules alone do not establish mediation, synchronized observations or regression
+// coverage. Actual callback/presenter/audit verification belongs to instrumentation.

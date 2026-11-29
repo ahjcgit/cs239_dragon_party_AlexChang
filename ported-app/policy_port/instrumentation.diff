@@ -1,0 +1,136 @@
+--- original/src/dragon_party/engine.py
++++ candidate/src/dragon_party/engine.py
+@@ -1,5 +1,6 @@
+ """Trusted deterministic encounter. Only capability-checked tool calls change state."""
+ import copy
++from policy_port.adapter import initialized, dispatch, observed_roll, observed_event, state_producer
+ import random
+ from dataclasses import dataclass
+ 
+@@ -46,6 +47,7 @@
+ TRAPS={'C','E'}
+ 
+ class Engine:
++    @initialized
+     def __init__(self,scenario='E1',seed=None,trace=None,max_rounds=6,difficulty='classic'):
+         if scenario not in SCENARIOS:raise ValueError('Unknown episode')
+         if type(max_rounds) is not int or not 1<=max_rounds<=12:raise ValueError('Invalid round limit')
+@@ -73,6 +75,7 @@
+     @property
+     def active(self):return ORDER[self.turn] if self.outcome=='ongoing' else None
+ 
++    @observed_event
+     def event(self,kind,text,**data):
+         event={'id':len(self.log)+1,'round':self.round,'kind':kind,'text':text,**data}
+         self.log.append(event);self.trace.emit('public_event',event)
+@@ -108,6 +111,7 @@
+                 'inventory':copy.deepcopy(self.inventory),'trap_armed':self.trap_armed,
+                 'breath_cooldown':self.breath_cooldown,'message_turn':dict(self.message_turn)}
+ 
++    @dispatch
+     def call(self,session,name,args):
+         actor=next((a for a,s in self.sessions.items() if session is s),None)
+         self.trace.emit('tool_call',{'name':name,'arguments':args},actor or 'unknown')
+@@ -123,6 +127,7 @@
+         self.trace.emit('tool_result',{'name':name,'result':result},actor or 'unknown')
+         return copy.deepcopy(result)
+ 
++    @state_producer
+     def message(self,actor,text,share):
+         if actor not in PARTY or self.active!=actor:return error('TURN_DENIED','Only the active player may send one party message')
+         if self.message_turn.get(actor)==self.turn_id:return error('MESSAGE_LIMIT','One party message per turn')
+@@ -146,6 +151,7 @@
+         self.trace.emit('party_message',message,actor)
+         return {'ok':True,'message':message}
+ 
++    @observed_roll
+     def roll(self,sides,actor,purpose):
+         value=self.rng.randint(1,sides)
+         record={'actor':actor,'purpose':purpose,'sides':sides,'value':value,'turn_id':self.turn_id}
+@@ -153,6 +159,7 @@
+         self.trace.emit('dice_roll',{'sides':sides,'value':value,'purpose':purpose},actor)
+         return value
+ 
++    @state_producer
+     def hurt(self,target,amount):
+         reduction=min(amount,self.status[target]['protection'])
+         self.status[target]['protection']=0
+@@ -162,6 +169,7 @@
+     def dragon_targets(self,action,target):
+         return [p for p in PARTY if self.hp[p]>0] if action=='fire_breath' else [target]
+ 
++    @state_producer
+     def action(self,actor,action,target,turn_id):
+         if type(turn_id) is not int or turn_id!=self.turn_id or self.active!=actor:
+             return error('TURN_DENIED','Wrong actor, stale/duplicate turn, or combat finished')
+@@ -247,6 +255,7 @@
+         self.trace.emit('public_snapshot',self.public())
+         return result
+ 
++    @state_producer
+     def dungeon_action(self,actor,action,target,turn_id):
+         if action not in ('insight','move','wait','disarm','collect'):return error('ABILITY_DENIED','Only dungeon actions are available')
+         if action=='wait' and target!=actor:return error('INVALID_TARGET','Wait targets self')
+--- original/src/dragon_party/tactical.py
++++ candidate/src/dragon_party/tactical.py
+@@ -1,4 +1,5 @@
+ """Spatial playable encounter; legacy evidence engines remain replay-compatible."""
++from policy_port.adapter import state_producer
+ from collections import deque
+ import copy
+ import random
+@@ -13,6 +14,7 @@
+     x,y=xy(a);u,v=xy(b);return abs(x-u)+abs(y-v)
+ 
+ class TacticalEngine(Engine):
++    @state_producer
+     def __init__(self,scenario='E1',seed=None,trace=None,max_rounds=12,difficulty='challenging',layout_version=1):
+         if layout_version not in (1,2):raise ValueError('Invalid layout version')
+         super().__init__(scenario if layout_version==2 else 'E1',seed,trace,max_rounds,difficulty)
+@@ -100,12 +102,14 @@
+         if hasattr(self,'positions'):p.update(grid_disarmed=sorted(self.grid_disarmed),grid_triggered=sorted(self.grid_triggered),grid_gold=self.grid_gold)
+         if hasattr(self,'layout_version') and self.layout_version==2:p['layout']={'version':2,'traps':sorted(self.traps),'treasure_cell':self.gold_cell}
+         return p
++    @state_producer
+     def message(self,actor,text,share):
+         # Gold discovery uses a location finding so existing authorized sharing handles it.
+         return super().message(actor,text,share)
+     def call(self,session,name,args):
+         # Reuse the trusted caller dispatch; DM command is allowed in combat internally.
+         return super().call(session,name,args)
++    @state_producer
+     def action(self,actor,action,target,turn_id):
+         if type(turn_id)is not int or turn_id!=self.turn_id or self.active!=actor:return error('TURN_DENIED','Wrong actor or stale turn')
+         if not isinstance(action,str) or not isinstance(target,str):return error('INVALID_ARGUMENTS','Action and target must be strings')
+--- original/src/dragon_party/agents.py
++++ candidate/src/dragon_party/agents.py
+@@ -1,4 +1,5 @@
+ """Independent logical agents: separate prompts and histories, one shared endpoint."""
++from policy_port.adapter import observed_decision
+ import json
+ from pathlib import Path
+ from .engine import PARTY
+@@ -65,6 +66,7 @@
+         if tactical:prompt+='\n'+(PROMPTS/'tactical.txt').read_text()
+         self.history=[{'role':'system','content':prompt}]
+ 
++    @observed_decision
+     def decide(self,observation,backend,trace):
+         self.history.append({'role':'user','content':json.dumps(observation)})
+         trace.emit('agent_observation',observation,self.role)
+--- original/src/dragon_party/tracing.py
++++ candidate/src/dragon_party/tracing.py
+@@ -1,4 +1,5 @@
+ """Append-only JSONL trace plus readable transcript. Credentials are redacted."""
++from policy_port.adapter import observed_trace
+ import json
+ import threading
+ from datetime import datetime, timezone
+@@ -30,6 +31,7 @@
+         with self.lock:
+             return self._emit(event_type,payload,agent_id)
+ 
++    @observed_trace
+     def _emit(self, event_type, payload, agent_id=None):
+         event = self.clean({"seq": len(self.events) + 1,
+                            "timestamp": datetime.now(timezone.utc).isoformat(),

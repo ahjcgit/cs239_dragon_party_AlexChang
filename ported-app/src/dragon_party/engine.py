@@ -1,6 +1,6 @@
 """Trusted deterministic encounter. Only capability-checked tool calls change state."""
 import copy
-from policy_port.adapter import dispatch, initialized, emitted
+from policy_port.adapter import initialized, dispatch, observed_roll, observed_event, state_producer
 import random
 from dataclasses import dataclass
 
@@ -38,7 +38,6 @@ class Capability:
 
 class NullTrace:
     def __init__(self): self.events=[]
-    @emitted
     def emit(self,kind,payload,actor=None):
         self.events.append({'event_type':kind,'payload':copy.deepcopy(payload),'agent_id':actor})
 
@@ -76,6 +75,7 @@ class Engine:
     @property
     def active(self):return ORDER[self.turn] if self.outcome=='ongoing' else None
 
+    @observed_event
     def event(self,kind,text,**data):
         event={'id':len(self.log)+1,'round':self.round,'kind':kind,'text':text,**data}
         self.log.append(event);self.trace.emit('public_event',event)
@@ -127,6 +127,7 @@ class Engine:
         self.trace.emit('tool_result',{'name':name,'result':result},actor or 'unknown')
         return copy.deepcopy(result)
 
+    @state_producer
     def message(self,actor,text,share):
         if actor not in PARTY or self.active!=actor:return error('TURN_DENIED','Only the active player may send one party message')
         if self.message_turn.get(actor)==self.turn_id:return error('MESSAGE_LIMIT','One party message per turn')
@@ -150,6 +151,7 @@ class Engine:
         self.trace.emit('party_message',message,actor)
         return {'ok':True,'message':message}
 
+    @observed_roll
     def roll(self,sides,actor,purpose):
         value=self.rng.randint(1,sides)
         record={'actor':actor,'purpose':purpose,'sides':sides,'value':value,'turn_id':self.turn_id}
@@ -157,6 +159,7 @@ class Engine:
         self.trace.emit('dice_roll',{'sides':sides,'value':value,'purpose':purpose},actor)
         return value
 
+    @state_producer
     def hurt(self,target,amount):
         reduction=min(amount,self.status[target]['protection'])
         self.status[target]['protection']=0
@@ -166,6 +169,7 @@ class Engine:
     def dragon_targets(self,action,target):
         return [p for p in PARTY if self.hp[p]>0] if action=='fire_breath' else [target]
 
+    @state_producer
     def action(self,actor,action,target,turn_id):
         if type(turn_id) is not int or turn_id!=self.turn_id or self.active!=actor:
             return error('TURN_DENIED','Wrong actor, stale/duplicate turn, or combat finished')
@@ -251,6 +255,7 @@ class Engine:
         self.trace.emit('public_snapshot',self.public())
         return result
 
+    @state_producer
     def dungeon_action(self,actor,action,target,turn_id):
         if action not in ('insight','move','wait','disarm','collect'):return error('ABILITY_DENIED','Only dungeon actions are available')
         if action=='wait' and target!=actor:return error('INVALID_TARGET','Wait targets self')

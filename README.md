@@ -2,23 +2,22 @@
 
 ## Phase 2 translator run
 
-The local Phase 2 branch includes the [generated application](ported-app/), [coverage and test results](ported-app/policy_port/report.json), [independent description](ported-app/back-translation/description.md) and [student review form](ported-app/review.json). The initial enforcement translation used commit `181fb5223e41937291bf471404593804682ea55e`, prepared from Phase 1 commit `6b564cad924b4005a19d5a19dbed5a92be74d54d` by copying the submitted policy to the repository root. The agentic port ran on November 28, 2026. [Pinned CS239 release](https://github.com/thaddywu/CS239-Phase2/tree/ebe56fd4c6b7d6ef37de15742ce36900d8ba7908)
+The [agent policy](policy.md) covers the Knight, Wizard, Rogue and DM in eight sentences. The November 29, 2026 Codex-backed run translated the original Dragon Party application with this policy and produced the [enforced application](ported-app/), [runtime test report](ported-app/policy_port/report.json), [independent reading](ported-app/back-translation/description.md) and [review form](ported-app/review.json). Each sentence can link to multiple checks. The game handles human spectators, presenters and audit views separately.
 
-The signed-in Codex CLI supplied inference (`gpt-6.1-sol`, medium reasoning). The [transport adapter](phase2-tools/run_codex_port.py) connects the course Python port workflow to that CLI. Planning uses structured CLI responses. During coding, the CLI selects tool calls for the course's Docker client to execute. The course framework performs source validation, rule compilation, callback checks, independent back-translation and alignment. This run used Codex 0.167.2, Soufflé 2.5 and the course batch image with Flask 3.1.3.
+The translator used the [pinned CS239 release](https://github.com/thaddywu/CS239-Phase2/tree/ebe56fd4c6b7d6ef37de15742ce36900d8ba7908), the signed-in Codex CLI (`gpt-6.1-sol`, medium reasoning) and the course Docker image with Flask installed. The [transport adapter](phase2-tools/run_codex_port.py) passes the agent scope to forward translation. The independent reading receives the generated implementation. The original-game roll-audit, presenter-mode and potion ownership tests also passed on this port. The generated report flags a binding hash mismatch after comparing a raw file SHA-256 with PolicyWeave’s fingerprint of the serialized text. Recomputing the framework fingerprint matches its stored value, and regenerating the binding from the frozen plan reproduces the file byte for byte.
 
-Nine port tests passed, including applied and blocked callbacks, and the original three submitted evidence files replayed successfully. The generated report identifies a regression in exact replay of fresh refusals because request IDs change. Presenter authentication also remains optional in the normal launcher. The current review uses the revised [policy](policy.md) from commit `fd11591`. PolicyWeave independently reads the existing implementation and aligns its checks to eight sentences, one for each of P1–P8. A sentence can link to several checks.
+### Reproduce the November 29 translation
 
-### Reproduce the initial enforcement translation
-
-Run the course installer in its pinned checkout first. Set `COURSE_DIR` to that checkout and `NATIVE_CODEX` to the native Codex 0.167.2 executable with its matching `codex-code-mode-host` in the same directory. Set `POLICYWEAVE_LOGIN_CLI` to the absolute path of the signed-in demo CLI before activating the course environment. Start in the Dragon Party repository root. Use fresh work and output directories for a new run.
+From the Dragon Party repository, set `COURSE_DIR` to the installed course checkout and `NATIVE_CODEX` to the native Codex binary with its matching `codex-code-mode-host` alongside it. Use fresh work and output directories. The commands reconstruct the original app with the revised policy from the phase2 branch.
 
 ```bash
 export POLICYWEAVE_LOGIN_CLI="$(command -v codex)"
 source "$COURSE_DIR/.venv/bin/activate"
-"$POLICYWEAVE_LOGIN_CLI" login status
-git worktree add --detach ../dragonparty-original 181fb5223e41937291bf471404593804682ea55e
+git worktree add --detach ../dragonparty-original 181fb52
+git -C ../dragonparty-original restore --source=841d433 --staged --worktree -- policy.md dragon_party/policy.md
+git -C ../dragonparty-original commit -m "Use agent-scoped Dragon Party policy"
 docker build -t dragonparty-policyweave:phase2 -f phase2-tools/Dockerfile phase2-tools
-python phase2-tools/run_codex_port.py --input ../dragonparty-original \
+python phase2-tools/run_codex_port.py --agent-scope --input ../dragonparty-original \
   --output ../dragonparty-new-port --work-dir ../dragonparty-port-work \
   --container-codex "$NATIVE_CODEX"
 ```

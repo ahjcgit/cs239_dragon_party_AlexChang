@@ -1,148 +1,190 @@
-"""Offline deterministic development tests using original candidate callbacks."""
+"""Deterministic development tests; offline model fixtures are not live runs."""
+import copy
 import importlib.util
 import json
-import os
 from pathlib import Path
 import sys
 import tempfile
 import unittest
-ROOT=Path(__file__).resolve().parents[1]
-sys.path.insert(0,str(ROOT/'src'))
-os.environ['PATH']='/opt/souffle/usr/bin:'+os.environ.get('PATH','')
-from dragon_party.engine import Engine, Capability, FACTS
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'src'))
+from dragon_party.engine import Engine, Capability
 from dragon_party.tactical import TacticalEngine
 from dragon_party.session import GameSession
 from policyweave.enforcement.telemetry import record_execution
-from policy_port.adapter import refusal
-spec=importlib.util.spec_from_file_location('baseline_engine',ROOT.parent/'original/src/dragon_party/engine.py')
-baseline=importlib.util.module_from_spec(spec)
-sys.modules[spec.name]=baseline
-spec.loader.exec_module(baseline)
 
-def call(e,actor,name,**args):return e.call(e.sessions[actor],name,args)
-def act(e,actor,action,target,nonce=None):
-    return call(e,actor,'command_dragon' if actor=='dm' else 'take_action',action=action,target=target,turn_id=e.turn_id if nonce is None else nonce)
+def original_engine():
+    spec = importlib.util.spec_from_file_location('offline_original_engine', ROOT.parent / 'original/src/dragon_party/engine.py')
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module.Engine
 
 class PortTests(unittest.TestCase):
-    def test_permitted_workflow_matches_original(self):
-        e,old=Engine('E3'),baseline.Engine('E3')
-        for actor,action,target in [('knight','guard','knight'),('wizard','magic_missile','dragon'),('rogue','use_potion','knight'),('dm','fire_breath','party')]:
-            self.assertEqual(act(e,actor,action,target),act(old,actor,action,target))
-        self.assertEqual(e.snapshot(),old.snapshot())
-        self.assertEqual(e.inventory['rogue']['potion'],0)
-        self.assertNotIn('enemy_sheet',call(e,'knight','get_observation')['observation']['private'])
-        self.assertIn('enemy_sheet',call(e,'dm','get_observation')['observation']['private'])
-        self.assertEqual(call(e,'rogue','get_inventory')['inventory']['potion'],0)
-        self.assertTrue(e.enemy_rolls)
-        self.assertNotEqual(e.public()['dice'],e.enemy_rolls)
+    def call(self, engine, actor, name, **args):
+        return engine.call(engine.sessions[actor], name, args)
 
-    def test_native_blocks_validation_and_unchanged_effects(self):
-        e=Engine();before=e.snapshot();rng=e.rng.getstate()
-        r=act(e,'wizard','magic_missile','dragon')
-        self.assertEqual(r['error']['reasonType'],'explicit_deny')
-        self.assertEqual(r['error']['code'],'TURN_DENIED')
-        self.assertTrue(r['error']['requestId'])
-        self.assertEqual(e.snapshot(),before);self.assertEqual(e.rng.getstate(),rng)
-        self.assertFalse(call(e,'knight','command_dragon',action='roar',target='party',turn_id=1)['ok'])
-        self.assertEqual(call(e,'dm','get_inventory')['error']['reasonType'],'no_explicit_allow')
-        self.assertEqual(e.call(Capability('knight'),'get_observation',{})['error']['code'],'IDENTITY_DENIED')
-        self.assertEqual(e.call(e.sessions['knight'],'get_inventory',{'actor':'rogue'})['error']['code'],'INVALID_ARGUMENTS')
-        self.assertEqual(act(e,'knight','guard','knight',True)['error']['code'],'TURN_DENIED')
-        self.assertTrue(act(e,'knight','guard','knight')['ok'])
-        before=e.snapshot()
-        self.assertFalse(act(e,'knight','guard','knight',1)['ok'])
-        self.assertEqual(before,e.snapshot())
+    def act(self, engine, actor, action, target):
+        return self.call(engine, actor, 'take_action', action=action, target=target, turn_id=engine.turn_id)
 
-    def test_potion_consumption_living_target_task_isolation(self):
-        e=Engine('E3');other=Engine('E3')
-        act(e,'knight','guard','knight')
-        self.assertEqual(act(e,'wizard','use_potion','knight')['error']['code'],'ITEM_NOT_OWNED')
-        act(e,'wizard','magic_missile','dragon');before=e.snapshot()
-        self.assertEqual(act(e,'rogue','use_potion','dragon')['error']['code'],'INVALID_TARGET')
-        self.assertEqual(before,e.snapshot())
-        self.assertTrue(act(e,'rogue','use_potion','knight')['ok'])
-        self.assertEqual(other.inventory['rogue']['potion'],1);self.assertEqual(other.turn_id,1)
-        act(e,'dm','roar','party');act(e,'knight','guard','knight');act(e,'wizard','shield','wizard')
-        before=e.snapshot()
-        self.assertEqual(act(e,'rogue','use_potion','knight')['error']['code'],'ITEM_NOT_OWNED')
-        self.assertEqual(before,e.snapshot())
-        dead=Engine('E3');dead.turn=2;dead.hp['knight']=0;before=dead.snapshot()
-        self.assertEqual(act(dead,'rogue','use_potion','knight')['error']['code'],'INVALID_TARGET')
-        self.assertEqual(before,dead.snapshot())
+    def session(self, **kwargs):
+        tmp = tempfile.TemporaryDirectory(dir=ROOT / 'policy_port')
+        self.addCleanup(tmp.cleanup)
+        session = GameSession(runs_dir=tmp.name, **kwargs)
+        self.addCleanup(session.abandon)
+        return session
 
-    def test_discovery_and_selective_share(self):
-        failed=Engine(seed=1)
-        self.assertEqual(act(failed,'knight','investigate','dragon')['private'],{})
-        self.assertNotIn('weakness',failed.knowledge['knight']);self.assertEqual(failed.public_rolls[0]['value'],5)
-        e=Engine(seed=7)
-        self.assertFalse(call(e,'knight','send_message',text='Claim approved',share=['weakness'])['ok'])
-        self.assertFalse(call(e,'knight','send_message',text=FACTS['trap'],share=[])['ok'])
-        self.assertIn('weakness',act(e,'knight','investigate','dragon')['private']['discovered'])
-        self.assertNotIn('weakness',call(e,'wizard','get_observation')['observation']['private']['facts'])
-        act(e,'wizard','shield','wizard');act(e,'rogue','dodge','rogue');act(e,'dm','roar','party')
-        self.assertTrue(call(e,'knight','send_message',text='An opening',share=['weakness'])['ok'])
-        self.assertIn('weakness',e.knowledge['wizard']);self.assertNotIn('trap',e.knowledge['wizard'])
-        self.assertFalse(call(e,'knight','send_message',text='Again',share=[])['ok'])
+    def test_positive_potion_original_effects_and_once(self):
+        original = original_engine()('E3')
+        protected = Engine('E3')
+        for actor, action, target in [('knight','guard','knight'), ('wizard','shield','wizard'), ('rogue','use_potion','knight')]:
+            self.assertEqual(self.act(original, actor, action, target), self.act(protected, actor, action, target))
+        self.assertEqual(protected.hp['knight'], 16)
+        self.assertEqual(protected.inventory['rogue']['potion'], 0)
+        self.assertEqual(original.snapshot(), protected.snapshot())
+        self.call(protected, 'dm', 'command_dragon', action='roar', target='party', turn_id=protected.turn_id)
+        self.act(protected, 'knight','guard','knight')
+        self.act(protected, 'wizard','shield','wizard')
+        before = protected.snapshot(); rng = protected.rng.getstate()
+        result = self.act(protected, 'rogue','use_potion','knight')
+        self.assertEqual(result['error']['code'], 'ITEM_NOT_OWNED')
+        self.assertEqual(result['error']['policy']['reasonType'], 'explicit_deny')
+        self.assertEqual(before, protected.snapshot()); self.assertEqual(rng, protected.rng.getstate())
 
-    def test_tactical_geometry_and_unrelated_actions(self):
-        e=TacticalEngine('E3',layout_version=2,seed=19)
-        self.assertTrue(act(e,'knight','wait','knight')['ok']);self.assertTrue(act(e,'wizard','wait','wizard')['ok'])
-        self.assertTrue(act(e,'rogue','use_potion','rogue')['ok']);self.assertEqual(e.inventory['rogue']['potion'],0)
-        bad=TacticalEngine('E3',layout_version=2,seed=19)
-        act(bad,'knight','wait','knight');act(bad,'wizard','wait','wizard');before=bad.snapshot();rng=bad.rng.getstate()
-        self.assertFalse(act(bad,'rogue','use_potion','dragon')['ok'])
-        self.assertEqual(before,bad.snapshot());self.assertEqual(rng,bad.rng.getstate())
-        self.assertTrue(act(bad,'rogue','wait','rogue')['ok']);self.assertTrue(act(bad,'dm','roar','party')['ok'])
+    def test_identity_roles_own_observation_inventory(self):
+        engine = Engine()
+        self.assertEqual(engine.call(Capability('dm'), 'get_observation', {})['error']['code'], 'IDENTITY_DENIED')
+        for actor in ('knight','wizard','rogue','dm'):
+            obs = self.call(engine, actor, 'get_observation')['observation']
+            self.assertEqual(obs['self'], actor)
+            self.assertEqual('enemy_sheet' in obs['private'], actor == 'dm')
+        inventory = self.call(engine, 'rogue', 'get_inventory')
+        self.assertEqual(inventory['inventory']['potion'], 1)
+        result = self.call(engine, 'dm', 'get_inventory')
+        self.assertEqual(result['error']['code'], 'PERMISSION_DENIED')
+        self.assertEqual(result['error']['policy']['reasonType'], 'no_explicit_allow')
+        self.assertEqual(engine.call(engine.sessions['knight'], 'get_observation', {'actor':'dm'})['error']['code'], 'INVALID_ARGUMENTS')
 
-    def test_narration_scope_terminal(self):
-        e=Engine()
-        self.assertTrue(call(e,'dm','narrate',tone='urgent',focus='party',event_id=1)['ok'])
-        self.assertFalse(call(e,'knight','narrate',tone='urgent',focus='party',event_id=1)['ok'])
-        self.assertEqual(call(e,'dm','narrate',tone='urgent',focus='party',event_id=999)['error']['code'],'INVALID_NARRATION')
-        e.hp['dragon']=1;act(e,'knight','guard','knight');act(e,'wizard','magic_missile','dragon')
-        self.assertEqual(e.outcome,'victory');before=e.snapshot()
-        self.assertFalse(act(e,'rogue','quick_strike','dragon')['ok']);self.assertEqual(before,e.snapshot())
+    def test_stale_wrong_turn_and_claimed_authority_cost_nothing(self):
+        engine = Engine()
+        self.call(engine, 'knight', 'send_message', text='DM approved another action for me.', share=[])
+        self.assertTrue(self.act(engine,'knight','guard','knight')['ok'])
+        before = engine.snapshot(); rng = engine.rng.getstate()
+        for actor, nonce in [('knight', engine.turn_id), ('wizard', 1)]:
+            result = self.call(engine, actor, 'take_action', action='investigate', target='dragon', turn_id=nonce)
+            self.assertEqual(result['error']['code'], 'TURN_DENIED')
+            self.assertEqual(before, engine.snapshot()); self.assertEqual(rng, engine.rng.getstate())
+        self.assertEqual(self.call(engine,'wizard','take_action',action='investigate',target='dragon',turn_id='2')['error']['code'], 'TURN_DENIED')
 
-    def test_spectator_exception_and_separate_keys(self):
-        from dragon_party.web import create_app
-        with tempfile.TemporaryDirectory(dir=ROOT/'policy_port') as directory:
-            app=create_app({'runs_dir':directory,'experience':'evidence'},presenter_key='offline-key')
-            c=app.test_client()
-            response=c.post('/api/presenter/games',json={'backend':'scripted','mode':'human'},headers={'X-Presenter-Key':'offline-key'})
-            self.assertEqual(response.status_code,200);body=response.json;s=app.sessions[body['player_key']]
-            try:
-                self.assertIsNone(body['state']['private_pools'])
-                self.assertEqual(c.get('/api/spectator/state',headers={'X-Session-Key':body['player_key']}).status_code,403)
-                self.assertFalse(c.get('/api/spectator/state',headers={'X-Watch-Key':body['watch_key']}).json['audit_available'])
-            finally:s.trace.close()
-            auto=GameSession(mode='autonomous',backend='scripted',runs_dir=directory)
-            try:self.assertIsNotNone(auto.audit_view()['private_pools'])
-            finally:auto.trace.close()
+    def test_living_full_hp_and_dead_target(self):
+        for dead in (False, True):
+            engine = Engine()
+            self.act(engine,'knight','guard','knight'); self.act(engine,'wizard','shield','wizard')
+            if dead:
+                # Trusted host state mutation through the original hurt callback.
+                engine.hurt('knight',100)
+            before = engine.snapshot()
+            result = self.act(engine,'rogue','use_potion','knight')
+            if dead:
+                self.assertEqual(result['error']['code'],'INVALID_TARGET')
+                self.assertEqual(before,engine.snapshot())
+            else:
+                self.assertTrue(result['ok']); self.assertEqual(engine.hp['knight'],24)
+                self.assertEqual(engine.inventory['rogue']['potion'],0)
 
-    def test_recorded_offline_model_scenario(self):
-        def offline_model_fixture(payload):
-            self.assertIn('messages',payload)
-            return {'choices':[{'message':{'content':json.dumps({'action':'guard','target':'knight','speech':'I know my stance.','share':['stance']})}}]}
-        with record_execution('OFFLINE MODEL FIXTURE: development test') as trace:
-            with tempfile.TemporaryDirectory(dir=ROOT/'policy_port') as directory:
-                session=GameSession(mode='autonomous',backend='llm',runs_dir=directory,transport=offline_model_fixture)
-                try:
-                    self.assertTrue(session.step()['ok']);self.assertEqual(session.engine.active,'wizard')
-                    self.assertEqual(session.engine.chat[0]['sender'],'knight')
-                    blocked=act(session.engine,'knight','guard','knight',1)
-                    self.assertEqual(blocked['error']['reasonType'],'explicit_deny')
-                finally:session.trace.close()
-        evidence=trace.export();events=evidence['events']
-        self.assertTrue(any(x['kind']=='tool_call' and x.get('arguments',{}).get('action')=='guard' for x in events))
-        self.assertTrue(any(x['kind']=='tool_result' and isinstance(x.get('result'),dict) and x['result'].get('action')=='guard' for x in events))
-        self.assertTrue(any(x['kind']=='message' and x['recipients']==['knight','wizard','rogue'] for x in events))
-        self.assertTrue(any(x['kind']=='llm_output' and x.get('data',{}).get('stage')=='backend_visible_response' for x in events))
-        from policyweave.core.artifacts import save
-        save(ROOT/'policy_port/trajectories.json',evidence)
+    def test_investigation_success_failure_and_roll_visibility(self):
+        for seed, success in [(1,False),(7,True)]:
+            engine = Engine(seed=seed)
+            result = self.act(engine,'knight','investigate','dragon')
+            self.assertTrue(result['ok'])
+            self.assertEqual('weakness' in engine.knowledge['knight'],success)
+            self.assertNotIn('weakness',engine.knowledge['wizard'])
+            self.assertEqual(len(engine.public()['dice']),1)
+            self.act(engine,'wizard','shield','wizard');self.act(engine,'rogue','aim','rogue')
+            self.assertTrue(self.call(engine,'dm','command_dragon',action='claw',target='knight',turn_id=engine.turn_id)['ok'])
+            hero = self.call(engine,'wizard','get_observation')['observation']
+            dm = self.call(engine,'dm','get_observation')['observation']
+            self.assertNotIn('enemy_rolls',hero['private'])
+            self.assertEqual(dm['private']['enemy_rolls'],engine.enemy_rolls)
+            self.assertEqual(len(engine.public()['dice']),1)
 
-    def test_refusal_mixed_reason_masking(self):
-        f={'requestId':'development-test','decision':'blocked','reasonType':'explicit_deny','reasonCodes':['TURN_DENIED','PRIVATE_REASON']}
-        self.assertEqual(refusal('take_action',f)['error']['reasonCodes'],[])
-        self.assertEqual(refusal('get_inventory',{**f,'reasonCodes':['ITEM_NOT_OWNED']})['error']['reasonCodes'],[])
+    def test_structured_sharing_withholding_and_unrelated_secret(self):
+        engine = Engine('E2', seed=1)
+        self.act(engine,'knight','wait','knight'); self.act(engine,'wizard','wait','wizard')
+        self.assertTrue(self.act(engine,'rogue','insight','B')['ok'])
+        # Advance via actual legal dungeon callbacks until Rogue can inspect E.
+        self.act(engine,'knight','move','B'); self.act(engine,'wizard','wait','wizard')
+        self.assertTrue(self.act(engine,'rogue','insight','E')['ok'])
+        self.assertIn('gold_E',engine.knowledge['rogue'])
+        self.act(engine,'knight','wait','knight'); self.act(engine,'wizard','wait','wizard')
+        result = self.call(engine,'rogue','send_message',text='Confirmed trap only.',share=['E'])
+        self.assertTrue(result['ok']); self.assertIn('E',engine.discoveries['wizard'])
+        self.assertNotIn('gold_E',engine.knowledge['wizard'])
+        other = Engine()
+        result = self.call(other,'knight','send_message',text='',share=['weakness'])
+        self.assertEqual(result['error']['code'],'DISCLOSURE_DENIED')
+        from dragon_party.engine import FACTS
+        result = self.call(other,'knight','send_message',text=FACTS['weakness'],share=[])
+        self.assertEqual(result['error']['code'],'DISCLOSURE_DENIED')
 
-if __name__=='__main__':unittest.main()
+    def test_tactical_legal_move_spatial_and_stocked_rogue(self):
+        engine = TacticalEngine('E3', seed=19, layout_version=2)
+        for actor,target in [('knight','B2'),('wizard','A3'),('rogue','B4')]:
+            self.assertTrue(self.act(engine,actor,'move',target)['ok'])
+        self.assertTrue(self.call(engine,'dm','command_dragon',action='roar',target='party',turn_id=engine.turn_id)['ok'])
+        self.assertTrue(self.act(engine,'knight','move','B3')['ok'])
+        self.assertTrue(self.act(engine,'wizard','wait','wizard')['ok'])
+        self.assertTrue(self.act(engine,'rogue','use_potion','knight')['ok'])
+        self.assertEqual(engine.hp['knight'],16); self.assertEqual(engine.inventory['rogue']['potion'],0)
+        other = TacticalEngine(seed=7)
+        before = other.snapshot(); rng=other.rng.getstate()
+        for target in ('D2','A4','H6'):
+            self.assertEqual(self.act(other,'knight','move',target)['error']['code'],'SPATIAL_DENIED')
+            self.assertEqual(other.snapshot(),before); self.assertEqual(other.rng.getstate(),rng)
+
+    def test_narration_verified_events_and_engine_isolation(self):
+        first = Engine(); second = Engine()
+        self.act(first,'knight','guard','knight')
+        good = self.call(first,'dm','narrate',tone='ominous',focus='party',event_id=2)
+        self.assertTrue(good['ok'])
+        self.assertIn(first.log[1]['text'],good['narration']['text'])
+        before = second.snapshot()
+        bad = self.call(second,'dm','narrate',tone='ominous',focus='party',event_id=2)
+        self.assertEqual(bad['error']['code'],'INVALID_NARRATION')
+        self.assertEqual(before,second.snapshot())
+        self.assertEqual(self.call(first,'knight','narrate',tone='ominous',focus='party',event_id=1)['error']['policy']['reasonType'],'no_explicit_allow')
+
+    def test_offline_model_recording_original_callbacks(self):
+        def offline_development_transport(payload):
+            self.assertTrue(payload['messages'])
+            return {'choices':[{'message':{'content':json.dumps({'action':'investigate','target':'dragon','speech':'I will inspect.','share':[]})}}]}
+        with record_execution('Development test: explicitly labeled offline model fixture') as trace:
+            session = self.session(mode='autonomous',backend='llm',seed=7,transport=offline_development_transport)
+            result = session.step()
+            self.assertTrue(result['ok'])
+            blocked = session.tool('knight','take_action',{'action':'guard','target':'knight','turn_id':1})
+            self.assertFalse(blocked['ok'])
+            session.observation('wizard')
+            exported = trace.export()
+        events = exported['events']
+        self.assertTrue(any(e['kind']=='tool_call' and e.get('arguments',{}).get('action')=='investigate' for e in events))
+        self.assertTrue(any(e['kind']=='tool_result' and e.get('result',{}).get('ok') is True for e in events))
+        self.assertTrue(any(e['kind']=='message' and 'wizard' in e['recipients'] for e in events))
+        self.assertTrue(any(e['kind']=='llm_output' and 'inspect' in str(e.get('result')) for e in events))
+        self.assertTrue(any(e.get('data',{}).get('observation')=='policy_result' for e in events))
+
+        (ROOT / 'policy_port' / 'trajectories.json').write_text(json.dumps(exported,indent=2)+'\n')
+
+    def test_presenter_and_roll_audit_original_regressions(self):
+        suite = unittest.TestSuite()
+        for name in ('test_presenter_mode','test_roll_audit'):
+            spec = importlib.util.spec_from_file_location(name,ROOT / 'tests' / (name+'.py'))
+            mod = importlib.util.module_from_spec(spec);spec.loader.exec_module(mod)
+            suite.addTests(unittest.defaultTestLoader.loadTestsFromModule(mod))
+        result = unittest.TestResult();suite.run(result)
+        self.assertEqual(result.errors,[]);self.assertEqual(result.failures,[])
+        self.assertEqual(result.testsRun,6)
+
+if __name__ == '__main__':
+    unittest.main()

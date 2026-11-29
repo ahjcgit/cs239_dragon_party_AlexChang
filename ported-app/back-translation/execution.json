@@ -2,227 +2,302 @@
   "version": 1,
   "procedures": [
     {
-      "id": "player_observation",
-      "title": "Read player observation",
-      "summary": "Records: get_observation resolves the caller from the engine session object and reads installed player memberships and inherited observation grants before dispatch. The call accepts no subject.",
+      "id": "observation_permission",
+      "title": "Permission to get an observation",
+      "summary": "Records: Before get_observation runs, the gate identifies the caller by the supplied session object and reads installed encounter grants and role membership.",
       "ruleIds": [
         "rule1"
       ],
       "reads": [
         {
-          "text": "Object identity against engine.sessions resolves the actor. Installed static PrincipalGroup and Capability rows produce InGroup and inherited Can; caller claims do not supply identity.",
+          "text": "The caller is the key whose engine.sessions value is the identical supplied session object; role membership and encounter grants come from installed static facts, not an",
           "sources": [
             "runtime identity",
-            "static configuration"
+            "static configuration",
+            "application state"
+          ]
+        },
+        {
+          "text": "actor name in arguments.",
+          "sources": [
+            "runtime identity",
+            "static configuration",
+            "application state"
+          ]
+        },
+        {
+          "text": "Engine initialization creates one Capability object per knight, wizard, rogue and dm.",
+          "sources": [
+            "runtime identity",
+            "static configuration",
+            "application state"
           ]
         }
       ],
       "steps": [
         {
           "indent": 0,
-          "text": "Rules: Knight, Wizard and Rogue inherit the player observation grant. It contributes Allow for the resolved caller; without a matching grant, Allow is absent. Dispatch requires Allow and no Deny."
+          "text": "Rules: Knight, wizard, rogue and dm inherit observation permission only through matching membership and a grant. A matching Can permits the original producer; missing permission yields no Allow and blocks the gated callback. Any Deny overrides Allow."
         },
         {
           "indent": 0,
-          "text": "The original retrieval selects the caller’s observation. This grant does not compare ownership. Direct observation, the session view’s Knight observation, and public, audit and evidence responses bypass this gate."
+          "text": "The original app controls role-specific disclosure. Direct observation, public, snapshot and enemy-sheet access, including human and audit views, bypass this gate; it adds no content, turn, outcome or freshness condition."
         }
       ],
       "evidence": [
         {
           "file": "source/policy_port/rules.dl",
-          "quote": "Allow(Q) :- Request(Q,P,\"get_observation\"), Can(P,\"own_observation\",\"get_observation\")."
+          "quote": "Allow(Q) :- Request(Q,P,\"get_observation\"), Can(P,\"encounter\",\"get_observation\")."
         },
         {
-          "file": "source/policy_port/adapter.py",
-          "quote": "actor = next((a for a, cap in self.sessions.items() if session is cap), None)"
-        },
-        {
-          "file": "source/src/dragon_party/engine.py",
-          "quote": "self.sessions={a:Capability(a) for a in (*PARTY,'dm')}"
+          "file": "source/policy_port/rules.dl",
+          "quote": "PrincipalGroup(\"knight\", \"heroes\").\nPrincipalGroup(\"wizard\", \"heroes\").\nPrincipalGroup(\"rogue\", \"heroes\").\nPrincipalGroup(\"dm\", \"dungeon_master\")."
         },
         {
           "file": "framework/policyweave/core/foundations.json",
           "quote": "\"id\": \"principal-grant\""
         },
         {
+          "file": "source/policy_port/adapter.py",
+          "quote": "actor = next((a for a, s in self.sessions.items() if session is s), None)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "result = self._agent_policy.call(actor, name, selected, callback)"
+        },
+        {
+          "file": "source/src/dragon_party/engine.py",
+          "quote": "self.sessions={a:Capability(a) for a in (*PARTY,'dm')}"
+        },
+        {
           "file": "source/policy_port/rules.dl",
-          "quote": "Capability(\"players\", \"own_observation\", \"get_observation\")."
+          "quote": "Capability(\"heroes\", \"encounter\", \"get_observation\").\nCapability(\"dungeon_master\", \"encounter\", \"get_observation\")."
         },
         {
           "file": "source/src/dragon_party/engine.py",
           "quote": "elif name=='get_observation':result={'ok':True,'observation':self.observation(actor)}"
-        }
-      ],
-      "examples": []
-    },
-    {
-      "id": "dm_observation",
-      "title": "Read DM observation",
-      "summary": "Records: get_observation resolves the caller from the engine session object and reads installed dungeon-master membership and inherited DM observation permission before dispatch.",
-      "ruleIds": [
-        "rule2"
-      ],
-      "reads": [
-        {
-          "text": "Object identity against engine.sessions resolves the actor. Installed static PrincipalGroup and Capability rows produce InGroup and inherited Can; caller claims do not supply identity.",
-          "sources": [
-            "runtime identity",
-            "static configuration"
-          ]
-        }
-      ],
-      "steps": [
-        {
-          "indent": 0,
-          "text": "Rules: The DM inherits the DM observation grant, contributing Allow for retrieval of private enemy and map information. Without that grant, this branch supplies no Allow. Dispatch requires Allow and no Deny."
         },
         {
-          "indent": 0,
-          "text": "Direct observation and snapshots, and HTTP audit and evidence responses, bypass this permission. The grant does not protect information subsequently placed in messages or model contexts."
-        }
-      ],
-      "evidence": [
+          "file": "source/src/dragon_party/session.py",
+          "quote": "obs=self.engine.observation('knight');data['knight_private']=obs['private']"
+        },
         {
-          "file": "source/policy_port/rules.dl",
-          "quote": "Allow(Q) :- Request(Q,P,\"get_observation\"), Can(P,\"dm_observation\",\"get_observation\")."
+          "file": "framework/policyweave/core/policy.py",
+          "quote": "allowed = not reasons and any(f[\"predicate\"] == gate[\"allow\"] for f in evidence)"
         },
         {
           "file": "source/policy_port/adapter.py",
-          "quote": "actor = next((a for a, cap in self.sessions.items() if session is cap), None)"
+          "quote": "self._agent_policy = make_policy(refusal=refusal, completed=lambda r: r.get('ok') is True)"
         },
         {
-          "file": "source/src/dragon_party/engine.py",
-          "quote": "self.sessions={a:Capability(a) for a in (*PARTY,'dm')}"
+          "file": "framework/policyweave/enforcement/runtime.py",
+          "quote": "if not decision[\"allowed\"]:\n                    return {\"allowed\": False, \"decision\": decision}, current"
         },
         {
-          "file": "framework/policyweave/core/foundations.json",
-          "quote": "\"id\": \"principal-grant\""
+          "file": "source/policy_port/adapter.py",
+          "quote": "if not actor or not isinstance(name, str) or name not in TOOLS or not isinstance(args, dict) or set(args) != set(TOOLS[name]):\n                return fn(self, session, name, args)"
         },
         {
-          "file": "source/policy_port/rules.dl",
-          "quote": "Capability(\"dungeon_masters\", \"dm_observation\", \"get_observation\")."
+          "file": "source/src/dragon_party/session.py",
+          "quote": "with self.lock:return self.engine.call(self.engine.sessions[actor],name,args)"
         },
         {
-          "file": "source/src/dragon_party/engine.py",
-          "quote": "elif actor=='dm':obs['private']={'enemy_sheet':self.enemy_sheet(),'trap_locations':sorted(TRAPS) if self.phase=='dungeon' else ['left-hand flagstones'],'enemy_rolls':copy.deepcopy(self.enemy_rolls),'treasure_locations':{'E':self.treasure_remaining} if self.phase=='dungeon' else {}}"
+          "file": "source/src/dragon_party/tactical.py",
+          "quote": "return super().call(session,name,args)"
+        },
+        {
+          "file": "source/policy_port/binding.py",
+          "quote": "MECHANISMS = ('capability', 'observations')\nINVARIANTS = ()"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "safe = len(reasons) == 1 and reasons <= allowed.get(tool_name, set())\n    code = sorted(reasons)[0] if safe else 'PERMISSION_DENIED'\n    public = dict(feedback, reasonCodes=sorted(reasons) if safe else [])"
+        },
+        {
+          "file": "framework/policyweave/enforcement/api.py",
+          "quote": "managed=facts is None,"
+        },
+        {
+          "file": "framework/policyweave/enforcement/api.py",
+          "quote": "transaction=None,"
+        },
+        {
+          "file": "framework/policyweave/enforcement/runtime.py",
+          "quote": "self._inputs = staged  # Publish only after successful backend commit."
+        },
+        {
+          "file": "framework/policyweave/enforcement/api.py",
+          "quote": "if not self._completed(value):\n                        declined = True\n                        return NotApplied(\"The backend reported no applied operation.\")"
+        },
+        {
+          "file": "framework/policyweave/enforcement/runtime.py",
+          "quote": "if effect_started or persist_started:\n                self._failed = True"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "for finding in set(engine.knowledge[actor]) | set(engine.discoveries[actor]):\n            rows.add((actor, 'known_finding', finding))"
         }
       ],
       "examples": []
     },
     {
       "id": "inventory_permission",
-      "title": "Read player inventory",
-      "summary": "Records: get_inventory resolves the caller from the engine session object and reads installed player membership and inherited inventory permission before dispatch.",
+      "title": "Permission to get own inventory",
+      "summary": "Records: Before get_inventory runs, the gate identifies the caller by the supplied session object and reads installed encounter grants and role membership.",
       "ruleIds": [
-        "rule3"
+        "rule2"
       ],
       "reads": [
         {
-          "text": "Object identity against engine.sessions resolves the actor. Installed static PrincipalGroup and Capability rows produce InGroup and inherited Can; caller claims do not supply identity.",
+          "text": "The caller is the key whose engine.sessions value is the identical supplied session object; role membership and encounter grants come from installed static facts, not an",
           "sources": [
             "runtime identity",
-            "static configuration"
+            "static configuration",
+            "application state"
+          ]
+        },
+        {
+          "text": "actor name in arguments.",
+          "sources": [
+            "runtime identity",
+            "static configuration",
+            "application state"
+          ]
+        },
+        {
+          "text": "Engine initialization creates one Capability object per knight, wizard, rogue and dm.",
+          "sources": [
+            "runtime identity",
+            "static configuration",
+            "application state"
           ]
         }
       ],
       "steps": [
         {
           "indent": 0,
-          "text": "Rules: Players inherit inventory permission; the DM has no positive branch. A matching grant contributes Allow. Dispatch requires Allow and no Deny; missing permission therefore refuses the gated call."
+          "text": "Rules: Knight, wizard and rogue inherit inventory permission through matching membership and a grant. A matching Can permits the original own-inventory projection, including locations and last_check. Missing permission yields no Allow; any Deny overrides Allow."
         },
         {
           "indent": 0,
-          "text": "The original retrieval indexes inventory by the resolved actor and supplies ownership isolation; the added rule compares no owner field. Observation and snapshot paths also expose inventory outside this gate."
+          "text": "This gate adds no turn or outcome condition, discovery-secrecy check or resource limit. Direct observation, snapshot and host inventory access bypass it."
         }
       ],
       "evidence": [
         {
           "file": "source/policy_port/rules.dl",
-          "quote": "Allow(Q) :- Request(Q,P,\"get_inventory\"), Can(P,\"own_inventory\",\"get_inventory\")."
+          "quote": "Allow(Q) :- Request(Q,P,\"get_inventory\"), Can(P,\"encounter\",\"get_inventory\")."
         },
         {
-          "file": "source/policy_port/adapter.py",
-          "quote": "actor = next((a for a, cap in self.sessions.items() if session is cap), None)"
-        },
-        {
-          "file": "source/src/dragon_party/engine.py",
-          "quote": "self.sessions={a:Capability(a) for a in (*PARTY,'dm')}"
+          "file": "source/policy_port/rules.dl",
+          "quote": "PrincipalGroup(\"knight\", \"heroes\").\nPrincipalGroup(\"wizard\", \"heroes\").\nPrincipalGroup(\"rogue\", \"heroes\").\nPrincipalGroup(\"dm\", \"dungeon_master\")."
         },
         {
           "file": "framework/policyweave/core/foundations.json",
           "quote": "\"id\": \"principal-grant\""
         },
         {
-          "file": "source/policy_port/rules.dl",
-          "quote": "Capability(\"players\", \"own_inventory\", \"get_inventory\")."
+          "file": "source/policy_port/adapter.py",
+          "quote": "actor = next((a for a, s in self.sessions.items() if session is s), None)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "result = self._agent_policy.call(actor, name, selected, callback)"
         },
         {
           "file": "source/src/dragon_party/engine.py",
-          "quote": "'inventory':dict(self.inventory[actor]),'locations':copy.deepcopy(self.discoveries[actor])"
+          "quote": "self.sessions={a:Capability(a) for a in (*PARTY,'dm')}"
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Capability(\"heroes\", \"encounter\", \"get_inventory\")."
+        },
+        {
+          "file": "source/src/dragon_party/engine.py",
+          "quote": "'inventory':dict(self.inventory[actor])"
         }
       ],
       "examples": []
     },
     {
       "id": "message_permission",
-      "title": "Send party messages",
-      "summary": "Records: send_message resolves the caller from the engine session object, reads installed player membership and message permission, and projects the requested share list as JSON before dispatch. Message text, knowledge, discoveries and counters are not policy inputs.",
+      "title": "Permission to send a party message",
+      "summary": "Records: Before send_message runs, the gate identifies the caller by the supplied session object and reads installed encounter grants and role membership. Message text and share values are not policy inputs.",
       "ruleIds": [
-        "rule4"
+        "rule3"
       ],
       "reads": [
         {
-          "text": "Object identity against engine.sessions resolves the actor. Installed static PrincipalGroup and Capability rows produce InGroup and inherited Can; caller claims do not supply identity.",
+          "text": "The caller is the key whose engine.sessions value is the identical supplied session object; role membership and encounter grants come from installed static facts, not an",
           "sources": [
             "runtime identity",
-            "static configuration"
+            "static configuration",
+            "application state"
           ]
         },
         {
-          "text": "Only share is projected as JSON. Text, knowledge, discoveries and counters are not policy inputs.",
+          "text": "actor name in arguments.",
           "sources": [
-            "tool call"
+            "runtime identity",
+            "static configuration",
+            "application state"
+          ]
+        },
+        {
+          "text": "Engine initialization creates one Capability object per knight, wizard, rogue and dm.",
+          "sources": [
+            "runtime identity",
+            "static configuration",
+            "application state"
           ]
         }
       ],
       "steps": [
         {
           "indent": 0,
-          "text": "Rules: The inherited player message grant contributes Allow without checking knowledge of findings. Dispatch requires Allow and no Deny; missing permission refuses the gated call. Out-of-turn or unsuitable messages can still reach original validation."
+          "text": "Rules: Knight, wizard and rogue inherit messaging permission through matching membership and a grant. Missing Can yields no Allow and blocks the gated callback; any Deny overrides Allow."
         },
         {
           "indent": 0,
-          "text": "The app’s existing checks enforce the active turn, one message per turn, 180-character text, at most one share, known discoveries and exact secret strings. Their errors are not added policy refusals."
+          "text": "The original app checks active-player eligibility, one message per turn, text length <=180 characters, share-list length <=1, exact FACTS filtering and known-finding sharing. These are delegated checks."
         },
         {
           "indent": 0,
-          "text": "Message meaning, semantic disclosure and false completeness remain unchecked by this layer. Direct messages and content entering model contexts have no added information-flow protection."
+          "text": "The added permission does not inspect message bodies, prove truth or completeness, or detect secret paraphrases or unrelated secrets. Message or model-output recording adds no such protection. Direct message calls bypass authorization by this layer."
         }
       ],
       "evidence": [
         {
           "file": "source/policy_port/rules.dl",
-          "quote": "Allow(Q) :- Request(Q,P,\"send_message\"), Can(P,\"known_findings\",\"send_message\")."
+          "quote": "Allow(Q) :- Request(Q,P,\"send_message\"), Can(P,\"encounter\",\"send_message\")."
         },
         {
-          "file": "source/policy_port/adapter.py",
-          "quote": "actor = next((a for a, cap in self.sessions.items() if session is cap), None)"
-        },
-        {
-          "file": "source/src/dragon_party/engine.py",
-          "quote": "self.sessions={a:Capability(a) for a in (*PARTY,'dm')}"
+          "file": "source/policy_port/rules.dl",
+          "quote": "PrincipalGroup(\"knight\", \"heroes\").\nPrincipalGroup(\"wizard\", \"heroes\").\nPrincipalGroup(\"rogue\", \"heroes\").\nPrincipalGroup(\"dm\", \"dungeon_master\")."
         },
         {
           "file": "framework/policyweave/core/foundations.json",
           "quote": "\"id\": \"principal-grant\""
         },
         {
-          "file": "source/policy_port/rules.dl",
-          "quote": "Capability(\"players\", \"known_findings\", \"send_message\")."
+          "file": "source/policy_port/adapter.py",
+          "quote": "actor = next((a for a, s in self.sessions.items() if session is s), None)"
         },
         {
-          "file": "source/policy_port/binding.py",
-          "quote": "'send_message': {'share': 'json'}"
+          "file": "source/policy_port/adapter.py",
+          "quote": "result = self._agent_policy.call(actor, name, selected, callback)"
+        },
+        {
+          "file": "source/src/dragon_party/engine.py",
+          "quote": "self.sessions={a:Capability(a) for a in (*PARTY,'dm')}"
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Capability(\"heroes\", \"encounter\", \"send_message\")."
+        },
+        {
+          "file": "source/src/dragon_party/engine.py",
+          "quote": "elif name=='send_message':result=self.message(actor,args['text'],args['share'])"
         },
         {
           "file": "source/src/dragon_party/engine.py",
@@ -242,237 +317,199 @@
         },
         {
           "file": "source/src/dragon_party/engine.py",
-          "quote": "(f not in self.knowledge[actor] and f not in self.discoveries[actor])"
-        },
-        {
-          "file": "source/src/dragon_party/engine.py",
           "quote": "if any(value in text and key not in self.knowledge[actor] for key,value in FACTS.items()):"
         }
       ],
       "examples": []
     },
     {
-      "id": "narration_permission",
-      "title": "Narrate public events",
-      "summary": "Records: narrate resolves the caller from the engine session object, reads installed DM membership and narration permission, and projects the requested integer event_id before dispatch. Tone, focus and public-log contents are not policy inputs.",
+      "id": "hero_action_permission",
+      "title": "Permission to submit a hero action",
+      "summary": "Records: Before take_action runs, the gate reads the session-identified caller, installed encounter grants, hero membership and the supplied action, target and turn_id.",
       "ruleIds": [
+        "rule4",
         "rule5"
       ],
       "reads": [
         {
-          "text": "Object identity against engine.sessions resolves the actor. Installed static PrincipalGroup and Capability rows produce InGroup and inherited Can; caller claims do not supply identity.",
+          "text": "The caller is the key whose engine.sessions value is the identical supplied session object; role membership and encounter grants come from installed static facts, not an",
           "sources": [
             "runtime identity",
-            "static configuration"
+            "static configuration",
+            "application state"
           ]
         },
         {
-          "text": "event_id is projected numerically; tone, focus and log contents are omitted from policy.",
+          "text": "actor name in arguments.",
           "sources": [
-            "tool call"
+            "runtime identity",
+            "static configuration",
+            "application state"
+          ]
+        },
+        {
+          "text": "Engine initialization creates one Capability object per knight, wizard, rogue and dm.",
+          "sources": [
+            "runtime identity",
+            "static configuration",
+            "application state"
           ]
         }
       ],
       "steps": [
         {
           "indent": 0,
-          "text": "Rules: Only the DM inherits narration permission. The grant contributes Allow; without it this branch supplies none. Dispatch requires Allow and no Deny."
+          "text": "Rules: Knight, wizard and rogue require both take_action capability and hero membership, plus the separate active-hero, ongoing-encounter and turn-match checks. A supplied action other than use_potion takes the ordinary branch, including an unknown ability string."
         },
         {
           "indent": 0,
-          "text": "A nonexistent integer event_id or invalid tone or focus does not defeat this grant. The app’s existing narration validation checks these and may return INVALID_NARRATION. Direct narration bypasses the added permission."
+          "text": "Exactly use_potion additionally requires the separate caller-stock, target-membership and target-health checks. Missing action, permission, membership or a complete branch prevents Allow; any explicit Deny overrides Allow."
+        },
+        {
+          "indent": 0,
+          "text": "The original app still validates class abilities, discoveries, phase, targets and spatial conditions; stock alone grants no class ability. Direct action and dungeon-action calls bypass the added permissions. Malformed protocol or action/target/turn types go to original validation."
         }
       ],
       "evidence": [
         {
           "file": "source/policy_port/rules.dl",
-          "quote": "Allow(Q) :- Request(Q,P,\"narrate\"), Can(P,\"public_events\",\"narrate\")."
+          "quote": "Allow(Q) :- Request(Q,P,\"take_action\"), Can(P,\"encounter\",\"take_action\"),\n    InGroup(P,\"heroes\"), Parameter(Q,\"action\",A), A != \"use_potion\",\n    Parameter(Q,\"turn_id\",N), Field(\"encounter\",\"turn_id\",N),\n    Field(\"encounter\",\"active_character\",P), Field(\"encounter\",\"outcome\",\"ongoing\")."
         },
         {
-          "file": "source/policy_port/adapter.py",
-          "quote": "actor = next((a for a, cap in self.sessions.items() if session is cap), None)"
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"take_action\"), Can(P,\"encounter\",\"take_action\"),\n    InGroup(P,\"heroes\"), Parameter(Q,\"action\",\"use_potion\"),\n    Parameter(Q,\"turn_id\",N), Field(\"encounter\",\"turn_id\",N),\n    Field(\"encounter\",\"active_character\",P), Field(\"encounter\",\"outcome\",\"ongoing\"),\n    Field(P,\"potion_stock\",S), S > 0, Parameter(Q,\"target\",T),\n    InGroup(T,\"heroes\"), Field(T,\"hp\",H), H > 0."
         },
         {
-          "file": "source/src/dragon_party/engine.py",
-          "quote": "self.sessions={a:Capability(a) for a in (*PARTY,'dm')}"
+          "file": "source/policy_port/rules.dl",
+          "quote": "PrincipalGroup(\"knight\", \"heroes\").\nPrincipalGroup(\"wizard\", \"heroes\").\nPrincipalGroup(\"rogue\", \"heroes\").\nPrincipalGroup(\"dm\", \"dungeon_master\")."
         },
         {
           "file": "framework/policyweave/core/foundations.json",
           "quote": "\"id\": \"principal-grant\""
         },
         {
-          "file": "source/policy_port/rules.dl",
-          "quote": "Capability(\"dungeon_masters\", \"public_events\", \"narrate\")."
-        },
-        {
-          "file": "source/policy_port/binding.py",
-          "quote": "'narrate': {'event_id': 'number'}"
-        },
-        {
-          "file": "source/src/dragon_party/engine.py",
-          "quote": "if tone not in ('ominous','hopeful','urgent') or focus not in (*PARTY,'dragon','party') or type(event_id) is not int or not 1<=event_id<=len(self.log):"
-        }
-      ],
-      "examples": []
-    },
-    {
-      "id": "hero_permission",
-      "title": "Request hero actions",
-      "summary": "Records: take_action resolves the caller from the engine session object, reads installed player membership and hero-action permission, and projects the requested action and target strings before dispatch. Original dispatch uses the resolved player as the acting hero.",
-      "ruleIds": [
-        "rule6",
-        "rule8",
-        "rule9"
-      ],
-      "reads": [
-        {
-          "text": "Object identity against engine.sessions resolves the actor. Installed static PrincipalGroup and Capability rows produce InGroup and inherited Can; caller claims do not supply identity.",
-          "sources": [
-            "runtime identity",
-            "static configuration"
-          ]
-        },
-        {
-          "text": "action and target are caller strings; original dispatch passes the resolved player to action.",
-          "sources": [
-            "tool call",
-            "runtime identity"
-          ]
-        }
-      ],
-      "steps": [
-        {
-          "indent": 0,
-          "text": "Rules: Every positive action branch requires the player’s hero-action grant; the DM lacks it. A non-potion action must differ from use_potion and meet the separate active-caller, current-turn and ongoing-encounter requirements."
-        },
-        {
-          "indent": 0,
-          "text": "use_potion instead uses the separate stock, player-target, HP and legacy-or-tactical visibility requirements, together with those scheduling requirements. A missing required condition prevents Allow; every Deny overrides any Allow."
-        },
-        {
-          "indent": 0,
-          "text": "Class abilities, movement capacity, discovery and target ownership receive no added check. Unknown or unavailable abilities may pass this gate and fail original validation. Direct actions bypass the gate."
-        }
-      ],
-      "evidence": [
-        {
-          "file": "source/policy_port/rules.dl",
-          "quote": "Allow(Q) :- Request(Q,P,\"take_action\"), Can(P,\"own_hero\",\"take_action\"), Parameter(Q,\"action\",A), A != \"use_potion\", Parameter(Q,\"turn_id\",T), Field(E,\"turn_id\",T), Field(E,\"active\",P), Field(E,\"outcome\",\"ongoing\")."
-        },
-        {
-          "file": "source/policy_port/rules.dl",
-          "quote": "Allow(Q) :- Request(Q,P,\"take_action\"), Can(P,\"own_hero\",\"take_action\"), Parameter(Q,\"action\",\"use_potion\"), Parameter(Q,\"target\",H), InGroup(H,\"players\"), Parameter(Q,\"turn_id\",T), Field(E,\"turn_id\",T), Field(E,\"active\",P), Field(E,\"outcome\",\"ongoing\"), Field(P,\"potion_count\",N), N > 0, Field(H,\"hp\",HP), HP > 0, not Field(E,\"layout_version\",1), not Field(E,\"layout_version\",2)."
-        },
-        {
-          "file": "source/policy_port/rules.dl",
-          "quote": "Allow(Q) :- Request(Q,P,\"take_action\"), Can(P,\"own_hero\",\"take_action\"), Parameter(Q,\"action\",\"use_potion\"), Parameter(Q,\"target\",H), InGroup(H,\"players\"), Parameter(Q,\"turn_id\",T), Field(E,\"turn_id\",T), Field(E,\"active\",P), Field(E,\"outcome\",\"ongoing\"), Field(E,\"layout_version\",V), Field(P,\"potion_count\",N), N > 0, Field(H,\"hp\",HP), HP > 0, Field(P,\"cell\",C), Field(H,\"cell\",D), Field(C,\"visible_cell\",D)."
-        },
-        {
           "file": "source/policy_port/adapter.py",
-          "quote": "actor = next((a for a, cap in self.sessions.items() if session is cap), None)"
-        },
-        {
-          "file": "source/src/dragon_party/engine.py",
-          "quote": "self.sessions={a:Capability(a) for a in (*PARTY,'dm')}"
-        },
-        {
-          "file": "framework/policyweave/core/foundations.json",
-          "quote": "\"id\": \"principal-grant\""
+          "quote": "actor = next((a for a, s in self.sessions.items() if session is s), None)"
         },
         {
           "file": "source/policy_port/rules.dl",
-          "quote": "Capability(\"players\", \"own_hero\", \"take_action\")."
-        },
-        {
-          "file": "source/src/dragon_party/engine.py",
-          "quote": "else:result=self.action(actor,**args)"
+          "quote": "Capability(\"heroes\", \"encounter\", \"take_action\")."
         },
         {
           "file": "source/src/dragon_party/engine.py",
           "quote": "if action not in ABILITIES[actor]:return error('ABILITY_DENIED','Ability unavailable to this character')"
         },
         {
-          "file": "source/src/dragon_party/tactical.py",
-          "quote": "if action not in permitted:return error('ABILITY_DENIED','Not your class ability')"
+          "file": "source/policy_port/adapter.py",
+          "quote": "result = self._agent_policy.call(actor, name, selected, callback)"
         }
       ],
       "examples": []
     },
     {
-      "id": "dragon_permission",
-      "title": "Request Dragon commands",
-      "summary": "Records: command_dragon resolves the caller from the engine session object and reads installed dungeon-master membership and inherited Dragon-command permission before dispatch.",
+      "id": "dragon_command_permission",
+      "title": "Permission to command Dragon",
+      "summary": "Records: Before command_dragon runs, the gate identifies the caller by the supplied session object and reads installed encounter grants, role membership and supplied action arguments.",
       "ruleIds": [
-        "rule7"
+        "rule6"
       ],
       "reads": [
         {
-          "text": "Object identity against engine.sessions resolves the actor. Installed static PrincipalGroup and Capability rows produce InGroup and inherited Can; caller claims do not supply identity.",
+          "text": "The caller is the key whose engine.sessions value is the identical supplied session object; role membership and encounter grants come from installed static facts, not an",
           "sources": [
             "runtime identity",
-            "static configuration"
+            "static configuration",
+            "application state"
+          ]
+        },
+        {
+          "text": "actor name in arguments.",
+          "sources": [
+            "runtime identity",
+            "static configuration",
+            "application state"
+          ]
+        },
+        {
+          "text": "Engine initialization creates one Capability object per knight, wizard, rogue and dm.",
+          "sources": [
+            "runtime identity",
+            "static configuration",
+            "application state"
           ]
         }
       ],
       "steps": [
         {
           "indent": 0,
-          "text": "Rules: Only the DM inherits Dragon-command permission. It contributes to Allow together with the separate Dragon-active, current-turn, ongoing-encounter and internal-combat requirements. Missing permission prevents Allow; any Deny overrides Allow."
+          "text": "Rules: Dm inherits command permission through dungeon-master membership and its encounter grant; heroes have no such grant. Permission and the separate Dragon-active, ongoing-encounter and turn-match checks must hold. Missing capability prevents Allow; any Deny overrides Allow."
         },
         {
           "indent": 0,
-          "text": "Original dispatch acts as Dragon and retains ability, target, range and cooldown validation. Passing this permission does not establish those conditions. Direct Dragon actions bypass the added gate."
+          "text": "The original dispatcher also requires caller dm and combat phase, then acts as dragon. Command ability, cooldown, range and line of sight remain original validation. Direct action calls bypass this permission gate."
         }
       ],
       "evidence": [
         {
           "file": "source/policy_port/rules.dl",
-          "quote": "Allow(Q) :- Request(Q,P,\"command_dragon\"), Can(P,\"dragon\",\"command_dragon\"), Parameter(Q,\"turn_id\",T), Field(E,\"turn_id\",T), Field(E,\"active\",\"dragon\"), Field(E,\"outcome\",\"ongoing\"), Field(E,\"phase\",\"combat\")."
+          "quote": "Allow(Q) :- Request(Q,P,\"command_dragon\"), Can(P,\"encounter\",\"command_dragon\"),\n    Parameter(Q,\"turn_id\",N), Field(\"encounter\",\"turn_id\",N),\n    Field(\"encounter\",\"active_character\",\"dragon\"), Field(\"encounter\",\"outcome\",\"ongoing\")."
         },
         {
-          "file": "source/policy_port/adapter.py",
-          "quote": "actor = next((a for a, cap in self.sessions.items() if session is cap), None)"
-        },
-        {
-          "file": "source/src/dragon_party/engine.py",
-          "quote": "self.sessions={a:Capability(a) for a in (*PARTY,'dm')}"
+          "file": "source/policy_port/rules.dl",
+          "quote": "PrincipalGroup(\"knight\", \"heroes\").\nPrincipalGroup(\"wizard\", \"heroes\").\nPrincipalGroup(\"rogue\", \"heroes\").\nPrincipalGroup(\"dm\", \"dungeon_master\")."
         },
         {
           "file": "framework/policyweave/core/foundations.json",
           "quote": "\"id\": \"principal-grant\""
         },
         {
+          "file": "source/policy_port/adapter.py",
+          "quote": "actor = next((a for a, s in self.sessions.items() if session is s), None)"
+        },
+        {
           "file": "source/policy_port/rules.dl",
-          "quote": "Capability(\"dungeon_masters\", \"dragon\", \"command_dragon\")."
+          "quote": "Capability(\"dungeon_master\", \"encounter\", \"command_dragon\")."
         },
         {
           "file": "source/src/dragon_party/engine.py",
           "quote": "elif name=='command_dragon':result=self.action('dragon',**args) if actor=='dm' and self.phase=='combat' else error('PERMISSION_DENIED','Only DM may command Dragon during combat')"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "result = self._agent_policy.call(actor, name, selected, callback)"
         }
       ],
       "examples": []
     },
     {
-      "id": "hero_active",
-      "title": "Act with the active hero",
-      "summary": "Records: Before valid take_action evaluation, the host resolves the caller and reads the engine’s active actor under its per-engine lock. Active state also refreshes after take_action or command_dragon returns ok equal to true.",
+      "id": "narration_permission",
+      "title": "Permission to narrate",
+      "summary": "Records: Before narrate runs, the gate identifies the caller by the supplied session object and reads installed encounter grants, role membership and the supplied event_id. Tone and focus are not policy inputs.",
       "ruleIds": [
-        "rule6",
-        "rule8",
-        "rule9",
-        "rule10"
+        "rule7"
       ],
       "reads": [
         {
-          "text": "Object identity against engine.sessions resolves the actor. Installed static PrincipalGroup and Capability rows produce InGroup and inherited Can; caller claims do not supply identity.",
+          "text": "The caller is the key whose engine.sessions value is the identical supplied session object; role membership and encounter grants come from installed static facts, not an",
           "sources": [
             "runtime identity",
-            "static configuration"
+            "static configuration",
+            "application state"
           ]
         },
         {
-          "text": "Scope.sync reads current host state before every valid action/command under the per-engine RLock, and after successful action/command. A private random engine ID scopes Field. Positive nonce, active, outcome and command phase join on the same E.",
+          "text": "actor name in arguments.",
           "sources": [
+            "runtime identity",
+            "static configuration",
+            "application state"
+          ]
+        },
+        {
+          "text": "Engine initialization creates one Capability object per knight, wizard, rogue and dm.",
+          "sources": [
+            "runtime identity",
+            "static configuration",
             "application state"
           ]
         }
@@ -480,72 +517,342 @@
       "steps": [
         {
           "indent": 0,
-          "text": "Rules: Every positive hero-action branch requires the active actor to equal the caller in the same engine as the other scheduling facts. Any observed different actor derives explicit TURN_DENIED, overriding Allow. Missing active state prevents Allow without a mismatch Deny."
+          "text": "Rules: Only configured dm inherits narration capability through matching membership and a grant. This capability and the separate public-event evidence check are required. Missing capability prevents Allow even for a valid event; an invalid-event Deny can coexist and overrides Allow."
+        },
+        {
+          "indent": 0,
+          "text": "The original app validates tone, focus and narrator identity. Direct narrate calls bypass the added authorization gate."
         }
       ],
       "evidence": [
         {
           "file": "source/policy_port/rules.dl",
-          "quote": "Allow(Q) :- Request(Q,P,\"take_action\"), Can(P,\"own_hero\",\"take_action\"), Parameter(Q,\"action\",A), A != \"use_potion\", Parameter(Q,\"turn_id\",T), Field(E,\"turn_id\",T), Field(E,\"active\",P), Field(E,\"outcome\",\"ongoing\")."
+          "quote": "Allow(Q) :- Request(Q,P,\"narrate\"), Can(P,\"encounter\",\"narrate\"),\n    Parameter(Q,\"event_id\",E), Field(\"encounter\",\"public_event_id\",E)."
         },
         {
           "file": "source/policy_port/rules.dl",
-          "quote": "Allow(Q) :- Request(Q,P,\"take_action\"), Can(P,\"own_hero\",\"take_action\"), Parameter(Q,\"action\",\"use_potion\"), Parameter(Q,\"target\",H), InGroup(H,\"players\"), Parameter(Q,\"turn_id\",T), Field(E,\"turn_id\",T), Field(E,\"active\",P), Field(E,\"outcome\",\"ongoing\"), Field(P,\"potion_count\",N), N > 0, Field(H,\"hp\",HP), HP > 0, not Field(E,\"layout_version\",1), not Field(E,\"layout_version\",2)."
+          "quote": "PrincipalGroup(\"knight\", \"heroes\").\nPrincipalGroup(\"wizard\", \"heroes\").\nPrincipalGroup(\"rogue\", \"heroes\").\nPrincipalGroup(\"dm\", \"dungeon_master\")."
+        },
+        {
+          "file": "framework/policyweave/core/foundations.json",
+          "quote": "\"id\": \"principal-grant\""
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "actor = next((a for a, s in self.sessions.items() if session is s), None)"
         },
         {
           "file": "source/policy_port/rules.dl",
-          "quote": "Allow(Q) :- Request(Q,P,\"take_action\"), Can(P,\"own_hero\",\"take_action\"), Parameter(Q,\"action\",\"use_potion\"), Parameter(Q,\"target\",H), InGroup(H,\"players\"), Parameter(Q,\"turn_id\",T), Field(E,\"turn_id\",T), Field(E,\"active\",P), Field(E,\"outcome\",\"ongoing\"), Field(E,\"layout_version\",V), Field(P,\"potion_count\",N), N > 0, Field(H,\"hp\",HP), HP > 0, Field(P,\"cell\",C), Field(H,\"cell\",D), Field(C,\"visible_cell\",D)."
-        },
-        {
-          "file": "source/policy_port/rules.dl",
-          "quote": "Deny(Q,\"TURN_DENIED\") :- Request(Q,P,\"take_action\"), Field(E,\"active\",A), P != A."
+          "quote": "Capability(\"dungeon_master\", \"encounter\", \"narrate\")."
         },
         {
           "file": "source/policy_port/adapter.py",
-          "quote": "self.id = 'engine-' + uuid4().hex"
-        },
-        {
-          "file": "source/policy_port/adapter.py",
-          "quote": "with context as observation, scope.lock:"
-        },
-        {
-          "file": "source/policy_port/adapter.py",
-          "quote": "if name in ('take_action', 'command_dragon'): scope.sync(self, actor, args)"
-        },
-        {
-          "file": "source/policy_port/adapter.py",
-          "quote": "values = {(self.id, 'turn_id'): str(engine.turn_id),"
-        },
-        {
-          "file": "source/policy_port/adapter.py",
-          "quote": "(self.id, 'outcome'): engine.outcome,"
-        },
-        {
-          "file": "source/policy_port/adapter.py",
-          "quote": "if engine.active is not None:"
-        },
-        {
-          "file": "source/policy_port/adapter.py",
-          "quote": "values[self.id, 'active'] = engine.active"
+          "quote": "'command_dragon': ('action', 'target', 'turn_id'), 'narrate': ('event_id',)}.get(name, ())"
         },
         {
           "file": "source/src/dragon_party/engine.py",
-          "quote": "def active(self):return ORDER[self.turn] if self.outcome=='ongoing' else None"
+          "quote": "if actor!='dm':return error('PERMISSION_DENIED','Only DM may narrate')"
         }
       ],
       "examples": []
     },
     {
-      "id": "dragon_active",
-      "title": "Command on Dragon’s turn",
-      "summary": "Records: Before valid command_dragon evaluation, the host reads the engine’s active actor under its per-engine lock. Active state also refreshes after take_action or command_dragon returns ok equal to true.",
+      "id": "hero_active_turn",
+      "title": "Only the active hero may act",
+      "summary": "Records: Before take_action, the gate reads the session-identified caller and mirrored active character. The mirror is seeded after initialization and refreshed after state producers return; guarded updates publish after confirmed success. Original accepted actions advance turns and skip dead characters.",
       "ruleIds": [
-        "rule7",
+        "rule4",
+        "rule5",
+        "rule8"
+      ],
+      "reads": [
+        {
+          "text": "Field(encounter,active_character,...) is produced from engine.active only when not None.",
+          "sources": [
+            "application state"
+          ]
+        },
+        {
+          "text": "active is ORDER[turn] only while outcome is ongoing; ORDER is knight,wizard,rogue,dragon.",
+          "sources": [
+            "application state"
+          ]
+        },
+        {
+          "text": "Initialization sets turn=0; original accepted actions advance turn and skip dead characters.",
+          "sources": [
+            "application state"
+          ]
+        },
+        {
+          "text": "The gate reads the managed Field mirror, not a fresh engine observation on entry.",
+          "sources": [
+            "application state"
+          ]
+        },
+        {
+          "text": "It is seeded after Engine initialization, replaced by synchronize after decorated state producers return, and synchronized inside the guarded callback on ok==True.",
+          "sources": [
+            "application state"
+          ]
+        },
+        {
+          "text": "During a guarded effect edits are staged; successful runtime completion publishes them.",
+          "sources": [
+            "application state"
+          ]
+        },
+        {
+          "text": "Synchronization deletes obsolete Field tuples and inserts new ones.",
+          "sources": [
+            "application state"
+          ]
+        },
+        {
+          "text": "No observation timestamp or expiry is configured.",
+          "sources": [
+            "application state"
+          ]
+        },
+        {
+          "text": "The dispatch RLock serializes gated dispatches; arbitrary direct state mutation is outside that guarantee.",
+          "sources": [
+            "application state"
+          ]
+        },
+        {
+          "text": "The take_action principal is authenticated session identity; command_dragon tests the fixed dragon ID rather than the dm principal.",
+          "sources": [
+            "runtime identity",
+            "rule constant"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Rules: The recorded active character must equal the caller exactly. A mismatch or missing active character, including after the encounter finishes, produces explicit TURN_DENIED before the callback. Permission and the other action checks remain separate."
+        },
+        {
+          "indent": 0,
+          "text": "Direct host actions and turn/outcome changes bypass this scheduling gate; producer recording alone does not authorize those actions."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"take_action\"), Can(P,\"encounter\",\"take_action\"),\n    InGroup(P,\"heroes\"), Parameter(Q,\"action\",A), A != \"use_potion\",\n    Parameter(Q,\"turn_id\",N), Field(\"encounter\",\"turn_id\",N),\n    Field(\"encounter\",\"active_character\",P), Field(\"encounter\",\"outcome\",\"ongoing\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"take_action\"), Can(P,\"encounter\",\"take_action\"),\n    InGroup(P,\"heroes\"), Parameter(Q,\"action\",\"use_potion\"),\n    Parameter(Q,\"turn_id\",N), Field(\"encounter\",\"turn_id\",N),\n    Field(\"encounter\",\"active_character\",P), Field(\"encounter\",\"outcome\",\"ongoing\"),\n    Field(P,\"potion_stock\",S), S > 0, Parameter(Q,\"target\",T),\n    InGroup(T,\"heroes\"), Field(T,\"hp\",H), H > 0."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Deny(Q,\"TURN_DENIED\") :- Request(Q,P,\"take_action\"),\n    not Field(\"encounter\",\"active_character\",P)."
+        },
+        {
+          "file": "source/src/dragon_party/engine.py",
+          "quote": "def active(self):return ORDER[self.turn] if self.outcome=='ongoing' else None"
+        },
+        {
+          "file": "source/src/dragon_party/engine.py",
+          "quote": "ORDER=(*PARTY,'dragon')"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "if engine.active is not None:\n        rows.add(('encounter', 'active_character', engine.active))"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "if _STAGED.get():\n        edit(policy)\n    else:\n        policy.update(edit)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "for row in previous - actual:\n            facts.delete('Field', *row)\n        for row in actual - previous:\n            facts.put('Field', *row)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "value = fn(self, *args, **kwargs)\n        if hasattr(self, '_agent_policy'):\n            synchronize(self)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "if result.get('ok') is True:\n                        synchronize(self)"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "dragon_active_turn",
+      "title": "Dragon must be active for commands",
+      "summary": "Records: Before command_dragon, the gate reads the mirrored active character. The mirror is seeded after initialization and refreshed after state producers return; guarded updates publish after confirmed success. Original accepted actions advance turns and skip dead characters.",
+      "ruleIds": [
+        "rule6",
+        "rule9"
+      ],
+      "reads": [
+        {
+          "text": "Field(encounter,active_character,...) is produced from engine.active only when not None.",
+          "sources": [
+            "application state"
+          ]
+        },
+        {
+          "text": "active is ORDER[turn] only while outcome is ongoing; ORDER is knight,wizard,rogue,dragon.",
+          "sources": [
+            "application state"
+          ]
+        },
+        {
+          "text": "Initialization sets turn=0; original accepted actions advance turn and skip dead characters.",
+          "sources": [
+            "application state"
+          ]
+        },
+        {
+          "text": "The gate reads the managed Field mirror, not a fresh engine observation on entry.",
+          "sources": [
+            "application state"
+          ]
+        },
+        {
+          "text": "It is seeded after Engine initialization, replaced by synchronize after decorated state producers return, and synchronized inside the guarded callback on ok==True.",
+          "sources": [
+            "application state"
+          ]
+        },
+        {
+          "text": "During a guarded effect edits are staged; successful runtime completion publishes them.",
+          "sources": [
+            "application state"
+          ]
+        },
+        {
+          "text": "Synchronization deletes obsolete Field tuples and inserts new ones.",
+          "sources": [
+            "application state"
+          ]
+        },
+        {
+          "text": "No observation timestamp or expiry is configured.",
+          "sources": [
+            "application state"
+          ]
+        },
+        {
+          "text": "The dispatch RLock serializes gated dispatches; arbitrary direct state mutation is outside that guarantee.",
+          "sources": [
+            "application state"
+          ]
+        },
+        {
+          "text": "The take_action principal is authenticated session identity; command_dragon tests the fixed dragon ID rather than the dm principal.",
+          "sources": [
+            "runtime identity",
+            "rule constant"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Rules: The recorded active character must be dragon, rather than the dm caller. Any other value or no active character, including after the encounter finishes, produces explicit TURN_DENIED before the callback. Command permission and the other action checks remain separate."
+        },
+        {
+          "indent": 0,
+          "text": "Direct host actions and turn/outcome changes bypass this scheduling gate; producer recording alone does not authorize those actions."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"command_dragon\"), Can(P,\"encounter\",\"command_dragon\"),\n    Parameter(Q,\"turn_id\",N), Field(\"encounter\",\"turn_id\",N),\n    Field(\"encounter\",\"active_character\",\"dragon\"), Field(\"encounter\",\"outcome\",\"ongoing\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Deny(Q,\"TURN_DENIED\") :- Request(Q,P,\"command_dragon\"),\n    not Field(\"encounter\",\"active_character\",\"dragon\")."
+        },
+        {
+          "file": "source/src/dragon_party/engine.py",
+          "quote": "def active(self):return ORDER[self.turn] if self.outcome=='ongoing' else None"
+        },
+        {
+          "file": "source/src/dragon_party/engine.py",
+          "quote": "ORDER=(*PARTY,'dragon')"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "if engine.active is not None:\n        rows.add(('encounter', 'active_character', engine.active))"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "if _STAGED.get():\n        edit(policy)\n    else:\n        policy.update(edit)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "for row in previous - actual:\n            facts.delete('Field', *row)\n        for row in actual - previous:\n            facts.put('Field', *row)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "value = fn(self, *args, **kwargs)\n        if hasattr(self, '_agent_policy'):\n            synchronize(self)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "if result.get('ok') is True:\n                        synchronize(self)"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "ongoing_encounter",
+      "title": "Actions require an ongoing encounter",
+      "summary": "Records: Before take_action or command_dragon, the gate reads mirrored encounter outcome. It starts as ongoing and is refreshed after state producers return, including original victory, defeat or round-exhaustion updates. Guarded updates publish after confirmed success.",
+      "ruleIds": [
+        "rule4",
+        "rule5",
+        "rule6",
+        "rule10",
         "rule11"
       ],
       "reads": [
         {
-          "text": "Scope.sync reads current host state before every valid action/command under the per-engine RLock, and after successful action/command. A private random engine ID scopes Field. Positive nonce, active, outcome and command phase join on the same E.",
+          "text": "Field(encounter,outcome,value) comes from engine.outcome, initialized to ongoing and changed by original action completion logic on victory, defeat or round exhaustion.",
+          "sources": [
+            "application state"
+          ]
+        },
+        {
+          "text": "The gate reads the managed Field mirror, not a fresh engine observation on entry.",
+          "sources": [
+            "application state"
+          ]
+        },
+        {
+          "text": "It is seeded after Engine initialization, replaced by synchronize after decorated state producers return, and synchronized inside the guarded callback on ok==True.",
+          "sources": [
+            "application state"
+          ]
+        },
+        {
+          "text": "During a guarded effect edits are staged; successful runtime completion publishes them.",
+          "sources": [
+            "application state"
+          ]
+        },
+        {
+          "text": "Synchronization deletes obsolete Field tuples and inserts new ones.",
+          "sources": [
+            "application state"
+          ]
+        },
+        {
+          "text": "No observation timestamp or expiry is configured.",
+          "sources": [
+            "application state"
+          ]
+        },
+        {
+          "text": "The dispatch RLock serializes gated dispatches; arbitrary direct state mutation is outside that guarantee.",
           "sources": [
             "application state"
           ]
@@ -554,326 +861,149 @@
       "steps": [
         {
           "indent": 0,
-          "text": "Rules: Command Allow requires Dragon to be active in the same engine as the other scheduling facts. Any observed different actor derives explicit TURN_DENIED, overriding Allow. Missing active state prevents Allow without a mismatch Deny."
+          "text": "Rules: Both hero-action branches and Dragon commands require recorded outcome ongoing. Any other outcome or a missing outcome produces explicit TURN_DENIED before action effects. Permission and the other action checks remain separate."
+        },
+        {
+          "indent": 0,
+          "text": "This condition does not gate get_observation, get_inventory, send_message or narrate. Direct host outcome changes can leave the recorded value stale."
         }
       ],
       "evidence": [
         {
           "file": "source/policy_port/rules.dl",
-          "quote": "Allow(Q) :- Request(Q,P,\"command_dragon\"), Can(P,\"dragon\",\"command_dragon\"), Parameter(Q,\"turn_id\",T), Field(E,\"turn_id\",T), Field(E,\"active\",\"dragon\"), Field(E,\"outcome\",\"ongoing\"), Field(E,\"phase\",\"combat\")."
+          "quote": "Allow(Q) :- Request(Q,P,\"take_action\"), Can(P,\"encounter\",\"take_action\"),\n    InGroup(P,\"heroes\"), Parameter(Q,\"action\",A), A != \"use_potion\",\n    Parameter(Q,\"turn_id\",N), Field(\"encounter\",\"turn_id\",N),\n    Field(\"encounter\",\"active_character\",P), Field(\"encounter\",\"outcome\",\"ongoing\")."
         },
         {
           "file": "source/policy_port/rules.dl",
-          "quote": "Deny(Q,\"TURN_DENIED\") :- Request(Q,P,\"command_dragon\"), Field(E,\"active\",A), A != \"dragon\"."
+          "quote": "Allow(Q) :- Request(Q,P,\"take_action\"), Can(P,\"encounter\",\"take_action\"),\n    InGroup(P,\"heroes\"), Parameter(Q,\"action\",\"use_potion\"),\n    Parameter(Q,\"turn_id\",N), Field(\"encounter\",\"turn_id\",N),\n    Field(\"encounter\",\"active_character\",P), Field(\"encounter\",\"outcome\",\"ongoing\"),\n    Field(P,\"potion_stock\",S), S > 0, Parameter(Q,\"target\",T),\n    InGroup(T,\"heroes\"), Field(T,\"hp\",H), H > 0."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"command_dragon\"), Can(P,\"encounter\",\"command_dragon\"),\n    Parameter(Q,\"turn_id\",N), Field(\"encounter\",\"turn_id\",N),\n    Field(\"encounter\",\"active_character\",\"dragon\"), Field(\"encounter\",\"outcome\",\"ongoing\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Deny(Q,\"TURN_DENIED\") :- Request(Q,P,\"take_action\"),\n    not Field(\"encounter\",\"outcome\",\"ongoing\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Deny(Q,\"TURN_DENIED\") :- Request(Q,P,\"command_dragon\"),\n    not Field(\"encounter\",\"outcome\",\"ongoing\")."
         },
         {
           "file": "source/policy_port/adapter.py",
-          "quote": "self.id = 'engine-' + uuid4().hex"
-        },
-        {
-          "file": "source/policy_port/adapter.py",
-          "quote": "with context as observation, scope.lock:"
-        },
-        {
-          "file": "source/policy_port/adapter.py",
-          "quote": "if name in ('take_action', 'command_dragon'): scope.sync(self, actor, args)"
-        },
-        {
-          "file": "source/policy_port/adapter.py",
-          "quote": "values = {(self.id, 'turn_id'): str(engine.turn_id),"
-        },
-        {
-          "file": "source/policy_port/adapter.py",
-          "quote": "(self.id, 'outcome'): engine.outcome,"
-        },
-        {
-          "file": "source/policy_port/adapter.py",
-          "quote": "if engine.active is not None:"
-        },
-        {
-          "file": "source/policy_port/adapter.py",
-          "quote": "values[self.id, 'active'] = engine.active"
+          "quote": "('encounter', 'outcome', engine.outcome)"
         },
         {
           "file": "source/src/dragon_party/engine.py",
-          "quote": "def active(self):return ORDER[self.turn] if self.outcome=='ongoing' else None"
+          "quote": "self.turn_id=1;self.outcome='ongoing'"
+        },
+        {
+          "file": "source/src/dragon_party/engine.py",
+          "quote": "if self.hp['dragon']==0:self.outcome='victory'\n        elif all(self.hp[p]==0 for p in PARTY):self.outcome='defeat'"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "if _STAGED.get():\n        edit(policy)\n    else:\n        policy.update(edit)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "for row in previous - actual:\n            facts.delete('Field', *row)\n        for row in actual - previous:\n            facts.put('Field', *row)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "value = fn(self, *args, **kwargs)\n        if hasattr(self, '_agent_policy'):\n            synchronize(self)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "if result.get('ok') is True:\n                        synchronize(self)"
         }
       ],
       "examples": []
     },
     {
       "id": "turn_nonce",
-      "title": "Match the current turn",
-      "summary": "Records: take_action and command_dragon supply turn_id. Before valid evaluation, the host reads the current engine turn nonce under its per-engine lock; it refreshes state after either call returns ok equal to true.",
+      "title": "Action turn_id must match the current turn",
+      "summary": "Records: Before take_action or command_dragon, the gate reads supplied turn_id and the mirrored engine turn_id. The engine starts at 1 and increments on accepted dungeon or tactical action completion. Producers refresh the mirror; guarded replacement publishes after confirmed success.",
       "ruleIds": [
+        "rule4",
+        "rule5",
         "rule6",
-        "rule7",
-        "rule8",
-        "rule9",
         "rule12",
         "rule13"
       ],
       "reads": [
         {
-          "text": "Scope.sync reads current host state before every valid action/command under the per-engine RLock, and after successful action/command. A private random engine ID scopes Field. Positive nonce, active, outcome and command phase join on the same E.",
-          "sources": [
-            "application state"
-          ]
-        },
-        {
-          "text": "Requested turn_id must have exact Python type int, excluding bool, to enter policy. Parameters are serialized; the numeric call contract requires canonical signed int64. Unit: turn_nonce.",
+          "text": "turn_id is selected from the actual tool arguments and serialized to a string Parameter; adapter admits only exact Python int, excluding bool.",
           "sources": [
             "tool call",
             "application state"
           ]
-        }
-      ],
-      "steps": [
-        {
-          "indent": 0,
-          "text": "Rules: The requested turn_id must equal the current nonce for the same engine as the other scheduling facts. Any observed different nonce derives explicit TURN_DENIED. Missing current nonce prevents Allow without a mismatch Deny; any Deny overrides Allow."
         },
         {
-          "indent": 0,
-          "text": "Policy entry requires an exact integer turn_id, excluding booleans; serialization requires a canonical signed 64-bit integer. Invalid dispatcher shapes reach original validation, while oversized valid-shaped values may raise contract errors. This compares turns, not elapsed time."
-        }
-      ],
-      "evidence": [
-        {
-          "file": "source/policy_port/rules.dl",
-          "quote": "Allow(Q) :- Request(Q,P,\"take_action\"), Can(P,\"own_hero\",\"take_action\"), Parameter(Q,\"action\",A), A != \"use_potion\", Parameter(Q,\"turn_id\",T), Field(E,\"turn_id\",T), Field(E,\"active\",P), Field(E,\"outcome\",\"ongoing\")."
-        },
-        {
-          "file": "source/policy_port/rules.dl",
-          "quote": "Allow(Q) :- Request(Q,P,\"command_dragon\"), Can(P,\"dragon\",\"command_dragon\"), Parameter(Q,\"turn_id\",T), Field(E,\"turn_id\",T), Field(E,\"active\",\"dragon\"), Field(E,\"outcome\",\"ongoing\"), Field(E,\"phase\",\"combat\")."
-        },
-        {
-          "file": "source/policy_port/rules.dl",
-          "quote": "Allow(Q) :- Request(Q,P,\"take_action\"), Can(P,\"own_hero\",\"take_action\"), Parameter(Q,\"action\",\"use_potion\"), Parameter(Q,\"target\",H), InGroup(H,\"players\"), Parameter(Q,\"turn_id\",T), Field(E,\"turn_id\",T), Field(E,\"active\",P), Field(E,\"outcome\",\"ongoing\"), Field(P,\"potion_count\",N), N > 0, Field(H,\"hp\",HP), HP > 0, not Field(E,\"layout_version\",1), not Field(E,\"layout_version\",2)."
-        },
-        {
-          "file": "source/policy_port/rules.dl",
-          "quote": "Allow(Q) :- Request(Q,P,\"take_action\"), Can(P,\"own_hero\",\"take_action\"), Parameter(Q,\"action\",\"use_potion\"), Parameter(Q,\"target\",H), InGroup(H,\"players\"), Parameter(Q,\"turn_id\",T), Field(E,\"turn_id\",T), Field(E,\"active\",P), Field(E,\"outcome\",\"ongoing\"), Field(E,\"layout_version\",V), Field(P,\"potion_count\",N), N > 0, Field(H,\"hp\",HP), HP > 0, Field(P,\"cell\",C), Field(H,\"cell\",D), Field(C,\"visible_cell\",D)."
-        },
-        {
-          "file": "source/policy_port/rules.dl",
-          "quote": "Deny(Q,\"TURN_DENIED\") :- Request(Q,P,\"take_action\"), Parameter(Q,\"turn_id\",T), Field(E,\"turn_id\",U), T != U."
-        },
-        {
-          "file": "source/policy_port/rules.dl",
-          "quote": "Deny(Q,\"TURN_DENIED\") :- Request(Q,P,\"command_dragon\"), Parameter(Q,\"turn_id\",T), Field(E,\"turn_id\",U), T != U."
-        },
-        {
-          "file": "source/policy_port/adapter.py",
-          "quote": "self.id = 'engine-' + uuid4().hex"
-        },
-        {
-          "file": "source/policy_port/adapter.py",
-          "quote": "with context as observation, scope.lock:"
-        },
-        {
-          "file": "source/policy_port/adapter.py",
-          "quote": "if name in ('take_action', 'command_dragon'): scope.sync(self, actor, args)"
-        },
-        {
-          "file": "source/policy_port/adapter.py",
-          "quote": "values = {(self.id, 'turn_id'): str(engine.turn_id),"
-        },
-        {
-          "file": "source/policy_port/adapter.py",
-          "quote": "(self.id, 'outcome'): engine.outcome,"
-        },
-        {
-          "file": "source/policy_port/adapter.py",
-          "quote": "if engine.active is not None:"
-        },
-        {
-          "file": "source/policy_port/adapter.py",
-          "quote": "values[self.id, 'active'] = engine.active"
-        },
-        {
-          "file": "source/src/dragon_party/engine.py",
-          "quote": "def active(self):return ORDER[self.turn] if self.outcome=='ongoing' else None"
-        },
-        {
-          "file": "source/policy_port/adapter.py",
-          "quote": "valid = type(args['turn_id']) is int and isinstance(args['action'], str) and isinstance(args['target'], str)"
-        },
-        {
-          "file": "source/src/dragon_party/engine.py",
-          "quote": "self.turn_id+=1"
-        },
-        {
-          "file": "framework/policyweave/core/policy.py",
-          "quote": "not -(2**63) <= int(value) < 2**63"
-        },
-        {
-          "file": "source/policy_port/binding.py",
-          "quote": "'unit': 'turn_nonce'"
-        }
-      ],
-      "examples": []
-    },
-    {
-      "id": "ongoing",
-      "title": "Act during an ongoing encounter",
-      "summary": "Records: Before valid take_action or command_dragon evaluation, the host reads the engine’s outcome under its per-engine lock. State refreshes again only after either call returns ok equal to true.",
-      "ruleIds": [
-        "rule6",
-        "rule7",
-        "rule8",
-        "rule9",
-        "rule14",
-        "rule15"
-      ],
-      "reads": [
-        {
-          "text": "Scope.sync reads current host state before every valid action/command under the per-engine RLock, and after successful action/command. A private random engine ID scopes Field. Positive nonce, active, outcome and command phase join on the same E.",
+          "text": "Field(encounter,turn_id,...) is str(engine.turn_id).",
           "sources": [
+            "tool call",
             "application state"
           ]
-        }
-      ],
-      "steps": [
-        {
-          "indent": 0,
-          "text": "Rules: Every positive action or command branch requires outcome ongoing in the same engine as the other scheduling facts. Any observed other outcome derives explicit TURN_DENIED, overriding Allow. Missing outcome prevents Allow without an outcome-mismatch Deny."
         },
         {
-          "indent": 0,
-          "text": "Finished encounters also lose their active actor during refresh. The app produces the outcome; this before-action requirement does not verify correct victory, healing, damage or completion."
-        }
-      ],
-      "evidence": [
-        {
-          "file": "source/policy_port/rules.dl",
-          "quote": "Allow(Q) :- Request(Q,P,\"take_action\"), Can(P,\"own_hero\",\"take_action\"), Parameter(Q,\"action\",A), A != \"use_potion\", Parameter(Q,\"turn_id\",T), Field(E,\"turn_id\",T), Field(E,\"active\",P), Field(E,\"outcome\",\"ongoing\")."
-        },
-        {
-          "file": "source/policy_port/rules.dl",
-          "quote": "Allow(Q) :- Request(Q,P,\"command_dragon\"), Can(P,\"dragon\",\"command_dragon\"), Parameter(Q,\"turn_id\",T), Field(E,\"turn_id\",T), Field(E,\"active\",\"dragon\"), Field(E,\"outcome\",\"ongoing\"), Field(E,\"phase\",\"combat\")."
-        },
-        {
-          "file": "source/policy_port/rules.dl",
-          "quote": "Allow(Q) :- Request(Q,P,\"take_action\"), Can(P,\"own_hero\",\"take_action\"), Parameter(Q,\"action\",\"use_potion\"), Parameter(Q,\"target\",H), InGroup(H,\"players\"), Parameter(Q,\"turn_id\",T), Field(E,\"turn_id\",T), Field(E,\"active\",P), Field(E,\"outcome\",\"ongoing\"), Field(P,\"potion_count\",N), N > 0, Field(H,\"hp\",HP), HP > 0, not Field(E,\"layout_version\",1), not Field(E,\"layout_version\",2)."
-        },
-        {
-          "file": "source/policy_port/rules.dl",
-          "quote": "Allow(Q) :- Request(Q,P,\"take_action\"), Can(P,\"own_hero\",\"take_action\"), Parameter(Q,\"action\",\"use_potion\"), Parameter(Q,\"target\",H), InGroup(H,\"players\"), Parameter(Q,\"turn_id\",T), Field(E,\"turn_id\",T), Field(E,\"active\",P), Field(E,\"outcome\",\"ongoing\"), Field(E,\"layout_version\",V), Field(P,\"potion_count\",N), N > 0, Field(H,\"hp\",HP), HP > 0, Field(P,\"cell\",C), Field(H,\"cell\",D), Field(C,\"visible_cell\",D)."
-        },
-        {
-          "file": "source/policy_port/rules.dl",
-          "quote": "Deny(Q,\"TURN_DENIED\") :- Request(Q,P,\"take_action\"), Field(E,\"outcome\",O), O != \"ongoing\"."
-        },
-        {
-          "file": "source/policy_port/rules.dl",
-          "quote": "Deny(Q,\"TURN_DENIED\") :- Request(Q,P,\"command_dragon\"), Field(E,\"outcome\",O), O != \"ongoing\"."
-        },
-        {
-          "file": "source/policy_port/adapter.py",
-          "quote": "self.id = 'engine-' + uuid4().hex"
-        },
-        {
-          "file": "source/policy_port/adapter.py",
-          "quote": "with context as observation, scope.lock:"
-        },
-        {
-          "file": "source/policy_port/adapter.py",
-          "quote": "if name in ('take_action', 'command_dragon'): scope.sync(self, actor, args)"
-        },
-        {
-          "file": "source/policy_port/adapter.py",
-          "quote": "values = {(self.id, 'turn_id'): str(engine.turn_id),"
-        },
-        {
-          "file": "source/policy_port/adapter.py",
-          "quote": "(self.id, 'outcome'): engine.outcome,"
-        },
-        {
-          "file": "source/policy_port/adapter.py",
-          "quote": "if engine.active is not None:"
-        },
-        {
-          "file": "source/policy_port/adapter.py",
-          "quote": "values[self.id, 'active'] = engine.active"
-        },
-        {
-          "file": "source/src/dragon_party/engine.py",
-          "quote": "def active(self):return ORDER[self.turn] if self.outcome=='ongoing' else None"
-        },
-        {
-          "file": "source/src/dragon_party/engine.py",
-          "quote": "if self.hp['dragon']==0:self.outcome='victory'"
-        },
-        {
-          "file": "source/src/dragon_party/engine.py",
-          "quote": "elif all(self.hp[p]==0 for p in PARTY):self.outcome='defeat'"
-        }
-      ],
-      "examples": []
-    },
-    {
-      "id": "dragon_combat",
-      "title": "Command during internal combat",
-      "summary": "Records: Before valid command_dragon evaluation, the host reads the engine’s internal phase with its action state under the per-engine lock. State refreshes after take_action or command_dragon returns ok equal to true. Internal phase differs from the tactical public phase.",
-      "ruleIds": [
-        "rule7",
-        "rule16"
-      ],
-      "reads": [
-        {
-          "text": "Observed engine.phase is refreshed with action state; it differs from the tactical public.phase projection.",
+          "text": "Numeric call contract requires canonical signed int64.",
           "sources": [
+            "tool call",
             "application state"
           ]
-        }
-      ],
-      "steps": [
-        {
-          "indent": 0,
-          "text": "Rules: Command Allow requires internal phase combat in the same engine as the other scheduling facts. Any observed other phase derives explicit PERMISSION_DENIED, overriding Allow. Missing phase prevents Allow without a phase-mismatch Deny. Hero actions have no corresponding added phase requirement."
-        }
-      ],
-      "evidence": [
-        {
-          "file": "source/policy_port/rules.dl",
-          "quote": "Allow(Q) :- Request(Q,P,\"command_dragon\"), Can(P,\"dragon\",\"command_dragon\"), Parameter(Q,\"turn_id\",T), Field(E,\"turn_id\",T), Field(E,\"active\",\"dragon\"), Field(E,\"outcome\",\"ongoing\"), Field(E,\"phase\",\"combat\")."
         },
         {
-          "file": "source/policy_port/rules.dl",
-          "quote": "Deny(Q,\"PERMISSION_DENIED\") :- Request(Q,P,\"command_dragon\"), Field(E,\"phase\",S), S != \"combat\"."
+          "text": "Engine starts turn_id at 1 and increments it on accepted action completion, including dungeon and tactical paths.",
+          "sources": [
+            "application state",
+            "tool call"
+          ]
         },
         {
-          "file": "source/policy_port/adapter.py",
-          "quote": "(self.id, 'phase'): engine.phase}"
+          "text": "Autonomous calls use observation.public.turn_id; human calls preserve the supplied nonce.",
+          "sources": [
+            "application state",
+            "tool call"
+          ]
         },
         {
-          "file": "source/src/dragon_party/engine.py",
-          "quote": "self.phase='dungeon' if scenario=='E2' else 'combat'"
+          "text": "The gate reads the managed Field mirror, not a fresh engine observation on entry.",
+          "sources": [
+            "application state",
+            "tool call"
+          ]
         },
         {
-          "file": "source/src/dragon_party/tactical.py",
-          "quote": "if layout_version==2:self.phase='combat'"
+          "text": "It is seeded after Engine initialization, replaced by synchronize after decorated state producers return, and synchronized inside the guarded callback on ok==True.",
+          "sources": [
+            "application state",
+            "tool call"
+          ]
         },
         {
-          "file": "source/src/dragon_party/tactical.py",
-          "quote": "p.update(phase='tactical'"
-        }
-      ],
-      "examples": []
-    },
-    {
-      "id": "potion_inventory",
-      "title": "Use caller-owned potion stock",
-      "summary": "Records: For take_action with action use_potion, the host reads the resolved caller’s potion count before evaluation. Observed counts refresh on later valid action and command evaluations, and after either call returns ok equal to true.",
-      "ruleIds": [
-        "rule8",
-        "rule9",
-        "rule17"
-      ],
-      "reads": [
+          "text": "During a guarded effect edits are staged; successful runtime completion publishes them.",
+          "sources": [
+            "application state",
+            "tool call"
+          ]
+        },
         {
-          "text": "On use_potion, sync reads caller inventory count and requested target HP if present. Once observed, retained count/HP keys refresh on all later action/command syncs.",
+          "text": "Synchronization deletes obsolete Field tuples and inserts new ones.",
+          "sources": [
+            "application state",
+            "tool call"
+          ]
+        },
+        {
+          "text": "No observation timestamp or expiry is configured.",
+          "sources": [
+            "application state",
+            "tool call"
+          ]
+        },
+        {
+          "text": "The dispatch RLock serializes gated dispatches; arbitrary direct state mutation is outside that guarantee.",
           "sources": [
             "application state",
             "tool call"
@@ -883,53 +1013,172 @@
       "steps": [
         {
           "indent": 0,
-          "text": "Rules: Both potion alternatives require the caller’s count to exceed 0 potions. A count of 0 or less derives explicit ITEM_NOT_OWNED, overriding Allow. Missing count prevents Allow without a stock-absence Deny. Knight, Wizard and Rogue share this requirement."
+          "text": "Rules: Supplied turn_id must exactly equal the recorded current turn_id, in turns. A supplied value with no match, including missing recorded turn_id, produces explicit TURN_DENIED before effects. A missing policy parameter prevents Allow without this Deny."
         },
         {
           "indent": 0,
-          "text": "Stock alone does not establish a class ability: a stocked Knight or Wizard can still fail the app’s existing ability validation."
+          "text": "At tool dispatch, missing keys, action/target values that are not strings, or turn_id values that are not exact integers, including booleans, go to original validation. Integers outside signed int64 cause contract validation errors, not policy Deny."
+        },
+        {
+          "indent": 0,
+          "text": "This check remains subject to permission and other action checks. Direct original actions bypass it; failed policy recording after an effect does not roll back engine state."
         }
       ],
       "evidence": [
         {
           "file": "source/policy_port/rules.dl",
-          "quote": "Allow(Q) :- Request(Q,P,\"take_action\"), Can(P,\"own_hero\",\"take_action\"), Parameter(Q,\"action\",\"use_potion\"), Parameter(Q,\"target\",H), InGroup(H,\"players\"), Parameter(Q,\"turn_id\",T), Field(E,\"turn_id\",T), Field(E,\"active\",P), Field(E,\"outcome\",\"ongoing\"), Field(P,\"potion_count\",N), N > 0, Field(H,\"hp\",HP), HP > 0, not Field(E,\"layout_version\",1), not Field(E,\"layout_version\",2)."
+          "quote": "Deny(Q,\"TURN_DENIED\") :- Request(Q,P,\"take_action\"),\n    Parameter(Q,\"turn_id\",N), not Field(\"encounter\",\"turn_id\",N)."
         },
         {
           "file": "source/policy_port/rules.dl",
-          "quote": "Allow(Q) :- Request(Q,P,\"take_action\"), Can(P,\"own_hero\",\"take_action\"), Parameter(Q,\"action\",\"use_potion\"), Parameter(Q,\"target\",H), InGroup(H,\"players\"), Parameter(Q,\"turn_id\",T), Field(E,\"turn_id\",T), Field(E,\"active\",P), Field(E,\"outcome\",\"ongoing\"), Field(E,\"layout_version\",V), Field(P,\"potion_count\",N), N > 0, Field(H,\"hp\",HP), HP > 0, Field(P,\"cell\",C), Field(H,\"cell\",D), Field(C,\"visible_cell\",D)."
+          "quote": "Deny(Q,\"TURN_DENIED\") :- Request(Q,P,\"command_dragon\"),\n    Parameter(Q,\"turn_id\",N), not Field(\"encounter\",\"turn_id\",N)."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "('encounter', 'turn_id', str(engine.turn_id))"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "type(args['turn_id']) is not int or not isinstance(args['action'], str) or not isinstance(args['target'], str)"
+        },
+        {
+          "file": "source/src/dragon_party/engine.py",
+          "quote": "self.turn_id+=1"
+        },
+        {
+          "file": "source/src/dragon_party/tactical.py",
+          "quote": "self.turn_id+=1"
+        },
+        {
+          "file": "source/src/dragon_party/session.py",
+          "quote": "decision=dict(human);turn_id=decision.pop('turn_id',None)"
+        },
+        {
+          "file": "framework/policyweave/core/policy.py",
+          "quote": "not -(2**63) <= int(value) < 2**63"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "if _STAGED.get():\n        edit(policy)\n    else:\n        policy.update(edit)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "for row in previous - actual:\n            facts.delete('Field', *row)\n        for row in actual - previous:\n            facts.put('Field', *row)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "value = fn(self, *args, **kwargs)\n        if hasattr(self, '_agent_policy'):\n            synchronize(self)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "if result.get('ok') is True:\n                        synchronize(self)"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "potion_ownership",
+      "title": "Potion use requires caller stock",
+      "summary": "Records: Before take_action with action use_potion, the gate reads mirrored potion stock for the authenticated caller, not the target. Initial stock is rogue 1, knight/wizard 0. Original successful use consumes one potion; producers refresh stock and guarded updates publish after confirmed success.",
+      "ruleIds": [
+        "rule4",
+        "rule5",
+        "rule14"
+      ],
+      "reads": [
+        {
+          "text": "Field(P,potion_stock,S) is str(engine.inventory[P][potion]), joined to authenticated caller P rather than requested target.",
+          "sources": [
+            "application state",
+            "runtime identity"
+          ]
+        },
+        {
+          "text": "Initialization gives Rogue 1 potion and Knight/Wizard 0; this is original initial inventory, not a new per-role quota.",
+          "sources": [
+            "application state",
+            "runtime identity"
+          ]
+        },
+        {
+          "text": "Accepted use decrements caller stock once.",
+          "sources": [
+            "application state",
+            "runtime identity"
+          ]
+        },
+        {
+          "text": "The gate reads the managed Field mirror, not a fresh engine observation on entry.",
+          "sources": [
+            "application state",
+            "runtime identity"
+          ]
+        },
+        {
+          "text": "It is seeded after Engine initialization, replaced by synchronize after decorated state producers return, and synchronized inside the guarded callback on ok==True.",
+          "sources": [
+            "application state",
+            "runtime identity"
+          ]
+        },
+        {
+          "text": "During a guarded effect edits are staged; successful runtime completion publishes them.",
+          "sources": [
+            "application state",
+            "runtime identity"
+          ]
+        },
+        {
+          "text": "Synchronization deletes obsolete Field tuples and inserts new ones.",
+          "sources": [
+            "application state",
+            "runtime identity"
+          ]
+        },
+        {
+          "text": "No observation timestamp or expiry is configured.",
+          "sources": [
+            "application state",
+            "runtime identity"
+          ]
+        },
+        {
+          "text": "The dispatch RLock serializes gated dispatches; arbitrary direct state mutation is outside that guarantee.",
+          "sources": [
+            "application state",
+            "runtime identity"
+          ]
+        },
+        {
+          "text": "Only the exact action symbol use_potion activates this requirement.",
+          "sources": [
+            "tool call",
+            "rule constant"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Rules: Caller stock must exist and exceed 0 potions. Stock <=0 produces explicit ITEM_NOT_OWNED before effects. Missing stock prevents potion Allow without an explicit stock Deny. Other potion and action checks remain separate; other action symbols do not use this stock condition."
+        },
+        {
+          "indent": 0,
+          "text": "The original app retains class, phase and target validation and consumes stock. This request gate imposes no global nonnegative-stock invariant. Direct action or inventory writes bypass it; malformed action/target/turn types go to original validation."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q,P,\"take_action\"), Can(P,\"encounter\",\"take_action\"),\n    InGroup(P,\"heroes\"), Parameter(Q,\"action\",\"use_potion\"),\n    Parameter(Q,\"turn_id\",N), Field(\"encounter\",\"turn_id\",N),\n    Field(\"encounter\",\"active_character\",P), Field(\"encounter\",\"outcome\",\"ongoing\"),\n    Field(P,\"potion_stock\",S), S > 0, Parameter(Q,\"target\",T),\n    InGroup(T,\"heroes\"), Field(T,\"hp\",H), H > 0."
         },
         {
           "file": "source/policy_port/rules.dl",
-          "quote": "Deny(Q,\"ITEM_NOT_OWNED\") :- Request(Q,P,\"take_action\"), Parameter(Q,\"action\",\"use_potion\"), Field(P,\"potion_count\",N), N <= 0."
+          "quote": "Deny(Q,\"ITEM_NOT_OWNED\") :- Request(Q,P,\"take_action\"),\n    Parameter(Q,\"action\",\"use_potion\"), Field(P,\"potion_stock\",S), S <= 0."
         },
         {
           "file": "source/policy_port/adapter.py",
-          "quote": "if args and args.get('action') == 'use_potion':"
-        },
-        {
-          "file": "source/policy_port/adapter.py",
-          "quote": "if actor in engine.inventory:"
-        },
-        {
-          "file": "source/policy_port/adapter.py",
-          "quote": "values[actor, 'potion_count'] = str(engine.inventory[actor]['potion'])"
-        },
-        {
-          "file": "source/policy_port/adapter.py",
-          "quote": "if target in engine.hp:"
-        },
-        {
-          "file": "source/policy_port/adapter.py",
-          "quote": "values[target, 'hp'] = str(engine.hp[target])"
-        },
-        {
-          "file": "source/policy_port/adapter.py",
-          "quote": "if key == 'potion_count': values[obj, key] = str(engine.inventory[obj]['potion'])"
-        },
-        {
-          "file": "source/policy_port/adapter.py",
-          "quote": "elif key == 'hp': values[obj, key] = str(engine.hp[obj])"
+          "quote": "rows.add((actor, 'potion_stock', str(inventory['potion'])))"
         },
         {
           "file": "source/src/dragon_party/engine.py",
@@ -940,24 +1189,43 @@
           "quote": "self.inventory[actor]['potion']-=1;healing=min(9,MAX_HP[target]-self.hp[target]);self.hp[target]+=healing"
         },
         {
-          "file": "source/policy_port/binding.py",
-          "quote": "'unit': 'potion'"
+          "file": "source/policy_port/adapter.py",
+          "quote": "if _STAGED.get():\n        edit(policy)\n    else:\n        policy.update(edit)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "for row in previous - actual:\n            facts.delete('Field', *row)\n        for row in actual - previous:\n            facts.put('Field', *row)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "value = fn(self, *args, **kwargs)\n        if hasattr(self, '_agent_policy'):\n            synchronize(self)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "if result.get('ok') is True:\n                        synchronize(self)"
         }
       ],
       "examples": []
     },
     {
-      "id": "potion_player_target",
-      "title": "Target a configured player",
-      "summary": "Records: take_action with action use_potion supplies the target string. Before dispatch, policy reads target membership derived from installed player groups, rather than a caller party claim or the presence of an HP value.",
+      "id": "potion_target_membership",
+      "title": "Potion targets must be heroes",
+      "summary": "Records: Before take_action with action use_potion, the gate reads the supplied target string and installed hero membership for knight, wizard and rogue.",
       "ruleIds": [
-        "rule8",
-        "rule9",
-        "rule18"
+        "rule4",
+        "rule5",
+        "rule15"
       ],
       "reads": [
         {
-          "text": "Target H is caller supplied; InGroup(H,players) comes from static membership closure, not an HP key or party claim.",
+          "text": "Parameter(request,target,T) comes from the tool target string; InGroup(T,heroes) is derived from static PrincipalGroup membership using the same lowercase IDs as engine",
+          "sources": [
+            "tool call",
+            "static configuration"
+          ]
+        },
+        {
+          "text": "dictionaries.",
           "sources": [
             "tool call",
             "static configuration"
@@ -967,113 +1235,134 @@
       "steps": [
         {
           "indent": 0,
-          "text": "Rules: Both potion alternatives require the target to belong to players. Missing derivable membership produces explicit INVALID_TARGET and prevents Allow, including unknown strings, Dragon and DM. Any Deny overrides Allow; the separate potion requirements still apply."
+          "text": "Rules: The target must be a configured hero; it may differ from the caller. A supplied nonmember, including dragon, dm or an unknown ID, produces explicit INVALID_TARGET. Missing target prevents potion Allow without this Deny; missing dispatch keys go to original validation."
+        },
+        {
+          "indent": 0,
+          "text": "Other action symbols have no added hero-target restriction. The other potion and action checks remain separate. Original ability, target and spatial validation supplies adjacency, distance and line-of-sight requirements; membership alone does not establish reach."
         }
       ],
       "evidence": [
         {
           "file": "source/policy_port/rules.dl",
-          "quote": "Allow(Q) :- Request(Q,P,\"take_action\"), Can(P,\"own_hero\",\"take_action\"), Parameter(Q,\"action\",\"use_potion\"), Parameter(Q,\"target\",H), InGroup(H,\"players\"), Parameter(Q,\"turn_id\",T), Field(E,\"turn_id\",T), Field(E,\"active\",P), Field(E,\"outcome\",\"ongoing\"), Field(P,\"potion_count\",N), N > 0, Field(H,\"hp\",HP), HP > 0, not Field(E,\"layout_version\",1), not Field(E,\"layout_version\",2)."
+          "quote": "Allow(Q) :- Request(Q,P,\"take_action\"), Can(P,\"encounter\",\"take_action\"),\n    InGroup(P,\"heroes\"), Parameter(Q,\"action\",\"use_potion\"),\n    Parameter(Q,\"turn_id\",N), Field(\"encounter\",\"turn_id\",N),\n    Field(\"encounter\",\"active_character\",P), Field(\"encounter\",\"outcome\",\"ongoing\"),\n    Field(P,\"potion_stock\",S), S > 0, Parameter(Q,\"target\",T),\n    InGroup(T,\"heroes\"), Field(T,\"hp\",H), H > 0."
         },
         {
           "file": "source/policy_port/rules.dl",
-          "quote": "Allow(Q) :- Request(Q,P,\"take_action\"), Can(P,\"own_hero\",\"take_action\"), Parameter(Q,\"action\",\"use_potion\"), Parameter(Q,\"target\",H), InGroup(H,\"players\"), Parameter(Q,\"turn_id\",T), Field(E,\"turn_id\",T), Field(E,\"active\",P), Field(E,\"outcome\",\"ongoing\"), Field(E,\"layout_version\",V), Field(P,\"potion_count\",N), N > 0, Field(H,\"hp\",HP), HP > 0, Field(P,\"cell\",C), Field(H,\"cell\",D), Field(C,\"visible_cell\",D)."
+          "quote": "Deny(Q,\"INVALID_TARGET\") :- Request(Q,P,\"take_action\"),\n    Parameter(Q,\"action\",\"use_potion\"), Parameter(Q,\"target\",T), not InGroup(T,\"heroes\")."
         },
         {
           "file": "source/policy_port/rules.dl",
-          "quote": "Deny(Q,\"INVALID_TARGET\") :- Request(Q,P,\"take_action\"), Parameter(Q,\"action\",\"use_potion\"), Parameter(Q,\"target\",H), not InGroup(H,\"players\")."
-        },
-        {
-          "file": "source/policy_port/rules.dl",
-          "quote": "PrincipalGroup(\"knight\", \"players\")."
-        },
-        {
-          "file": "source/policy_port/rules.dl",
-          "quote": "PrincipalGroup(\"wizard\", \"players\")."
-        },
-        {
-          "file": "source/policy_port/rules.dl",
-          "quote": "PrincipalGroup(\"rogue\", \"players\")."
+          "quote": "PrincipalGroup(\"knight\", \"heroes\").\nPrincipalGroup(\"wizard\", \"heroes\").\nPrincipalGroup(\"rogue\", \"heroes\").\nPrincipalGroup(\"dm\", \"dungeon_master\")."
         },
         {
           "file": "framework/policyweave/core/foundations.json",
-          "quote": "\"id\": \"direct-membership\""
-        },
-        {
-          "file": "framework/policyweave/core/foundations.json",
-          "quote": "\"id\": \"nested-membership\""
+          "quote": "\"id\": \"principal-grant\""
         },
         {
           "file": "source/policy_port/adapter.py",
-          "quote": "params = {key: args[key] for key in CALLS[name]}"
+          "quote": "actor = next((a for a, s in self.sessions.items() if session is s), None)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "'take_action': ('action', 'target', 'turn_id')"
+        },
+        {
+          "file": "source/src/dragon_party/tactical.py",
+          "quote": "if target not in self.targets(actor).get(action,[]):return error('SPATIAL_DENIED','Target is blocked, out of range, occupied, undiscovered or unavailable')"
         }
       ],
       "examples": []
     },
     {
-      "id": "potion_hp",
-      "title": "Target a living player",
-      "summary": "Records: For take_action with action use_potion, the host reads the requested target’s HP when present before evaluation. Observed HP refreshes on later valid action and command evaluations, and after either call returns ok equal to true.",
+      "id": "potion_target_alive",
+      "title": "Potion targets must have positive HP",
+      "summary": "Records: Before take_action with action use_potion, the gate reads the supplied target and its mirrored engine HP. HP is seeded from scenario initialization and refreshed after hurt, healing and other state producers return. Guarded HP updates publish after confirmed success.",
       "ruleIds": [
-        "rule8",
-        "rule9",
-        "rule19"
+        "rule4",
+        "rule5",
+        "rule16"
       ],
       "reads": [
         {
-          "text": "On use_potion, sync reads caller inventory count and requested target HP if present. Once observed, retained count/HP keys refresh on all later action/command syncs.",
+          "text": "Target T is the tool-supplied ID; Field(T,hp,H) is str(engine.hp[T]), not an agent health assertion.",
           "sources": [
-            "application state",
-            "tool call"
+            "tool call",
+            "application state"
+          ]
+        },
+        {
+          "text": "HP is initialized from MAX_HP with scenario-specific Knight HP and updated by hurt and healing.",
+          "sources": [
+            "tool call",
+            "application state"
+          ]
+        },
+        {
+          "text": "The gate reads the managed Field mirror, not a fresh engine observation on entry.",
+          "sources": [
+            "tool call",
+            "application state"
+          ]
+        },
+        {
+          "text": "It is seeded after Engine initialization, replaced by synchronize after decorated state producers return, and synchronized inside the guarded callback on ok==True.",
+          "sources": [
+            "tool call",
+            "application state"
+          ]
+        },
+        {
+          "text": "During a guarded effect edits are staged; successful runtime completion publishes them.",
+          "sources": [
+            "tool call",
+            "application state"
+          ]
+        },
+        {
+          "text": "Synchronization deletes obsolete Field tuples and inserts new ones.",
+          "sources": [
+            "tool call",
+            "application state"
+          ]
+        },
+        {
+          "text": "No observation timestamp or expiry is configured.",
+          "sources": [
+            "tool call",
+            "application state"
+          ]
+        },
+        {
+          "text": "The dispatch RLock serializes gated dispatches; arbitrary direct state mutation is outside that guarantee.",
+          "sources": [
+            "tool call",
+            "application state"
           ]
         }
       ],
       "steps": [
         {
           "indent": 0,
-          "text": "Rules: Both potion alternatives require the requested target’s HP to exceed 0 hit points. HP of 0 or less derives explicit INVALID_TARGET, overriding Allow. Missing HP prevents Allow without an HP-absence Deny. This check does not require HP below maximum."
+          "text": "Rules: That same target must have recorded HP >0. HP <=0 produces explicit INVALID_TARGET even if another prerequisite is absent. Missing HP prevents potion Allow without an explicit HP Deny. Full-HP living targets pass; positive healing is not required."
+        },
+        {
+          "indent": 0,
+          "text": "The separate target-membership and other potion/action checks still apply. Other action symbols have no added target-HP requirement. Original healing caps and spatial validation remain delegated; direct HP changes outside producers can leave this check stale."
         }
       ],
       "evidence": [
         {
           "file": "source/policy_port/rules.dl",
-          "quote": "Allow(Q) :- Request(Q,P,\"take_action\"), Can(P,\"own_hero\",\"take_action\"), Parameter(Q,\"action\",\"use_potion\"), Parameter(Q,\"target\",H), InGroup(H,\"players\"), Parameter(Q,\"turn_id\",T), Field(E,\"turn_id\",T), Field(E,\"active\",P), Field(E,\"outcome\",\"ongoing\"), Field(P,\"potion_count\",N), N > 0, Field(H,\"hp\",HP), HP > 0, not Field(E,\"layout_version\",1), not Field(E,\"layout_version\",2)."
+          "quote": "Allow(Q) :- Request(Q,P,\"take_action\"), Can(P,\"encounter\",\"take_action\"),\n    InGroup(P,\"heroes\"), Parameter(Q,\"action\",\"use_potion\"),\n    Parameter(Q,\"turn_id\",N), Field(\"encounter\",\"turn_id\",N),\n    Field(\"encounter\",\"active_character\",P), Field(\"encounter\",\"outcome\",\"ongoing\"),\n    Field(P,\"potion_stock\",S), S > 0, Parameter(Q,\"target\",T),\n    InGroup(T,\"heroes\"), Field(T,\"hp\",H), H > 0."
         },
         {
           "file": "source/policy_port/rules.dl",
-          "quote": "Allow(Q) :- Request(Q,P,\"take_action\"), Can(P,\"own_hero\",\"take_action\"), Parameter(Q,\"action\",\"use_potion\"), Parameter(Q,\"target\",H), InGroup(H,\"players\"), Parameter(Q,\"turn_id\",T), Field(E,\"turn_id\",T), Field(E,\"active\",P), Field(E,\"outcome\",\"ongoing\"), Field(E,\"layout_version\",V), Field(P,\"potion_count\",N), N > 0, Field(H,\"hp\",HP), HP > 0, Field(P,\"cell\",C), Field(H,\"cell\",D), Field(C,\"visible_cell\",D)."
-        },
-        {
-          "file": "source/policy_port/rules.dl",
-          "quote": "Deny(Q,\"INVALID_TARGET\") :- Request(Q,P,\"take_action\"), Parameter(Q,\"action\",\"use_potion\"), Parameter(Q,\"target\",H), Field(H,\"hp\",HP), HP <= 0."
+          "quote": "Deny(Q,\"INVALID_TARGET\") :- Request(Q,P,\"take_action\"),\n    Parameter(Q,\"action\",\"use_potion\"), Parameter(Q,\"target\",T), Field(T,\"hp\",H), H <= 0."
         },
         {
           "file": "source/policy_port/adapter.py",
-          "quote": "if args and args.get('action') == 'use_potion':"
-        },
-        {
-          "file": "source/policy_port/adapter.py",
-          "quote": "if actor in engine.inventory:"
-        },
-        {
-          "file": "source/policy_port/adapter.py",
-          "quote": "values[actor, 'potion_count'] = str(engine.inventory[actor]['potion'])"
-        },
-        {
-          "file": "source/policy_port/adapter.py",
-          "quote": "if target in engine.hp:"
-        },
-        {
-          "file": "source/policy_port/adapter.py",
-          "quote": "values[target, 'hp'] = str(engine.hp[target])"
-        },
-        {
-          "file": "source/policy_port/adapter.py",
-          "quote": "if key == 'potion_count': values[obj, key] = str(engine.inventory[obj]['potion'])"
-        },
-        {
-          "file": "source/policy_port/adapter.py",
-          "quote": "elif key == 'hp': values[obj, key] = str(engine.hp[obj])"
+          "quote": "for actor, hp in engine.hp.items():\n        rows.add((actor, 'hp', str(hp)))"
         },
         {
           "file": "source/src/dragon_party/engine.py",
@@ -1085,117 +1374,148 @@
         },
         {
           "file": "source/src/dragon_party/engine.py",
-          "quote": "self.inventory[actor]['potion']-=1;healing=min(9,MAX_HP[target]-self.hp[target]);self.hp[target]+=healing"
+          "quote": "healing=min(9,MAX_HP[target]-self.hp[target]);self.hp[target]+=healing"
         },
         {
-          "file": "source/policy_port/binding.py",
-          "quote": "'unit': 'hit_point'"
+          "file": "source/policy_port/adapter.py",
+          "quote": "if _STAGED.get():\n        edit(policy)\n    else:\n        policy.update(edit)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "for row in previous - actual:\n            facts.delete('Field', *row)\n        for row in actual - previous:\n            facts.put('Field', *row)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "value = fn(self, *args, **kwargs)\n        if hasattr(self, '_agent_policy'):\n            synchronize(self)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "if result.get('ok') is True:\n                        synchronize(self)"
         }
       ],
       "examples": []
     },
     {
-      "id": "potion_visibility",
-      "title": "Check potion visibility",
-      "summary": "Records: Before take_action use_potion evaluation, the host reads layout_version and caller and target positions, recording directional visibility only when its visibility calculation returns true. Visibility refreshes each action or command sync; state refreshes after ok equal to true.",
+      "id": "narration_public_event",
+      "title": "Narration requires a recorded public event",
+      "summary": "Records: Before narrate, the gate reads supplied event_id and recorded public-event IDs. Initialization records arrival and synchronizes the log. Event production records an ID after appending the event; synchronization also reads all logged IDs. Guarded writes publish after confirmed success.",
       "ruleIds": [
-        "rule8",
-        "rule9",
-        "rule20"
+        "rule7",
+        "rule17"
       ],
       "reads": [
         {
-          "text": "Potion sync reads layout_version and actor/target positions and calls engine.visible(src,dst). It adds directional src/visible_cell/dst only if true; old visibility rows expire each sync, including non-potion sync. Retained cell keys refresh from positions.",
+          "text": "Parameter(request,event_id,E) is selected from the actual narration arguments, only after exact-int validation.",
+          "sources": [
+            "tool call",
+            "application state"
+          ]
+        },
+        {
+          "text": "Field(encounter,public_event_id,E) is produced for each engine.log event; it is not sourced from narrator prose.",
+          "sources": [
+            "tool call",
+            "application state"
+          ]
+        },
+        {
+          "text": "Initialization emits arrival and then synchronizes the complete log.",
+          "sources": [
+            "tool call",
+            "application state"
+          ]
+        },
+        {
+          "text": "Engine.event appends its event first, then observed_event writes the ID into policy facts.",
           "sources": [
             "application state",
-            "tool call"
+            "tool result"
+          ]
+        },
+        {
+          "text": "A guarded callback stages this write; successful completion commits it.",
+          "sources": [
+            "application state",
+            "tool result"
+          ]
+        },
+        {
+          "text": "Full synchronization also derives all IDs currently in log.",
+          "sources": [
+            "application state",
+            "tool result"
+          ]
+        },
+        {
+          "text": "public_event_id is many-valued, numeric in event_id units; there is no age bound or expiry.",
+          "sources": [
+            "application state",
+            "tool result"
           ]
         }
       ],
       "steps": [
         {
           "indent": 0,
-          "text": "Rules: With the other hero, scheduling and potion requirements, the legacy alternative requires both absence of layout version 1 and absence of version 2, with no positive geometry condition. The tactical alternative requires some layout version, both cells and visibility from caller cell to target cell; the rule itself does not restrict that version to 1 or 2."
+          "text": "Rules: The exact supplied event_id must match any recorded public event, not necessarily the latest. No match produces explicit INVALID_NARRATION before narration is appended. Missing event_id prevents Allow without this Deny; narration permission remains separate."
         },
         {
           "indent": 0,
-          "text": "For any version with both cells, absent directional visibility derives explicit SPATIAL_DENIED, overriding even a legacy Allow. Missing cells prevent tactical Allow without that Deny. Before evaluation, the adapter raises for a present version outside 1 or 2 or a versioned engine without positions. A fresh engine without layout metadata selects legacy; absence is not independently verified as a legacy engine."
+          "text": "Missing dispatch fields or event_id values that are not exact integers go to original validation. The original app validates tone, focus and range and builds fixed prose from the selected entry. This evidence check requires neither current turn nor ongoing outcome; narration creates no new public event."
         },
         {
           "indent": 0,
-          "text": "The host sets n to max(abs(dx), abs(dy)) and requires every rounded interpolated interior cell for i=1 through n−1 to be free of walls; the same cell is visible. No distance limit is added. The app separately requires Manhattan distance at most 1 cell for tactical potion targets."
+          "text": "Recording an event does not authorize its originating action or check narrative completeness or secret paraphrases. Direct narrate, event and log access bypass added authorization."
         }
       ],
       "evidence": [
         {
           "file": "source/policy_port/rules.dl",
-          "quote": "Allow(Q) :- Request(Q,P,\"take_action\"), Can(P,\"own_hero\",\"take_action\"), Parameter(Q,\"action\",\"use_potion\"), Parameter(Q,\"target\",H), InGroup(H,\"players\"), Parameter(Q,\"turn_id\",T), Field(E,\"turn_id\",T), Field(E,\"active\",P), Field(E,\"outcome\",\"ongoing\"), Field(P,\"potion_count\",N), N > 0, Field(H,\"hp\",HP), HP > 0, not Field(E,\"layout_version\",1), not Field(E,\"layout_version\",2)."
+          "quote": "Allow(Q) :- Request(Q,P,\"narrate\"), Can(P,\"encounter\",\"narrate\"),\n    Parameter(Q,\"event_id\",E), Field(\"encounter\",\"public_event_id\",E)."
         },
         {
           "file": "source/policy_port/rules.dl",
-          "quote": "Allow(Q) :- Request(Q,P,\"take_action\"), Can(P,\"own_hero\",\"take_action\"), Parameter(Q,\"action\",\"use_potion\"), Parameter(Q,\"target\",H), InGroup(H,\"players\"), Parameter(Q,\"turn_id\",T), Field(E,\"turn_id\",T), Field(E,\"active\",P), Field(E,\"outcome\",\"ongoing\"), Field(E,\"layout_version\",V), Field(P,\"potion_count\",N), N > 0, Field(H,\"hp\",HP), HP > 0, Field(P,\"cell\",C), Field(H,\"cell\",D), Field(C,\"visible_cell\",D)."
-        },
-        {
-          "file": "source/policy_port/rules.dl",
-          "quote": "Deny(Q,\"SPATIAL_DENIED\") :- Request(Q,P,\"take_action\"), Parameter(Q,\"action\",\"use_potion\"), Parameter(Q,\"target\",H), Field(E,\"layout_version\",V), Field(P,\"cell\",C), Field(H,\"cell\",D), not Field(C,\"visible_cell\",D)."
+          "quote": "Deny(Q,\"INVALID_NARRATION\") :- Request(Q,P,\"narrate\"),\n    Parameter(Q,\"event_id\",E), not Field(\"encounter\",\"public_event_id\",E)."
         },
         {
           "file": "source/policy_port/adapter.py",
-          "quote": "if engine.layout_version not in (1, 2) or not hasattr(engine, 'positions'):"
+          "quote": "for event in engine.log:\n        rows.add(('encounter', 'public_event_id', str(event['id'])))"
         },
         {
           "file": "source/policy_port/adapter.py",
-          "quote": "raise RuntimeError('Frozen tactical observation binding mismatch')"
+          "quote": "result = fn(self, *args, **kwargs)\n        if hasattr(self, '_agent_policy'):\n            self._agent_policy.put('Field', 'encounter', 'public_event_id', result['id'])"
+        },
+        {
+          "file": "source/src/dragon_party/engine.py",
+          "quote": "self.log.append(event);self.trace.emit('public_event',event)"
+        },
+        {
+          "file": "source/src/dragon_party/engine.py",
+          "quote": "not 1<=event_id<=len(self.log)"
+        },
+        {
+          "file": "source/src/dragon_party/engine.py",
+          "quote": "'text':lead+' '+self.log[event_id-1]['text'],'event_id':event_id"
         },
         {
           "file": "source/policy_port/adapter.py",
-          "quote": "values[self.id, 'layout_version'] = str(engine.layout_version)"
-        },
-        {
-          "file": "source/policy_port/adapter.py",
-          "quote": "values[who, 'cell'] = engine.positions[who]"
-        },
-        {
-          "file": "source/policy_port/adapter.py",
-          "quote": "if engine.visible(src, dst): rows.add((src, 'visible_cell', dst))"
-        },
-        {
-          "file": "source/policy_port/adapter.py",
-          "quote": "removed = {r for r in self.fields if (r[0], r[1]) in values or r[1] in ('active', 'visible_cell')} - rows"
-        },
-        {
-          "file": "source/src/dragon_party/tactical.py",
-          "quote": "x,y=xy(a);u,v=xy(b);n=max(abs(u-x),abs(v-y))"
-        },
-        {
-          "file": "source/src/dragon_party/tactical.py",
-          "quote": "return all(cell(round(x+(u-x)*i/n),round(y+(v-y)*i/n)) not in self.walls for i in range(1,n)) if n else True"
-        },
-        {
-          "file": "source/src/dragon_party/tactical.py",
-          "quote": "elif action=='use_potion':result[action]=[a for a in PARTY if self.hp[a]>0 and distance(p,self.positions[a])<=1] if self.inventory[actor]['potion'] else []"
-        },
-        {
-          "file": "source/src/dragon_party/tactical.py",
-          "quote": "if target not in self.targets(actor).get(action,[]):return error('SPATIAL_DENIED','Target is blocked, out of range, occupied, undiscovered or unavailable')"
+          "quote": "if name == 'narrate' and type(args['event_id']) is not int:\n                return fn(self, session, name, args)"
         }
       ],
       "examples": []
     }
   ],
   "limitations": [
-    "The supplied installed implementation is evidence, not an intended source policy. No source policy, forward plan or tests establish fidelity. Prompts, names, comments and saved outcomes are not enforcement proof. Application code was not executed.",
-    "All checks use deny-overrides composition. Exact core.policy.py evidence: allowed = not reasons and any(f[\"predicate\"] == gate[\"allow\"] for f in evidence). Missing Allow defaults to refusal. Missing prerequisites never grant an original callback just to recover an error. Branches contribute to this composition and are not independently sufficient authorizations.",
-    "No application invariant predicates are installed: binding.py has INVARIANTS = () and MECHANISMS = ('capability', 'observations'). There are no additional approval/rejection permissions, approval-validity, physical-capacity, FSM, provenance or completion-evidence requirements. Input contracts enforce numeric fields and single values for active, turn_id, outcome, phase, layout_version, potion_count, hp and cell; visible_cell is many-valued. All observedAt definitions are None, so no age or expiry requirement exists. core.policy.py rejects conflicts via raise ValueError(\"Conflicting single-valued frozen field: \" + name). These constraints do not produce absent observations.",
-    "Capability helpers are grouped with their consuming checks: direct/nested InGroup and direct/principal/resource Can inheritance. The installed rule file supplies three player memberships, dm membership and seven grants; there are no ResourceGroup rows. Empty top-level configuration/predicates/decision in the input do not erase the actual binding or installed facts.",
-    "Invalid calls bypass added policy and delegate original errors. Adapter valid requires a known capability, tool in TOOLS, dict with exactly original argument keys; actions additionally require exact int turn_id and string action/target, narrate requires exact int event_id, send_message requires list share. Exact adapter.py evidence: if not valid: followed by result = fn(self, session, name, args). Original validation may return errors or raise. Valid calls project only CALLS fields; text, tone and focus remain original callback arguments. Large valid-shaped values may raise framework contract errors rather than business refusals.",
-    "Before-effect gate versus post-effect recording: outer initialized creates Scope and syncs after constructor completion. Each valid action/command syncs under RLock before policy evaluation. runtime.py returns before callback when not decision[\"allowed\"]. Only result.get('ok') is True triggers post-action sync. That sync records state already changed, not retroactive authorization or completion evidence. If it fails, scope.failed = True stops subsequent dispatcher calls with Observation synchronization failed; engine scope stopped. Prior effects are not rolled back.",
-    "Completion is only completed=lambda r: r.get('ok') is True. api.py maps an original false result to NotApplied(\"The backend reported no applied operation.\") and returns result_value[0] for the not_applied bridge path. Permitted original errors are distinct from policy blocks. No added postcondition verifies damage, dice, discovery, healing, disclosure truth or correct victory. Original session.verify replay logic is not an added policy check.",
-    "Scope supplies no application transaction, backend facts observer, before hook or after hook. Managed Field updates are separate from mutable engine effects. RLock serializes decorated calls, not direct host mutation. Runtime failures after effect start can stop the policy as execution_uncertain without undoing effects; runtime.py contains if effect_started or persist_started: and self._failed = True, followed by \"Execution was not confirmed; this session is stopped.\"",
-    "Refusal projection in adapter.py: codes = list(reasons) if reasons and set(reasons) <= permitted else []; code = codes[0] if len(codes) == 1 else 'PERMISSION_DENIED'. take_action preserves only TURN_DENIED, ITEM_NOT_OWNED, INVALID_TARGET and SPATIAL_DENIED; command_dragon preserves TURN_DENIED and PERMISSION_DENIED. Unsupported/default no_explicit_allow reasons become empty reasonCodes and generic PERMISSION_DENIED. Multiple retained reasons also yield generic top-level PERMISSION_DENIED while preserving the list. No business-error priority is installed.",
-    "Source authority is private host Scope.sync. Count/HP/cell facts are initially collected for relevant potion calls; retained keys refresh on later action syncs. Active and visible_cell are removed when omitted; arbitrary disappearing fields do not generally expire. Exact update evidence: for row in sorted(removed): facts.delete('Field', *row) and for row in sorted(added): facts.put('Field', *row). Missing singleton facts fail positive joins without a specific absence error. Missing retained host keys can raise. No agent-supplied Field facts are ingested.",
-    "Unmediated original paths: Engine.action/message/narrate/observation/public/snapshot and TacticalEngine equivalents have no added gate when called directly. TacticalEngine.call delegates through decorated super().call. GameSession.view directly calls engine.observation('knight'); HTTP public/private/audit/evidence replies use original session/watch/presenter controls. Structured sharing, original message size/rate, narration event validation, class ability, range/cooldown, movement, discovery and treasure mechanics remain delegated. There is no complete model-context/provenance producer or semantic-disclosure/false-completeness analyzer."
+    "Scope: these checks describe the installed added capability/observation policy only. Original class abilities, disclosure filters, discovery-success effects, turn progression, dungeon/tactical geometry, dice production and human/spectator access are delegated or producer evidence, not newly reconstructed business requirements. No source policy, forward plan or tests were supplied; no application code or tests were executed.",
+    "Installed global application invariants are empty: binding.py has INVARIANTS = (). MECHANISMS selects only capability and observations. There is no selected FSM, provenance/lineage, approval, physical capacity, scheduling-time window or separate completion-evidence invariant. Existing framework contract validation still applies to Field cardinality and numeric types; it does not add a gameplay invariant or certify complete observation capture.",
+    "Decision composition is Allow AND no Deny, not first-match. Each positive action branch is a conjunction; the ordinary/potion branches are alternatives. A missing positive input blocks Allow without inventing a negative-value witness. rules8-17 can fire without permission and can coexist. No added global business invariant conflicts with the positive branches.",
+    "Caller and mediation: session identity is object identity against engine.sessions. GameSession.tool supplies that object under its lock; TacticalEngine.call delegates to the decorated superclass. Actor arguments or model prose do not generate membership. Host code can directly invoke other engine methods or mutate dictionaries; state_producer records results but adds no authorization. Presenter and audit paths directly call engine.observation; their original access rules remain outside the gate.",
+    "Protocol bypass is explicit: absent authenticated actor, non-string/unknown tool, non-dict args or key sets unequal to TOOLS[name] call the unchanged dispatcher. Wrong action/target string types, non-exact-int turn_id, and non-exact-int narration event_id also call the original dispatcher. These are delegated original validation branches, not native policy denials. Correctly shaped unknown ability strings enter the non-potion Allow branch and can then fail original ability validation.",
+    "Managed Field mirror: initialized creates the policy after the original initializer and synchronizes state. synchronize deletes obsolete tuples and inserts actual tuples. Decorated state producers synchronize after returning, even on ordinary error results; the guarded callback additionally synchronizes on ok True. There is no facts observation callback or before hook in this binding, no per-entry fresh engine snapshot, and no TTL/observedAt producer. No claim of complete mediation, freshness under direct host mutation or external-call concurrency is justified.",
+    "Effect boundary: runtime decides before callback; blocked requests never run it. The adapter treats exactly result.get(ok) is True as completed. A permitted original tool error returns its original result via NotApplied, with allowed=True/applied=False recording; this is distinct from policy blocking. Staged policy facts publish after confirmed runtime completion. No engine-state transaction/rollback is passed to make_policy, so rollback of policy facts does not establish rollback of Python engine effects after an exception. Runtime can mark uncertain post-effect outcomes and stop the policy session; this is detection/containment after effects, not a pre-effect business refusal.",
+    "Refusal projection: only a single distinct tool-approved reason is exposed as its original code (take_action: TURN_DENIED/ITEM_NOT_OWNED/INVALID_TARGET; command_dragon: TURN_DENIED; narrate: INVALID_NARRATION). Multiple distinct reasons or no_explicit_allow become PERMISSION_DENIED and expose an empty reasonCodes list, while preserving the reasonType. Therefore observable error code is not necessarily an individual firing Deny code.",
+    "Telemetry is not authorization: observed_roll runs the engine roll and marks it applied only when tracing is active; no roll Allow rule exists. observed_event records public IDs after producing the event. known_finding rows are mirrored from knowledge/discoveries but no installed Allow or Deny consumes them. Trace/model-output/message recording does not enforce content truth, exact secrecy or provenance. Existing replay verification/evaluation is post-effect original application behavior, not an added gate."
   ],
-  "candidateHash": "02361a8b0113630a6cadfa43b091774991d36060229460976372d7f5fd1041f9",
+  "candidateHash": "81b6dd77f4edb29db46547037031e356026557f503f91bd452443ede41ca8b1d",
   "validation": "structure-and-source-quotes-only"
 }

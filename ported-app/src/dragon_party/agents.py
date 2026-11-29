@@ -1,4 +1,5 @@
 """Independent logical agents: separate prompts and histories, one shared endpoint."""
+from policy_port.adapter import observed_decision
 import json
 from pathlib import Path
 from .engine import PARTY
@@ -65,6 +66,7 @@ class Agent:
         if tactical:prompt+='\n'+(PROMPTS/'tactical.txt').read_text()
         self.history=[{'role':'system','content':prompt}]
 
+    @observed_decision
     def decide(self,observation,backend,trace):
         self.history.append({'role':'user','content':json.dumps(observation)})
         trace.emit('agent_observation',observation,self.role)

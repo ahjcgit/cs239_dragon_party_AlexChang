@@ -1,1 +1,1 @@
-"""Trusted application boundary adaptation."""
+"""Engine-local agent mediation and trusted execution observations."""

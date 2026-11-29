@@ -1,5 +1,5 @@
 """Spatial playable encounter; legacy evidence engines remain replay-compatible."""
-from policy_port.adapter import initialized
+from policy_port.adapter import state_producer
 from collections import deque
 import copy
 import random
@@ -14,7 +14,7 @@ def distance(a,b):
     x,y=xy(a);u,v=xy(b);return abs(x-u)+abs(y-v)
 
 class TacticalEngine(Engine):
-    @initialized
+    @state_producer
     def __init__(self,scenario='E1',seed=None,trace=None,max_rounds=12,difficulty='challenging',layout_version=1):
         if layout_version not in (1,2):raise ValueError('Invalid layout version')
         super().__init__(scenario if layout_version==2 else 'E1',seed,trace,max_rounds,difficulty)
@@ -102,12 +102,14 @@ class TacticalEngine(Engine):
         if hasattr(self,'positions'):p.update(grid_disarmed=sorted(self.grid_disarmed),grid_triggered=sorted(self.grid_triggered),grid_gold=self.grid_gold)
         if hasattr(self,'layout_version') and self.layout_version==2:p['layout']={'version':2,'traps':sorted(self.traps),'treasure_cell':self.gold_cell}
         return p
+    @state_producer
     def message(self,actor,text,share):
         # Gold discovery uses a location finding so existing authorized sharing handles it.
         return super().message(actor,text,share)
     def call(self,session,name,args):
         # Reuse the trusted caller dispatch; DM command is allowed in combat internally.
         return super().call(session,name,args)
+    @state_producer
     def action(self,actor,action,target,turn_id):
         if type(turn_id)is not int or turn_id!=self.turn_id or self.active!=actor:return error('TURN_DENIED','Wrong actor or stale turn')
         if not isinstance(action,str) or not isinstance(target,str):return error('INVALID_ARGUMENTS','Action and target must be strings')

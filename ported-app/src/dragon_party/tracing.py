@@ -1,6 +1,6 @@
 """Append-only JSONL trace plus readable transcript. Credentials are redacted."""
+from policy_port.adapter import observed_trace
 import json
-from policy_port.adapter import emitted
 import threading
 from datetime import datetime, timezone
 
@@ -31,7 +31,7 @@ class Trace:
         with self.lock:
             return self._emit(event_type,payload,agent_id)
 
-    @emitted
+    @observed_trace
     def _emit(self, event_type, payload, agent_id=None):
         event = self.clean({"seq": len(self.events) + 1,
                            "timestamp": datetime.now(timezone.utc).isoformat(),
