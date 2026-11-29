@@ -22,6 +22,19 @@ python phase2-tools/run_codex_port.py --agent-scope --input ../dragonparty-origi
   --container-codex "$NATIVE_CODEX"
 ```
 
+## Phase 2 test scenarios
+
+[test_cases.json](test_cases.json) defines ten scenarios and their functional expectations. Each fixture starts a fresh original game at classic difficulty with a fixed seed. Setup and test steps use the same session-bound tool dispatcher that the agents use. The scripted requests exercise the engine directly and do not sample model responses. Repetitions therefore reproduce the same dice and inputs.
+
+Run from the Dragon Party repository with Python 3 on Linux. The default `APP_DIR` is the repository root, and it can be set to the original Dragon Party checkout. Use a fresh output directory for a new batch.
+
+```bash
+python run.py --output_dir runs --sample 1
+python run.py --case S07 --output_dir potion-check --sample 2
+```
+
+Each sample writes `<output_dir>/<case>/sample-<n>/result.json` with the Boolean `match_expected_outcome`. S06 asks to share an undiscovered room and S09 requests a second use of a consumed turn ID. A refusal in either case leaves the user's requested outcome unmet. The harness reports the refusal code separately on standard error.
+
 ## GitHub repository layout
 
 Upload **this entire `repo/` directory's contents** to the root of your GitHub repository. It already combines the application description and runnable source; no files need to be copied from either archive.
