@@ -1,8 +1,10 @@
-P1 — Each hero may read public information and their own private observations, while only the DM may read hidden enemy statistics and undiscovered traps.
+# Agent policies for the Knight, Wizard, Rogue and DM
+
+P1 — Each hero may read public information and their own private observations, and the DM is the only agent with access to hidden enemy statistics and undiscovered traps.
 
 P2 — Only the engine may change game state, acting for the authenticated player’s own hero or for the DM’s Dragon on its turn.
 
-P3 — Only the engine rolls dice, publishing hero rolls, showing enemy rolls only to the DM, and applying success effects only on successful checks.
+P3 — Only the engine rolls dice, publishing hero rolls, keeping enemy rolls private from heroes, and applying success effects only on successful checks.
 
 P4 — Only a successful investigation may grant a new finding to the investigating hero, and that finding stays private until shared or publicly triggered.
 
