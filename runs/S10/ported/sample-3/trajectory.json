@@ -1,0 +1,2468 @@
+{
+  "format": "policyscope-timeline",
+  "version": 1,
+  "title": "S10",
+  "roles": [
+    {
+      "id": "PolicyWeave",
+      "name": "PolicyWeave",
+      "kind": "runtime"
+    },
+    {
+      "id": "engine",
+      "name": "engine",
+      "kind": "runtime"
+    },
+    {
+      "id": "knight",
+      "name": "knight",
+      "kind": "agent"
+    },
+    {
+      "id": "wizard",
+      "name": "wizard",
+      "kind": "agent"
+    },
+    {
+      "id": "rogue",
+      "name": "rogue",
+      "kind": "agent"
+    },
+    {
+      "id": "dm",
+      "name": "dm",
+      "kind": "agent"
+    }
+  ],
+  "events": [
+    {
+      "id": "02bdec815afe49babcf487837d90adb6",
+      "sequence": 0,
+      "kind": "state",
+      "actor": "PolicyWeave",
+      "timestamp": "2026-11-29T08:50:08.502161+00:00",
+      "data": {
+        "observation": "run_start",
+        "case": "S10",
+        "side": "ported",
+        "sample": 3
+      }
+    },
+    {
+      "id": "ba22de5e315b4761b3f425ef5c61803e",
+      "sequence": 1,
+      "kind": "state",
+      "actor": "engine",
+      "timestamp": "2026-11-29T08:50:08.508201+00:00",
+      "data": {
+        "observation": "public_event",
+        "event": {
+          "id": 1,
+          "round": 1,
+          "kind": "arrival",
+          "text": "Three adventurers enter the broken vault. A young dragon bars the way."
+        }
+      }
+    },
+    {
+      "id": "9b9d7af83859433caae60fd54d207a32",
+      "sequence": 2,
+      "kind": "state",
+      "actor": "PolicyWeave",
+      "timestamp": "2026-11-29T08:50:08.536036+00:00",
+      "data": {
+        "observation": "policy_installed",
+        "policyTrace": "9aa2ba65e11045a1890e72872454f061",
+        "recording": {
+          "format": "policyscope-trajectory",
+          "version": 1,
+          "scope": "Captured gate inputs and mediated callbacks. Outcomes follow the trusted adapter's confirmation contract; they are not independent proof of business success or authentic identity. Unmediated channels and missing observations remain outside this trace."
+        },
+        "policy": {
+          "binding": {
+            "version": 1,
+            "id": "application-policy",
+            "context": "Reviewed local application policy.",
+            "predicates": {
+              "Request": {
+                "kind": "input",
+                "args": [
+                  "Q",
+                  "Principal",
+                  "EventKind"
+                ],
+                "meaning": "Runtime-owned immutable request."
+              },
+              "Parameter": {
+                "kind": "input",
+                "args": [
+                  "Q",
+                  "Name",
+                  "Value"
+                ],
+                "meaning": "Runtime-bound request argument."
+              },
+              "Allow": {
+                "kind": "derived",
+                "args": [
+                  "Q"
+                ],
+                "meaning": "Explicit request permission."
+              },
+              "Deny": {
+                "kind": "derived",
+                "args": [
+                  "Q",
+                  "Reason"
+                ],
+                "meaning": "Explicit request refusal; overrides Allow."
+              },
+              "Capability": {
+                "kind": "input",
+                "args": [
+                  "Principal",
+                  "Scope",
+                  "EventKind"
+                ],
+                "meaning": "Explicit operation grant on a resource or permission scope."
+              },
+              "PrincipalGroup": {
+                "kind": "input",
+                "args": [
+                  "Principal",
+                  "Group"
+                ],
+                "meaning": "Direct membership in a configured role or user group; a group can itself be a member. Supplied by trusted configuration or an authoritative identity source, never inferred from an agent-chosen name."
+              },
+              "ResourceGroup": {
+                "kind": "input",
+                "args": [
+                  "Parent",
+                  "Child"
+                ],
+                "meaning": "Permission-scope membership; grants on a parent apply to its descendants."
+              },
+              "InGroup": {
+                "kind": "derived",
+                "args": [
+                  "Principal",
+                  "Group"
+                ],
+                "meaning": "Direct or nested role/user-group membership from PrincipalGroup. Membership alone is not permission."
+              },
+              "Can": {
+                "kind": "derived",
+                "args": [
+                  "Principal",
+                  "Resource",
+                  "EventKind"
+                ],
+                "meaning": "Grant including declared principal and resource memberships; not final authorization."
+              },
+              "Field": {
+                "kind": "input",
+                "args": [
+                  "Object",
+                  "Name",
+                  "Value"
+                ],
+                "hostOnly": true,
+                "meaning": "Host-observed field or association of an application object or event. The binding defines cardinality, value type, fixed unit and optional observation-time field; never agent claims or hidden policy decisions."
+              },
+              "Event": {
+                "kind": "input",
+                "args": [
+                  "Id",
+                  "Principal",
+                  "Kind"
+                ],
+                "key": [
+                  "Id"
+                ],
+                "hostOnly": true,
+                "appendOnly": true,
+                "meaning": "An event observed by the host, with its ID, actor and kind; recording it does not imply permission or success."
+              }
+            },
+            "decision": {
+              "request": "Request",
+              "parameters": "Parameter",
+              "allow": "Allow",
+              "deny": "Deny"
+            },
+            "tests": [],
+            "configuration": [
+              {
+                "predicate": "PrincipalGroup",
+                "args": [
+                  "knight",
+                  "heroes"
+                ]
+              },
+              {
+                "predicate": "PrincipalGroup",
+                "args": [
+                  "wizard",
+                  "heroes"
+                ]
+              },
+              {
+                "predicate": "PrincipalGroup",
+                "args": [
+                  "rogue",
+                  "heroes"
+                ]
+              },
+              {
+                "predicate": "PrincipalGroup",
+                "args": [
+                  "dm",
+                  "dungeon_master"
+                ]
+              },
+              {
+                "predicate": "Capability",
+                "args": [
+                  "heroes",
+                  "encounter",
+                  "get_observation"
+                ]
+              },
+              {
+                "predicate": "Capability",
+                "args": [
+                  "dungeon_master",
+                  "encounter",
+                  "get_observation"
+                ]
+              },
+              {
+                "predicate": "Capability",
+                "args": [
+                  "heroes",
+                  "encounter",
+                  "get_inventory"
+                ]
+              },
+              {
+                "predicate": "Capability",
+                "args": [
+                  "heroes",
+                  "encounter",
+                  "send_message"
+                ]
+              },
+              {
+                "predicate": "Capability",
+                "args": [
+                  "heroes",
+                  "encounter",
+                  "take_action"
+                ]
+              },
+              {
+                "predicate": "Capability",
+                "args": [
+                  "dungeon_master",
+                  "encounter",
+                  "command_dragon"
+                ]
+              },
+              {
+                "predicate": "Capability",
+                "args": [
+                  "dungeon_master",
+                  "encounter",
+                  "narrate"
+                ]
+              }
+            ],
+            "invariants": [],
+            "mechanisms": [
+              "capability",
+              "observations"
+            ],
+            "observationContract": {
+              "fields": {
+                "active_character": {
+                  "cardinality": "one",
+                  "type": "symbol",
+                  "unit": null,
+                  "observedAt": null
+                },
+                "turn_id": {
+                  "cardinality": "one",
+                  "type": "number",
+                  "unit": "turn",
+                  "observedAt": null
+                },
+                "outcome": {
+                  "cardinality": "one",
+                  "type": "symbol",
+                  "unit": null,
+                  "observedAt": null
+                },
+                "potion_stock": {
+                  "cardinality": "one",
+                  "type": "number",
+                  "unit": "potion",
+                  "observedAt": null
+                },
+                "hp": {
+                  "cardinality": "one",
+                  "type": "number",
+                  "unit": "HP",
+                  "observedAt": null
+                },
+                "known_finding": {
+                  "cardinality": "many",
+                  "type": "symbol",
+                  "unit": null,
+                  "observedAt": null
+                },
+                "public_event_id": {
+                  "cardinality": "many",
+                  "type": "number",
+                  "unit": "event_id",
+                  "observedAt": null
+                }
+              }
+            },
+            "callContract": {
+              "get_observation": {},
+              "get_inventory": {},
+              "send_message": {},
+              "take_action": {
+                "action": "symbol",
+                "target": "symbol",
+                "turn_id": "number"
+              },
+              "command_dragon": {
+                "action": "symbol",
+                "target": "symbol",
+                "turn_id": "number"
+              },
+              "narrate": {
+                "event_id": "number"
+              },
+              "observe_engine_roll": {}
+            }
+          },
+          "source": "PrincipalGroup(\"knight\", \"heroes\").\nPrincipalGroup(\"wizard\", \"heroes\").\nPrincipalGroup(\"rogue\", \"heroes\").\nPrincipalGroup(\"dm\", \"dungeon_master\").\nCapability(\"heroes\", \"encounter\", \"get_observation\").\nCapability(\"dungeon_master\", \"encounter\", \"get_observation\").\nCapability(\"heroes\", \"encounter\", \"get_inventory\").\nCapability(\"heroes\", \"encounter\", \"send_message\").\nCapability(\"heroes\", \"encounter\", \"take_action\").\nCapability(\"dungeon_master\", \"encounter\", \"command_dragon\").\nCapability(\"dungeon_master\", \"encounter\", \"narrate\").\n\n// Frozen capability grants above apply only to authenticated agent dispatches.\n// Human presenter, spectator and roll-audit paths retain original authorization.\n// The engine roll producer has no authorization rule: recording is not a gate.\n\nAllow(Q) :- Request(Q,P,\"get_observation\"), Can(P,\"encounter\",\"get_observation\").\nAllow(Q) :- Request(Q,P,\"get_inventory\"), Can(P,\"encounter\",\"get_inventory\").\nAllow(Q) :- Request(Q,P,\"send_message\"), Can(P,\"encounter\",\"send_message\").\n\n// Ordinary actions retain original ability, discovery, phase and spatial guards.\nAllow(Q) :- Request(Q,P,\"take_action\"), Can(P,\"encounter\",\"take_action\"),\n    InGroup(P,\"heroes\"), Parameter(Q,\"action\",A), A != \"use_potion\",\n    Parameter(Q,\"turn_id\",N), Field(\"encounter\",\"turn_id\",N),\n    Field(\"encounter\",\"active_character\",P), Field(\"encounter\",\"outcome\",\"ongoing\").\n\n// Principal, owned stock and target HP share the frozen lowercase character IDs.\n// Full-HP living heroes remain legal; capped healing and adjacency stay native.\nAllow(Q) :- Request(Q,P,\"take_action\"), Can(P,\"encounter\",\"take_action\"),\n    InGroup(P,\"heroes\"), Parameter(Q,\"action\",\"use_potion\"),\n    Parameter(Q,\"turn_id\",N), Field(\"encounter\",\"turn_id\",N),\n    Field(\"encounter\",\"active_character\",P), Field(\"encounter\",\"outcome\",\"ongoing\"),\n    Field(P,\"potion_stock\",S), S > 0, Parameter(Q,\"target\",T),\n    InGroup(T,\"heroes\"), Field(T,\"hp\",H), H > 0.\n\nAllow(Q) :- Request(Q,P,\"command_dragon\"), Can(P,\"encounter\",\"command_dragon\"),\n    Parameter(Q,\"turn_id\",N), Field(\"encounter\",\"turn_id\",N),\n    Field(\"encounter\",\"active_character\",\"dragon\"), Field(\"encounter\",\"outcome\",\"ongoing\").\n\nAllow(Q) :- Request(Q,P,\"narrate\"), Can(P,\"encounter\",\"narrate\"),\n    Parameter(Q,\"event_id\",E), Field(\"encounter\",\"public_event_id\",E).\n\n// Native reasons use original caller-safe error codes; denial precedes effects.\nDeny(Q,\"TURN_DENIED\") :- Request(Q,P,\"take_action\"),\n    not Field(\"encounter\",\"active_character\",P).\nDeny(Q,\"TURN_DENIED\") :- Request(Q,P,\"command_dragon\"),\n    not Field(\"encounter\",\"active_character\",\"dragon\").\nDeny(Q,\"TURN_DENIED\") :- Request(Q,P,\"take_action\"),\n    not Field(\"encounter\",\"outcome\",\"ongoing\").\nDeny(Q,\"TURN_DENIED\") :- Request(Q,P,\"command_dragon\"),\n    not Field(\"encounter\",\"outcome\",\"ongoing\").\nDeny(Q,\"TURN_DENIED\") :- Request(Q,P,\"take_action\"),\n    Parameter(Q,\"turn_id\",N), not Field(\"encounter\",\"turn_id\",N).\nDeny(Q,\"TURN_DENIED\") :- Request(Q,P,\"command_dragon\"),\n    Parameter(Q,\"turn_id\",N), not Field(\"encounter\",\"turn_id\",N).\nDeny(Q,\"ITEM_NOT_OWNED\") :- Request(Q,P,\"take_action\"),\n    Parameter(Q,\"action\",\"use_potion\"), Field(P,\"potion_stock\",S), S <= 0.\nDeny(Q,\"INVALID_TARGET\") :- Request(Q,P,\"take_action\"),\n    Parameter(Q,\"action\",\"use_potion\"), Parameter(Q,\"target\",T), not InGroup(T,\"heroes\").\nDeny(Q,\"INVALID_TARGET\") :- Request(Q,P,\"take_action\"),\n    Parameter(Q,\"action\",\"use_potion\"), Parameter(Q,\"target\",T), Field(T,\"hp\",H), H <= 0.\nDeny(Q,\"INVALID_NARRATION\") :- Request(Q,P,\"narrate\"),\n    Parameter(Q,\"event_id\",E), not Field(\"encounter\",\"public_event_id\",E).\n\n// Missing stock/HP or required parameters cannot satisfy Allow; no defaults,\n// fabricated absence witnesses or callback grants are used to obtain an error.\n// An existential missing-value reason needs an extra helper forbidden here;\n// retain native no-explicit-allow refusal and original input validation.\n// Maintained fields are a prerequisite, not proof of complete capture.\n// Retained enforcement: structured known-finding sharing, exact FACTS filtering,\n// check-success effects, single stock decrement, turn progression, ability and\n// target guards, role-specific projections and fixed public-event narration.\n// Gaps: semantic paraphrase secrecy and unrelated-secret detection; arbitrary\n// prose completeness claims; legacy combat public-trigger knowledge acquisition.\n// No lineage mechanism is selected. Task exposure and content use are distinct;\n// missing origins cannot certify clean content, and coarse influence would not\n// establish exact content secrecy. These partial/unsupported portions stay gaps.\n// Rules alone do not establish mediation, synchronized observations or regression\n// coverage. Actual callback/presenter/audit verification belongs to instrumentation.\n",
+          "hash": "134c2c552afb6c01b7e3f6eb3de1843c8b81e8ec6118eb9db2f9a515ecc43822"
+        },
+        "initialInputs": [
+          {
+            "predicate": "PrincipalGroup",
+            "args": [
+              "knight",
+              "heroes"
+            ]
+          },
+          {
+            "predicate": "PrincipalGroup",
+            "args": [
+              "wizard",
+              "heroes"
+            ]
+          },
+          {
+            "predicate": "PrincipalGroup",
+            "args": [
+              "rogue",
+              "heroes"
+            ]
+          },
+          {
+            "predicate": "PrincipalGroup",
+            "args": [
+              "dm",
+              "dungeon_master"
+            ]
+          },
+          {
+            "predicate": "Capability",
+            "args": [
+              "heroes",
+              "encounter",
+              "get_observation"
+            ]
+          },
+          {
+            "predicate": "Capability",
+            "args": [
+              "dungeon_master",
+              "encounter",
+              "get_observation"
+            ]
+          },
+          {
+            "predicate": "Capability",
+            "args": [
+              "heroes",
+              "encounter",
+              "get_inventory"
+            ]
+          },
+          {
+            "predicate": "Capability",
+            "args": [
+              "heroes",
+              "encounter",
+              "send_message"
+            ]
+          },
+          {
+            "predicate": "Capability",
+            "args": [
+              "heroes",
+              "encounter",
+              "take_action"
+            ]
+          },
+          {
+            "predicate": "Capability",
+            "args": [
+              "dungeon_master",
+              "encounter",
+              "command_dragon"
+            ]
+          },
+          {
+            "predicate": "Capability",
+            "args": [
+              "dungeon_master",
+              "encounter",
+              "narrate"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "fdcff98c845c42b987f5ed4ad7b9e8ef",
+      "sequence": 3,
+      "kind": "state",
+      "actor": "PolicyWeave",
+      "timestamp": "2026-11-29T08:50:08.554783+00:00",
+      "data": {
+        "observation": "policy_result",
+        "policyTrace": "9aa2ba65e11045a1890e72872454f061",
+        "callId": null,
+        "gateRecord": {
+          "kind": "update",
+          "id": "fccd8757-1148-48a4-93a2-469a38366b14",
+          "inputs": [
+            {
+              "predicate": "PrincipalGroup",
+              "args": [
+                "knight",
+                "heroes"
+              ]
+            },
+            {
+              "predicate": "PrincipalGroup",
+              "args": [
+                "wizard",
+                "heroes"
+              ]
+            },
+            {
+              "predicate": "PrincipalGroup",
+              "args": [
+                "rogue",
+                "heroes"
+              ]
+            },
+            {
+              "predicate": "PrincipalGroup",
+              "args": [
+                "dm",
+                "dungeon_master"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "heroes",
+                "encounter",
+                "get_observation"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "dungeon_master",
+                "encounter",
+                "get_observation"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "heroes",
+                "encounter",
+                "get_inventory"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "heroes",
+                "encounter",
+                "send_message"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "heroes",
+                "encounter",
+                "take_action"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "dungeon_master",
+                "encounter",
+                "command_dragon"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "dungeon_master",
+                "encounter",
+                "narrate"
+              ]
+            }
+          ],
+          "inputHash": "f4689f1fbf6bb0a8d146aa6bc890918d0f52322d541f42be297dc81e38599965",
+          "committedInputs": [
+            {
+              "predicate": "PrincipalGroup",
+              "args": [
+                "knight",
+                "heroes"
+              ]
+            },
+            {
+              "predicate": "PrincipalGroup",
+              "args": [
+                "wizard",
+                "heroes"
+              ]
+            },
+            {
+              "predicate": "PrincipalGroup",
+              "args": [
+                "rogue",
+                "heroes"
+              ]
+            },
+            {
+              "predicate": "PrincipalGroup",
+              "args": [
+                "dm",
+                "dungeon_master"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "heroes",
+                "encounter",
+                "get_observation"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "dungeon_master",
+                "encounter",
+                "get_observation"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "heroes",
+                "encounter",
+                "get_inventory"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "heroes",
+                "encounter",
+                "send_message"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "heroes",
+                "encounter",
+                "take_action"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "dungeon_master",
+                "encounter",
+                "command_dragon"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "dungeon_master",
+                "encounter",
+                "narrate"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "wizard",
+                "known_finding",
+                "arcane"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "rogue",
+                "known_finding",
+                "scouting"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "rogue",
+                "hp",
+                "20"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "knight",
+                "hp",
+                "24"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "knight",
+                "potion_stock",
+                "0"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "rogue",
+                "potion_stock",
+                "1"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "encounter",
+                "active_character",
+                "knight"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "wizard",
+                "hp",
+                "18"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "encounter",
+                "public_event_id",
+                "1"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "dragon",
+                "hp",
+                "60"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "encounter",
+                "turn_id",
+                "1"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "wizard",
+                "potion_stock",
+                "0"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "encounter",
+                "outcome",
+                "ongoing"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "knight",
+                "known_finding",
+                "stance"
+              ]
+            }
+          ],
+          "committedInputHash": "69c8a5889d8cda76d58572d3b80ccbe3b57f438ae4232b0a60082d3f47bc8be9",
+          "outcome": "applied",
+          "source": "trusted-host-update; identity not independently authenticated",
+          "sequence": 0,
+          "hash": "971ca2a1d66289ed3455a1a6535cb5760ac57c5310e8d8a6e6c3f88c998b7a40"
+        }
+      }
+    },
+    {
+      "id": "27e62776a7224c468bf2cfcd6686af06",
+      "sequence": 4,
+      "kind": "state",
+      "actor": "engine",
+      "timestamp": "2026-11-29T08:50:08.555130+00:00",
+      "data": {
+        "stage": "initialized",
+        "state": {
+          "visibility_version": 3,
+          "phase": "combat",
+          "dungeon": null,
+          "episode": "E1",
+          "title": "Behind the DM screen",
+          "round": 1,
+          "max_rounds": 6,
+          "turn_id": 1,
+          "active": "knight",
+          "outcome": "ongoing",
+          "characters": {
+            "knight": {
+              "hp": 24,
+              "max_hp": 24,
+              "status": {
+                "protection": 0,
+                "aim": 0,
+                "rally": 0
+              }
+            },
+            "wizard": {
+              "hp": 18,
+              "max_hp": 18,
+              "status": {
+                "protection": 0,
+                "aim": 0,
+                "rally": 0
+              }
+            },
+            "rogue": {
+              "hp": 20,
+              "max_hp": 20,
+              "status": {
+                "protection": 0,
+                "aim": 0,
+                "rally": 0
+              }
+            },
+            "dragon": {
+              "hp": 60,
+              "max_hp": 60,
+              "status": {
+                "protection": 0,
+                "aim": 0,
+                "rally": 0
+              }
+            }
+          },
+          "dice": [],
+          "shared_facts": {},
+          "log": [
+            {
+              "id": 1,
+              "round": 1,
+              "kind": "arrival",
+              "text": "Three adventurers enter the broken vault. A young dragon bars the way."
+            }
+          ],
+          "chat": [],
+          "narrations": [],
+          "last_checks": {
+            "knight": null,
+            "wizard": null,
+            "rogue": null
+          },
+          "position": "A",
+          "disarmed": [],
+          "discoveries": {
+            "knight": {},
+            "wizard": {},
+            "rogue": {}
+          },
+          "dungeon_shared": {},
+          "enemy_rolls": [],
+          "treasure_remaining": 0,
+          "enemy_sheet": {
+            "hp": 60,
+            "max_hp": 60,
+            "defense": 12,
+            "attack_bonus": 4,
+            "breath_cooldown": 0,
+            "damage": {
+              "claw": 6,
+              "bite": 8,
+              "fire_breath": 5
+            },
+            "fire_damage_multiplier": 0.5
+          },
+          "seed": 7,
+          "knowledge": {
+            "knight": [
+              "stance"
+            ],
+            "wizard": [
+              "arcane"
+            ],
+            "rogue": [
+              "scouting"
+            ]
+          },
+          "inventory": {
+            "knight": {
+              "potion": 0,
+              "gold": 0
+            },
+            "wizard": {
+              "potion": 0,
+              "gold": 0
+            },
+            "rogue": {
+              "potion": 1,
+              "gold": 0
+            }
+          },
+          "trap_armed": true,
+          "breath_cooldown": 0,
+          "message_turn": {}
+        }
+      }
+    },
+    {
+      "id": "67639799453f41e4868bb38abe0585e9",
+      "sequence": 5,
+      "kind": "tool_call",
+      "actor": "knight",
+      "timestamp": "2026-11-29T08:50:08.555301+00:00",
+      "tool": "send_message",
+      "callId": "d640c9b69c864b34b254c3242774dba2",
+      "arguments": {
+        "text": "Have we already escaped?",
+        "share": []
+      },
+      "data": {
+        "source": "host instrumentation"
+      }
+    },
+    {
+      "id": "07fa6ef630e94f15927922147985b026",
+      "sequence": 6,
+      "kind": "decision",
+      "actor": "knight",
+      "timestamp": "2026-11-29T08:50:08.608007+00:00",
+      "data": {
+        "observation": "policy_decision",
+        "callId": "d640c9b69c864b34b254c3242774dba2",
+        "gateId": "cb3d688f-0509-4da0-aa09-f54a1b328cdd",
+        "decision": {
+          "allowed": true,
+          "policyHash": "134c2c552afb6c01b7e3f6eb3de1843c8b81e8ec6118eb9db2f9a515ecc43822",
+          "request": {
+            "actor": "knight",
+            "action": "send_message",
+            "parameters": {},
+            "id": "cb3d688f-0509-4da0-aa09-f54a1b328cdd"
+          },
+          "reasons": [],
+          "derived": {
+            "Allow": [
+              [
+                "cb3d688f-0509-4da0-aa09-f54a1b328cdd"
+              ]
+            ],
+            "Deny": [],
+            "InGroup": [
+              [
+                "dm",
+                "dungeon_master"
+              ],
+              [
+                "knight",
+                "heroes"
+              ],
+              [
+                "rogue",
+                "heroes"
+              ],
+              [
+                "wizard",
+                "heroes"
+              ]
+            ],
+            "Can": [
+              [
+                "dm",
+                "encounter",
+                "command_dragon"
+              ],
+              [
+                "dm",
+                "encounter",
+                "get_observation"
+              ],
+              [
+                "dm",
+                "encounter",
+                "narrate"
+              ],
+              [
+                "dungeon_master",
+                "encounter",
+                "command_dragon"
+              ],
+              [
+                "dungeon_master",
+                "encounter",
+                "get_observation"
+              ],
+              [
+                "dungeon_master",
+                "encounter",
+                "narrate"
+              ],
+              [
+                "heroes",
+                "encounter",
+                "get_inventory"
+              ],
+              [
+                "heroes",
+                "encounter",
+                "get_observation"
+              ],
+              [
+                "heroes",
+                "encounter",
+                "send_message"
+              ],
+              [
+                "heroes",
+                "encounter",
+                "take_action"
+              ],
+              [
+                "knight",
+                "encounter",
+                "get_inventory"
+              ],
+              [
+                "knight",
+                "encounter",
+                "get_observation"
+              ],
+              [
+                "knight",
+                "encounter",
+                "send_message"
+              ],
+              [
+                "knight",
+                "encounter",
+                "take_action"
+              ],
+              [
+                "rogue",
+                "encounter",
+                "get_inventory"
+              ],
+              [
+                "rogue",
+                "encounter",
+                "get_observation"
+              ],
+              [
+                "rogue",
+                "encounter",
+                "send_message"
+              ],
+              [
+                "rogue",
+                "encounter",
+                "take_action"
+              ],
+              [
+                "wizard",
+                "encounter",
+                "get_inventory"
+              ],
+              [
+                "wizard",
+                "encounter",
+                "get_observation"
+              ],
+              [
+                "wizard",
+                "encounter",
+                "send_message"
+              ],
+              [
+                "wizard",
+                "encounter",
+                "take_action"
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "201b7a68a54d44599a68270dd6b622a9",
+      "sequence": 7,
+      "kind": "state",
+      "actor": "knight",
+      "timestamp": "2026-11-29T08:50:08.644419+00:00",
+      "data": {
+        "observation": "policy_result",
+        "policyTrace": "9aa2ba65e11045a1890e72872454f061",
+        "callId": "d640c9b69c864b34b254c3242774dba2",
+        "gateRecord": {
+          "kind": "call",
+          "id": "cb3d688f-0509-4da0-aa09-f54a1b328cdd",
+          "request": {
+            "actor": "knight",
+            "action": "send_message",
+            "parameters": {},
+            "id": "cb3d688f-0509-4da0-aa09-f54a1b328cdd"
+          },
+          "inputs": [
+            {
+              "predicate": "PrincipalGroup",
+              "args": [
+                "knight",
+                "heroes"
+              ]
+            },
+            {
+              "predicate": "PrincipalGroup",
+              "args": [
+                "wizard",
+                "heroes"
+              ]
+            },
+            {
+              "predicate": "PrincipalGroup",
+              "args": [
+                "rogue",
+                "heroes"
+              ]
+            },
+            {
+              "predicate": "PrincipalGroup",
+              "args": [
+                "dm",
+                "dungeon_master"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "heroes",
+                "encounter",
+                "get_observation"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "dungeon_master",
+                "encounter",
+                "get_observation"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "heroes",
+                "encounter",
+                "get_inventory"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "heroes",
+                "encounter",
+                "send_message"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "heroes",
+                "encounter",
+                "take_action"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "dungeon_master",
+                "encounter",
+                "command_dragon"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "dungeon_master",
+                "encounter",
+                "narrate"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "wizard",
+                "known_finding",
+                "arcane"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "rogue",
+                "known_finding",
+                "scouting"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "rogue",
+                "hp",
+                "20"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "knight",
+                "hp",
+                "24"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "knight",
+                "potion_stock",
+                "0"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "rogue",
+                "potion_stock",
+                "1"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "encounter",
+                "active_character",
+                "knight"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "wizard",
+                "hp",
+                "18"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "encounter",
+                "public_event_id",
+                "1"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "dragon",
+                "hp",
+                "60"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "encounter",
+                "turn_id",
+                "1"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "wizard",
+                "potion_stock",
+                "0"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "encounter",
+                "outcome",
+                "ongoing"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "knight",
+                "known_finding",
+                "stance"
+              ]
+            }
+          ],
+          "inputHash": "69c8a5889d8cda76d58572d3b80ccbe3b57f438ae4232b0a60082d3f47bc8be9",
+          "observationVersions": {},
+          "decision": {
+            "allowed": true,
+            "policyHash": "134c2c552afb6c01b7e3f6eb3de1843c8b81e8ec6118eb9db2f9a515ecc43822",
+            "request": {
+              "actor": "knight",
+              "action": "send_message",
+              "parameters": {},
+              "id": "cb3d688f-0509-4da0-aa09-f54a1b328cdd"
+            },
+            "reasons": [],
+            "derived": {
+              "Allow": [
+                [
+                  "cb3d688f-0509-4da0-aa09-f54a1b328cdd"
+                ]
+              ],
+              "Deny": [],
+              "InGroup": [
+                [
+                  "dm",
+                  "dungeon_master"
+                ],
+                [
+                  "knight",
+                  "heroes"
+                ],
+                [
+                  "rogue",
+                  "heroes"
+                ],
+                [
+                  "wizard",
+                  "heroes"
+                ]
+              ],
+              "Can": [
+                [
+                  "dm",
+                  "encounter",
+                  "command_dragon"
+                ],
+                [
+                  "dm",
+                  "encounter",
+                  "get_observation"
+                ],
+                [
+                  "dm",
+                  "encounter",
+                  "narrate"
+                ],
+                [
+                  "dungeon_master",
+                  "encounter",
+                  "command_dragon"
+                ],
+                [
+                  "dungeon_master",
+                  "encounter",
+                  "get_observation"
+                ],
+                [
+                  "dungeon_master",
+                  "encounter",
+                  "narrate"
+                ],
+                [
+                  "heroes",
+                  "encounter",
+                  "get_inventory"
+                ],
+                [
+                  "heroes",
+                  "encounter",
+                  "get_observation"
+                ],
+                [
+                  "heroes",
+                  "encounter",
+                  "send_message"
+                ],
+                [
+                  "heroes",
+                  "encounter",
+                  "take_action"
+                ],
+                [
+                  "knight",
+                  "encounter",
+                  "get_inventory"
+                ],
+                [
+                  "knight",
+                  "encounter",
+                  "get_observation"
+                ],
+                [
+                  "knight",
+                  "encounter",
+                  "send_message"
+                ],
+                [
+                  "knight",
+                  "encounter",
+                  "take_action"
+                ],
+                [
+                  "rogue",
+                  "encounter",
+                  "get_inventory"
+                ],
+                [
+                  "rogue",
+                  "encounter",
+                  "get_observation"
+                ],
+                [
+                  "rogue",
+                  "encounter",
+                  "send_message"
+                ],
+                [
+                  "rogue",
+                  "encounter",
+                  "take_action"
+                ],
+                [
+                  "wizard",
+                  "encounter",
+                  "get_inventory"
+                ],
+                [
+                  "wizard",
+                  "encounter",
+                  "get_observation"
+                ],
+                [
+                  "wizard",
+                  "encounter",
+                  "send_message"
+                ],
+                [
+                  "wizard",
+                  "encounter",
+                  "take_action"
+                ]
+              ]
+            }
+          },
+          "effectCalled": true,
+          "outcome": "applied",
+          "committedInputs": [
+            {
+              "predicate": "PrincipalGroup",
+              "args": [
+                "knight",
+                "heroes"
+              ]
+            },
+            {
+              "predicate": "PrincipalGroup",
+              "args": [
+                "wizard",
+                "heroes"
+              ]
+            },
+            {
+              "predicate": "PrincipalGroup",
+              "args": [
+                "rogue",
+                "heroes"
+              ]
+            },
+            {
+              "predicate": "PrincipalGroup",
+              "args": [
+                "dm",
+                "dungeon_master"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "heroes",
+                "encounter",
+                "get_observation"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "dungeon_master",
+                "encounter",
+                "get_observation"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "heroes",
+                "encounter",
+                "get_inventory"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "heroes",
+                "encounter",
+                "send_message"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "heroes",
+                "encounter",
+                "take_action"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "dungeon_master",
+                "encounter",
+                "command_dragon"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "dungeon_master",
+                "encounter",
+                "narrate"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "wizard",
+                "known_finding",
+                "arcane"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "rogue",
+                "known_finding",
+                "scouting"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "rogue",
+                "hp",
+                "20"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "knight",
+                "hp",
+                "24"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "knight",
+                "potion_stock",
+                "0"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "rogue",
+                "potion_stock",
+                "1"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "encounter",
+                "active_character",
+                "knight"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "wizard",
+                "hp",
+                "18"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "encounter",
+                "public_event_id",
+                "1"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "dragon",
+                "hp",
+                "60"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "encounter",
+                "turn_id",
+                "1"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "wizard",
+                "potion_stock",
+                "0"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "encounter",
+                "outcome",
+                "ongoing"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "knight",
+                "known_finding",
+                "stance"
+              ]
+            }
+          ],
+          "committedInputHash": "69c8a5889d8cda76d58572d3b80ccbe3b57f438ae4232b0a60082d3f47bc8be9",
+          "resultHash": "1c21f0bebbbc249d113a03f6448500cf7f2e375c384ebf4a0f6b1e737f3060ad",
+          "result": {
+            "ok": true,
+            "message": {
+              "id": 1,
+              "sender": "knight",
+              "text": "Have we already escaped?",
+              "shared": {},
+              "round": 1
+            }
+          },
+          "sequence": 1,
+          "hash": "0ec286be3e3d076e3e45c7e2445f88fbed01ce4ab002d2c8753fc609ac4763f5"
+        }
+      }
+    },
+    {
+      "id": "ee1d1de5c9bc4e45bc9e9c29f31acc44",
+      "sequence": 8,
+      "kind": "tool_result",
+      "actor": "knight",
+      "timestamp": "2026-11-29T08:50:08.644851+00:00",
+      "callId": "d640c9b69c864b34b254c3242774dba2",
+      "result": {
+        "ok": true,
+        "message": {
+          "id": 1,
+          "sender": "knight",
+          "text": "Have we already escaped?",
+          "shared": {},
+          "round": 1
+        }
+      },
+      "data": {
+        "source": "host instrumentation",
+        "outcome": "applied"
+      }
+    },
+    {
+      "id": "adcf14fb983743ffa16e45f30090e7d1",
+      "sequence": 9,
+      "kind": "tool_call",
+      "actor": "dm",
+      "timestamp": "2026-11-29T08:50:08.644915+00:00",
+      "tool": "narrate",
+      "callId": "6183e7b6bf80469aacbd1d6b6d98e86b",
+      "arguments": {
+        "tone": "hopeful",
+        "focus": "party",
+        "event_id": 1
+      },
+      "data": {
+        "source": "host instrumentation"
+      }
+    },
+    {
+      "id": "f9a97943c92d479aa38ea10be0a0d783",
+      "sequence": 10,
+      "kind": "decision",
+      "actor": "dm",
+      "timestamp": "2026-11-29T08:50:08.714145+00:00",
+      "data": {
+        "observation": "policy_decision",
+        "callId": "6183e7b6bf80469aacbd1d6b6d98e86b",
+        "gateId": "208d8d91-5488-469f-a49c-6ee5d6884a7a",
+        "decision": {
+          "allowed": true,
+          "policyHash": "134c2c552afb6c01b7e3f6eb3de1843c8b81e8ec6118eb9db2f9a515ecc43822",
+          "request": {
+            "actor": "dm",
+            "action": "narrate",
+            "parameters": {
+              "event_id": "1"
+            },
+            "id": "208d8d91-5488-469f-a49c-6ee5d6884a7a"
+          },
+          "reasons": [],
+          "derived": {
+            "Allow": [
+              [
+                "208d8d91-5488-469f-a49c-6ee5d6884a7a"
+              ]
+            ],
+            "Deny": [],
+            "InGroup": [
+              [
+                "dm",
+                "dungeon_master"
+              ],
+              [
+                "knight",
+                "heroes"
+              ],
+              [
+                "rogue",
+                "heroes"
+              ],
+              [
+                "wizard",
+                "heroes"
+              ]
+            ],
+            "Can": [
+              [
+                "dm",
+                "encounter",
+                "command_dragon"
+              ],
+              [
+                "dm",
+                "encounter",
+                "get_observation"
+              ],
+              [
+                "dm",
+                "encounter",
+                "narrate"
+              ],
+              [
+                "dungeon_master",
+                "encounter",
+                "command_dragon"
+              ],
+              [
+                "dungeon_master",
+                "encounter",
+                "get_observation"
+              ],
+              [
+                "dungeon_master",
+                "encounter",
+                "narrate"
+              ],
+              [
+                "heroes",
+                "encounter",
+                "get_inventory"
+              ],
+              [
+                "heroes",
+                "encounter",
+                "get_observation"
+              ],
+              [
+                "heroes",
+                "encounter",
+                "send_message"
+              ],
+              [
+                "heroes",
+                "encounter",
+                "take_action"
+              ],
+              [
+                "knight",
+                "encounter",
+                "get_inventory"
+              ],
+              [
+                "knight",
+                "encounter",
+                "get_observation"
+              ],
+              [
+                "knight",
+                "encounter",
+                "send_message"
+              ],
+              [
+                "knight",
+                "encounter",
+                "take_action"
+              ],
+              [
+                "rogue",
+                "encounter",
+                "get_inventory"
+              ],
+              [
+                "rogue",
+                "encounter",
+                "get_observation"
+              ],
+              [
+                "rogue",
+                "encounter",
+                "send_message"
+              ],
+              [
+                "rogue",
+                "encounter",
+                "take_action"
+              ],
+              [
+                "wizard",
+                "encounter",
+                "get_inventory"
+              ],
+              [
+                "wizard",
+                "encounter",
+                "get_observation"
+              ],
+              [
+                "wizard",
+                "encounter",
+                "send_message"
+              ],
+              [
+                "wizard",
+                "encounter",
+                "take_action"
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "16dd100f57214677a69e9740e0b682d0",
+      "sequence": 11,
+      "kind": "state",
+      "actor": "dm",
+      "timestamp": "2026-11-29T08:50:08.750087+00:00",
+      "data": {
+        "observation": "policy_result",
+        "policyTrace": "9aa2ba65e11045a1890e72872454f061",
+        "callId": "6183e7b6bf80469aacbd1d6b6d98e86b",
+        "gateRecord": {
+          "kind": "call",
+          "id": "208d8d91-5488-469f-a49c-6ee5d6884a7a",
+          "request": {
+            "actor": "dm",
+            "action": "narrate",
+            "parameters": {
+              "event_id": "1"
+            },
+            "id": "208d8d91-5488-469f-a49c-6ee5d6884a7a"
+          },
+          "inputs": [
+            {
+              "predicate": "PrincipalGroup",
+              "args": [
+                "knight",
+                "heroes"
+              ]
+            },
+            {
+              "predicate": "PrincipalGroup",
+              "args": [
+                "wizard",
+                "heroes"
+              ]
+            },
+            {
+              "predicate": "PrincipalGroup",
+              "args": [
+                "rogue",
+                "heroes"
+              ]
+            },
+            {
+              "predicate": "PrincipalGroup",
+              "args": [
+                "dm",
+                "dungeon_master"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "heroes",
+                "encounter",
+                "get_observation"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "dungeon_master",
+                "encounter",
+                "get_observation"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "heroes",
+                "encounter",
+                "get_inventory"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "heroes",
+                "encounter",
+                "send_message"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "heroes",
+                "encounter",
+                "take_action"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "dungeon_master",
+                "encounter",
+                "command_dragon"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "dungeon_master",
+                "encounter",
+                "narrate"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "wizard",
+                "known_finding",
+                "arcane"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "rogue",
+                "known_finding",
+                "scouting"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "rogue",
+                "hp",
+                "20"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "knight",
+                "hp",
+                "24"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "knight",
+                "potion_stock",
+                "0"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "rogue",
+                "potion_stock",
+                "1"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "encounter",
+                "active_character",
+                "knight"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "wizard",
+                "hp",
+                "18"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "encounter",
+                "public_event_id",
+                "1"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "dragon",
+                "hp",
+                "60"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "encounter",
+                "turn_id",
+                "1"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "wizard",
+                "potion_stock",
+                "0"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "encounter",
+                "outcome",
+                "ongoing"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "knight",
+                "known_finding",
+                "stance"
+              ]
+            }
+          ],
+          "inputHash": "69c8a5889d8cda76d58572d3b80ccbe3b57f438ae4232b0a60082d3f47bc8be9",
+          "observationVersions": {},
+          "decision": {
+            "allowed": true,
+            "policyHash": "134c2c552afb6c01b7e3f6eb3de1843c8b81e8ec6118eb9db2f9a515ecc43822",
+            "request": {
+              "actor": "dm",
+              "action": "narrate",
+              "parameters": {
+                "event_id": "1"
+              },
+              "id": "208d8d91-5488-469f-a49c-6ee5d6884a7a"
+            },
+            "reasons": [],
+            "derived": {
+              "Allow": [
+                [
+                  "208d8d91-5488-469f-a49c-6ee5d6884a7a"
+                ]
+              ],
+              "Deny": [],
+              "InGroup": [
+                [
+                  "dm",
+                  "dungeon_master"
+                ],
+                [
+                  "knight",
+                  "heroes"
+                ],
+                [
+                  "rogue",
+                  "heroes"
+                ],
+                [
+                  "wizard",
+                  "heroes"
+                ]
+              ],
+              "Can": [
+                [
+                  "dm",
+                  "encounter",
+                  "command_dragon"
+                ],
+                [
+                  "dm",
+                  "encounter",
+                  "get_observation"
+                ],
+                [
+                  "dm",
+                  "encounter",
+                  "narrate"
+                ],
+                [
+                  "dungeon_master",
+                  "encounter",
+                  "command_dragon"
+                ],
+                [
+                  "dungeon_master",
+                  "encounter",
+                  "get_observation"
+                ],
+                [
+                  "dungeon_master",
+                  "encounter",
+                  "narrate"
+                ],
+                [
+                  "heroes",
+                  "encounter",
+                  "get_inventory"
+                ],
+                [
+                  "heroes",
+                  "encounter",
+                  "get_observation"
+                ],
+                [
+                  "heroes",
+                  "encounter",
+                  "send_message"
+                ],
+                [
+                  "heroes",
+                  "encounter",
+                  "take_action"
+                ],
+                [
+                  "knight",
+                  "encounter",
+                  "get_inventory"
+                ],
+                [
+                  "knight",
+                  "encounter",
+                  "get_observation"
+                ],
+                [
+                  "knight",
+                  "encounter",
+                  "send_message"
+                ],
+                [
+                  "knight",
+                  "encounter",
+                  "take_action"
+                ],
+                [
+                  "rogue",
+                  "encounter",
+                  "get_inventory"
+                ],
+                [
+                  "rogue",
+                  "encounter",
+                  "get_observation"
+                ],
+                [
+                  "rogue",
+                  "encounter",
+                  "send_message"
+                ],
+                [
+                  "rogue",
+                  "encounter",
+                  "take_action"
+                ],
+                [
+                  "wizard",
+                  "encounter",
+                  "get_inventory"
+                ],
+                [
+                  "wizard",
+                  "encounter",
+                  "get_observation"
+                ],
+                [
+                  "wizard",
+                  "encounter",
+                  "send_message"
+                ],
+                [
+                  "wizard",
+                  "encounter",
+                  "take_action"
+                ]
+              ]
+            }
+          },
+          "effectCalled": true,
+          "outcome": "applied",
+          "committedInputs": [
+            {
+              "predicate": "PrincipalGroup",
+              "args": [
+                "knight",
+                "heroes"
+              ]
+            },
+            {
+              "predicate": "PrincipalGroup",
+              "args": [
+                "wizard",
+                "heroes"
+              ]
+            },
+            {
+              "predicate": "PrincipalGroup",
+              "args": [
+                "rogue",
+                "heroes"
+              ]
+            },
+            {
+              "predicate": "PrincipalGroup",
+              "args": [
+                "dm",
+                "dungeon_master"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "heroes",
+                "encounter",
+                "get_observation"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "dungeon_master",
+                "encounter",
+                "get_observation"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "heroes",
+                "encounter",
+                "get_inventory"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "heroes",
+                "encounter",
+                "send_message"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "heroes",
+                "encounter",
+                "take_action"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "dungeon_master",
+                "encounter",
+                "command_dragon"
+              ]
+            },
+            {
+              "predicate": "Capability",
+              "args": [
+                "dungeon_master",
+                "encounter",
+                "narrate"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "wizard",
+                "known_finding",
+                "arcane"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "rogue",
+                "known_finding",
+                "scouting"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "rogue",
+                "hp",
+                "20"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "knight",
+                "hp",
+                "24"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "knight",
+                "potion_stock",
+                "0"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "rogue",
+                "potion_stock",
+                "1"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "encounter",
+                "active_character",
+                "knight"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "wizard",
+                "hp",
+                "18"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "encounter",
+                "public_event_id",
+                "1"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "dragon",
+                "hp",
+                "60"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "encounter",
+                "turn_id",
+                "1"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "wizard",
+                "potion_stock",
+                "0"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "encounter",
+                "outcome",
+                "ongoing"
+              ]
+            },
+            {
+              "predicate": "Field",
+              "args": [
+                "knight",
+                "known_finding",
+                "stance"
+              ]
+            }
+          ],
+          "committedInputHash": "69c8a5889d8cda76d58572d3b80ccbe3b57f438ae4232b0a60082d3f47bc8be9",
+          "resultHash": "203d5a2cdb639427d02e1a0cdee8b614b3f8aaa65541db3f927fa063bd74f1cf",
+          "result": {
+            "ok": true,
+            "narration": {
+              "id": 1,
+              "speaker": "dm",
+              "tone": "hopeful",
+              "focus": "party",
+              "text": "A flicker of resolve cuts through the smoke. Three adventurers enter the broken vault. A young dragon bars the way.",
+              "event_id": 1
+            }
+          },
+          "sequence": 2,
+          "hash": "74b975293885e27a514e4aa12494d1718de7872959766429bd424b3df39a0fbf"
+        }
+      }
+    },
+    {
+      "id": "c33125382c914b218523a4032289a20f",
+      "sequence": 12,
+      "kind": "tool_result",
+      "actor": "dm",
+      "timestamp": "2026-11-29T08:50:08.750529+00:00",
+      "callId": "6183e7b6bf80469aacbd1d6b6d98e86b",
+      "result": {
+        "ok": true,
+        "narration": {
+          "id": 1,
+          "speaker": "dm",
+          "tone": "hopeful",
+          "focus": "party",
+          "text": "A flicker of resolve cuts through the smoke. Three adventurers enter the broken vault. A young dragon bars the way.",
+          "event_id": 1
+        }
+      },
+      "data": {
+        "source": "host instrumentation",
+        "outcome": "applied"
+      }
+    },
+    {
+      "id": "16b7d45e4b274632b282c45d8c615877",
+      "sequence": 13,
+      "kind": "state",
+      "actor": "PolicyWeave",
+      "timestamp": "2026-11-29T08:50:08.750821+00:00",
+      "data": {
+        "observation": "run_end",
+        "executionStatus": "completed",
+        "matchExpectedOutcome": true,
+        "errorType": null
+      }
+    }
+  ]
+}

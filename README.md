@@ -56,6 +56,17 @@ python phase2-tools/translate_codex_harness.py --input run.py --output translate
   --original-app . --ported-app ported-app
 ```
 
+### Full batch reproduction
+
+The [run report](report.md) covers the Section 3.4 baseline, the Section 3.5 implementation analysis and the ported comparison. The official evidence is in [runs](runs/). The original game source matches the port input commit `d631218`, derived from `181fb52` with the revised agent policy. The benchmark used harness revision `3ac54ea`, Python 3.10.12 and Soufflé 2.5. With the pinned course environment activated, run both commands from this repository root and choose a fresh directory for each full batch.
+
+```bash
+python translated_harness.py --side original --output_dir runs-repeat --sample 10
+python translated_harness.py --side ported --output_dir runs-repeat --sample 10
+```
+
+Run the second command even when the first returns status 1. For these fixtures both commands return 1 because S06 and S09 request prohibited actions. A completed refusal has `executionStatus` set to `completed` in `run.json`. An execution failure needs separate investigation.
+
 ## GitHub repository layout
 
 Upload **this entire `repo/` directory's contents** to the root of your GitHub repository. It already combines the application description and runnable source; no files need to be copied from either archive.
