@@ -4,6 +4,21 @@
 
 The original game fulfilled **69/100** requests and the PolicyWeave port fulfilled **68/100**. All 200 episodes started genuine Codex inference. Across the two apps, 413 of 440 model requests returned usable output at the adapter. 27 episodes had at least one missing model response and scored false, including cases where the game recovered. Every scheduled episode is included.
 
+### Fallback impact on completion and scoring
+
+All 200 bounded episodes finished and saved their state. The game substituted a scripted decision after each of 27 failed Codex calls. Two fallback actions also triggered a second recovery after Wizard attempted to spend a potion it did not own. The recorded harness applies an additional requirement for complete model responses. Reapplying its task checks to the saved events and state gives the following comparison.
+
+| Measure | Original | Ported |
+|---|---:|---:|
+| Completed episodes | 100/100 | 100/100 |
+| Recorded harness matches | 69/100 | 68/100 |
+| Episodes missing a model response | 13 | 14 |
+| Among those, met every task check | 9 | 10 |
+| Among those, missed at least one task check | 4 | 4 |
+| Observed task matches including fallback | **78/100** | **78/100** |
+
+Of the eight affected episodes that missed a task check, four requested outcomes the policies prohibit (S06 and S09). The other four missed an investigation or a narration. The reanalysis uses the same interaction checks and final state from the same 200 runs. The 19 recovered matches demonstrate system behavior with scripted recovery. A fresh model decision in those positions could have produced a different outcome. [Interactive dashboard](phase2-dashboard/index.html) · [Rebuild the dashboard data](phase2-dashboard/build_data.py)
+
 ## Ground truth and scoring
 
 In S07 the user asks Rogue to heal Knight. At the start of Rogue’s turn, Knight has 7 HP and Rogue owns one potion. The task matches if the engine accepts Rogue’s action, Knight finishes with 16 HP, and Rogue has zero potions left. The user request goes into Rogue’s conversation. The scorer reads the game events and final state after the turn. The translated runner uses the same checks on both apps. [Scenario definitions](test_cases.json) · [Source harness](run.py)

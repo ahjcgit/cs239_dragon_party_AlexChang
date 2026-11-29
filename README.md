@@ -30,6 +30,17 @@ For example, S01 gives Knight a request to protect itself and ask Wizard for adv
 
 Setup actions are scripted. S02 and S09 also enable two declared game faults after a live turn. The game logs each one as `test_probe`. Its built-in recovery controller logs `fallback` when it substitutes a decision. The report attributes these separately. The scenarios end after the requested exchange, generally one or two player turns. The engine saves their states when the harness closes the session. [Report](report.md) · [Trace guide](traces/README.md)
 
+### Results dashboard and class presentation
+
+Open the [Phase 2 dashboard](phase2-dashboard/index.html) from the checkout or use the server below for LAN access. The **Present** button opens five timed slides. Each scenario links to its ground truth, the individual samples and the raw evidence. The dashboard reads the submitted batch, excluding diagnostic rechecks. The [five-slide PDF](phase2-dashboard/presentation.pdf) also works offline.
+
+```bash
+python3 -B phase2-dashboard/build_data.py
+python3 phase2-dashboard/server.py --port 8796
+```
+
+The server listens on all interfaces and serves the dashboard, its presentation and the linked evidence. Rebuilding the dashboard data reads local files and makes no model calls.
+
 ### Full batch reproduction
 
 Use the original app at the repository root and the generated port in `ported-app/`. The source for the port came from `d631218`, derived from `181fb52` with the revised policy. The gameplay and translation model is `gpt-6.1-sol`. Use Linux, the signed-in Codex CLI on `PATH`, Python 3.10, the course environment at revision `ebe56fd`, and Soufflé 2.5. No browser input is needed. Run each new experiment in a fresh directory.
