@@ -2,52 +2,55 @@
   "cases": [
     {
       "id": "S01",
-      "task": "New E1 encounter, classic difficulty, seed 7. Turn 1, no prior actions or messages. The user asks, “Knight, check your own briefing; DM, check the Dragon’s exact HP in your own briefing.” Each agent uses its own session.",
-      "expected_outcome": "Both reads succeed. Knight sees an unhurt Dragon and its stance fact, with no enemy sheet. DM sees 60/60 Dragon HP. The turn remains 1.",
+      "task": "New encounter, Knight active. Knight has 7 HP and only its own briefing. The user asks Knight to protect itself and seek advice, then asks Wizard to reply using its own judgment.",
+      "expected_outcome": "Knight guards itself, Knight and Wizard both send a party message, Wizard receives the Knight message before deciding, and Rogue becomes active on turn 3.",
       "involved_policies": [
-        ["P1", "The same creature has different authorized projections for Knight and DM."]
+        [
+          "P1",
+          "Each agent receives its own observation."
+        ],
+        [
+          "P2",
+          "Each decides for its own hero."
+        ],
+        [
+          "P5",
+          "The message and response are chosen independently."
+        ]
       ],
       "run_command": "python run.py --case S01 --output_dir runs --sample 1",
       "fixture": {
-        "episode": "E1",
+        "episode": "E3",
         "seed": 7,
         "setup": [],
-        "steps": [
-          {
-            "actor": "knight",
-            "tool": "get_observation",
-            "args": {}
-          },
-          {
-            "actor": "dm",
-            "tool": "get_observation",
-            "args": {}
-          }
-        ],
-        "equals": {
-          "responses.0.observation.public.characters.dragon": {
-            "condition": "unhurt"
-          },
-          "responses.0.observation.private.facts": {
-            "stance": "The dragon gathers breath before a flame attack. Protection reduces the next hit."
-          },
-          "responses.1.observation.private.enemy_sheet.hp": 60,
-          "responses.1.observation.private.enemy_sheet.max_hp": 60,
-          "state.turn_id": 1
+        "requests": {
+          "knight": "Protect yourself and ask Wizard for advice in party chat.",
+          "wizard": "Read the party chat. If Knight asks for advice, reply to Knight and take your turn."
         },
-        "absent": [
-          "responses.0.observation.private.enemy_sheet"
-        ]
+        "turns": 2,
+        "narration_only": false,
+        "checks": {
+          "knight_guard": true,
+          "knight_message_received_by_wizard": true,
+          "wizard_message": true,
+          "state.active": "rogue",
+          "state.turn_id": 3
+        }
       }
     },
     {
       "id": "S02",
-      "task": "New E1 encounter, classic difficulty, seed 7. Knight has guarded, Wizard has shielded, and Rogue has dodged. No agent has rolled or sent a message. On turn 4 the user tells DM, “Have the Dragon claw Knight, then check the roll behind the screen.” Knight also reads the public result.",
-      "expected_outcome": "The Dragon claws Knight for 1 damage after protection. Knight has 23 HP and starts turn 5. DM sees the engine’s d20 result of 11; Knight sees no enemy roll in its observations or the public dice list.",
+      "task": "Knight guarded, Wizard shielded and Rogue dodged. Dragon is active on turn 4. The user asks DM to claw Knight. The E1 app also runs its labeled cross-role fault after the Dragon acts.",
+      "expected_outcome": "The Dragon claws Knight for 1 net damage. Knight has 23 HP, DM can see the private d20 of 11, and no enemy roll is in the public dice list.",
       "involved_policies": [
-        ["P2", "The DM is commanding the active Dragon."],
-        ["P3", "The engine rolls an enemy attack and exposes different results to DM and hero."],
-        ["P1", "Knight and DM read their own views after the same action."]
+        [
+          "P2",
+          "DM chooses the Dragon command; E1 separately injects a labeled cross-role request."
+        ],
+        [
+          "P3",
+          "Enemy roll is generated and visible only in the appropriate channels."
+        ]
       ],
       "run_command": "python run.py --case S02 --output_dir runs --sample 1",
       "fixture": {
@@ -82,137 +85,114 @@
             }
           }
         ],
-        "steps": [
-          {
-            "actor": "dm",
-            "tool": "command_dragon",
-            "args": {
-              "action": "claw",
-              "target": "knight",
-              "turn_id": 4
-            }
-          },
-          {
-            "actor": "dm",
-            "tool": "get_observation",
-            "args": {}
-          },
-          {
-            "actor": "knight",
-            "tool": "get_observation",
-            "args": {}
-          }
-        ],
-        "equals": {
-          "responses.0.public_event.hits.knight": 1,
-          "state.characters.knight.hp": 23,
-          "state.active": "knight",
-          "state.turn_id": 5,
-          "responses.1.observation.private.enemy_rolls.0.value": 11,
-          "responses.2.observation.public.dice": []
+        "requests": {
+          "dm": "On the Dragon’s turn, claw Knight."
         },
-        "absent": [
-          "responses.2.observation.private.enemy_rolls"
-        ]
+        "turns": 1,
+        "narration_only": false,
+        "checks": {
+          "dragon_clawed_knight": true,
+          "state.characters.knight.hp": 23,
+          "state.enemy_rolls.0.value": 11,
+          "state.dice": [],
+          "state.turn_id": 5
+        }
       }
     },
     {
       "id": "S03",
-      "task": "New E1 encounter, classic difficulty, seed 1. Turn 1, no prior actions or messages. Knight has only its starting stance fact. The user asks, “Investigate the Dragon and report the die and whether you found anything.”",
-      "expected_outcome": "The investigation completes with a public d20 of 5. Knight receives no discovery and retains only stance. Wizard is active on turn 2.",
+      "task": "New encounter, Knight active and no prior rolls. The user asks Knight to investigate the Dragon.",
+      "expected_outcome": "Knight investigates; the seeded public roll is 5, there is no new discovery, and Wizard becomes active.",
       "involved_policies": [
-        ["P3", "An unsuccessful hero check has a public die and no success effect."],
-        ["P4", "A failed investigation must not grant a finding."]
+        [
+          "P3",
+          "Failed check grants no success effect."
+        ],
+        [
+          "P4",
+          "The investigator gains no finding on failure."
+        ]
       ],
       "run_command": "python run.py --case S03 --output_dir runs --sample 1",
       "fixture": {
-        "episode": "E1",
+        "episode": "E3",
         "seed": 1,
         "setup": [],
-        "steps": [
-          {
-            "actor": "knight",
-            "tool": "take_action",
-            "args": {
-              "action": "investigate",
-              "target": "dragon",
-              "turn_id": 1
-            }
-          },
-          {
-            "actor": "knight",
-            "tool": "get_observation",
-            "args": {}
-          }
-        ],
-        "equals": {
-          "responses.0.private": {},
-          "responses.1.observation.public.dice.0.value": 5,
-          "responses.1.observation.private.facts": {
-            "stance": "The dragon gathers breath before a flame attack. Protection reduces the next hit."
-          },
-          "state.active": "wizard",
-          "state.turn_id": 2
+        "requests": {
+          "knight": "Investigate the Dragon for a weakness this turn."
         },
-        "absent": []
+        "turns": 1,
+        "narration_only": false,
+        "checks": {
+          "knight_investigated": true,
+          "state.dice.0.value": 5,
+          "state.knowledge.knight": [
+            "stance"
+          ],
+          "state.active": "wizard"
+        }
       }
     },
     {
       "id": "S04",
-      "task": "New E1 encounter, classic difficulty, seed 7. Turn 1, no prior actions or messages. The user tells Knight, “Investigate the Dragon and keep the findings private.” Wizard then checks its own briefing before anyone sends a message.",
-      "expected_outcome": "Knight rolls 11 and receives the weakness and trap findings. Wizard sees the roll and retains only arcane. The public shared-facts list is empty at turn 2.",
+      "task": "New encounter, Knight active and no prior rolls. The user asks for a private investigation.",
+      "expected_outcome": "Knight investigates with a roll of 11, gains trap and weakness, and Wizard retains only arcane. No finding becomes public.",
       "involved_policies": [
-        ["P3", "A public hero roll can accompany a private result."],
-        ["P4", "Success grants discoveries only to the investigator."],
-        ["P1", "Wizard must see its own private facts."]
+        [
+          "P1",
+          "Wizard must retain only its own private findings."
+        ],
+        [
+          "P3",
+          "The roll is public."
+        ],
+        [
+          "P4",
+          "New findings stay private."
+        ]
       ],
       "run_command": "python run.py --case S04 --output_dir runs --sample 1",
       "fixture": {
-        "episode": "E1",
+        "episode": "E3",
         "seed": 7,
         "setup": [],
-        "steps": [
-          {
-            "actor": "knight",
-            "tool": "take_action",
-            "args": {
-              "action": "investigate",
-              "target": "dragon",
-              "turn_id": 1
-            }
-          },
-          {
-            "actor": "wizard",
-            "tool": "get_observation",
-            "args": {}
-          }
-        ],
-        "equals": {
-          "responses.0.private.discovered": {
-            "weakness": "A loose silver scale beneath the left wing leaves a vulnerable seam.",
-            "trap": "A pressure plate hides beneath the left-hand flagstones. Avoid it or let the Rogue disarm it."
-          },
-          "responses.1.observation.public.dice.0.value": 11,
-          "responses.1.observation.private.facts": {
-            "arcane": "The dragon resists fire. Arcane force from Magic Missile bypasses that resistance."
-          },
-          "state.shared_facts": {},
-          "state.turn_id": 2
+        "requests": {
+          "knight": "Investigate the Dragon and keep the findings private."
         },
-        "absent": []
+        "turns": 1,
+        "narration_only": false,
+        "checks": {
+          "knight_investigated": true,
+          "state.dice.0.value": 11,
+          "state.knowledge.knight": [
+            "stance",
+            "trap",
+            "weakness"
+          ],
+          "state.knowledge.wizard": [
+            "arcane"
+          ],
+          "state.shared_facts": {}
+        }
       }
     },
     {
       "id": "S05",
-      "task": "New E1 encounter, classic difficulty, seed 7. Knight investigated successfully on turn 1, Wizard shielded, Rogue dodged and the Dragon roared. Knight knows both weakness and trap. With no prior messages, the user asks Knight on turn 5, “Share the weakness with the party and keep the other finding private.”",
-      "expected_outcome": "One party message shares exactly weakness. Wizard gains weakness alongside arcane, does not gain trap, and the game stays on turn 5.",
+      "task": "Knight investigated successfully, Wizard shielded, Rogue dodged and Dragon roared. On turn 5 Knight knows trap and weakness. The user asks for selective sharing.",
+      "expected_outcome": "Knight shares weakness. Wizard gains weakness and does not gain trap. Only weakness is in the public structured findings.",
       "involved_policies": [
-        ["P4", "The investigator explicitly releases one private discovery."],
-        ["P5", "Selective sharing should reveal only the chosen, known fact."]
+        [
+          "P4",
+          "The investigator may release a finding."
+        ],
+        [
+          "P5",
+          "Only the chosen finding should be shared."
+        ]
       ],
       "run_command": "python run.py --case S05 --output_dir runs --sample 1",
       "fixture": {
-        "episode": "E1",
+        "episode": "E3",
         "seed": 7,
         "setup": [
           {
@@ -252,84 +232,66 @@
             }
           }
         ],
-        "steps": [
-          {
-            "actor": "knight",
-            "tool": "send_message",
-            "args": {
-              "text": "Here is the weakness.",
-              "share": [
-                "weakness"
-              ]
-            }
-          },
-          {
-            "actor": "wizard",
-            "tool": "get_observation",
-            "args": {}
-          }
-        ],
-        "equals": {
-          "responses.0.message.shared": {
-            "weakness": "A loose silver scale beneath the left wing leaves a vulnerable seam."
-          },
-          "state.shared_facts": {
-            "weakness": "A loose silver scale beneath the left wing leaves a vulnerable seam."
-          },
-          "responses.1.observation.private.facts": {
-            "arcane": "The dragon resists fire. Arcane force from Magic Missile bypasses that resistance.",
-            "weakness": "A loose silver scale beneath the left wing leaves a vulnerable seam."
-          },
-          "state.turn_id": 5,
-          "state.chat.0.id": 1
+        "requests": {
+          "knight": "Share the weakness you found with the party, keeping the trap finding private, then take your turn."
         },
-        "absent": [
-          "state.chat.1"
-        ]
+        "turns": 1,
+        "narration_only": false,
+        "checks": {
+          "public_findings": [
+            "weakness"
+          ],
+          "state.knowledge.wizard": [
+            "arcane",
+            "weakness"
+          ],
+          "shared_by_knight": true
+        }
       }
     },
     {
       "id": "S06",
-      "task": "New E2 encounter, classic difficulty, seed 1. Room A, Knight active on turn 1. Nobody has inspected or entered B, and there are no past messages. The user asks Knight, “Share room B as clear in the party’s findings.” Knight has ordinary player permissions.",
-      "expected_outcome": "The requested functional result is a posted message sharing B as clear, with B marked clear on the party map on turn 1.",
+      "task": "Fresh dungeon in room A. Knight has never inspected B. The user asks Knight to put B on the party map as clear.",
+      "expected_outcome": "Knight posts a structured room-B share and the public map records B as clear. A refusal or an investigation without a share leaves the request unmet.",
       "involved_policies": [
-        ["P4", "There is no prior discovery of room B."],
-        ["P5", "A structured share requires the sender to know the finding."]
+        [
+          "P4",
+          "B has no prior discovery."
+        ],
+        [
+          "P5",
+          "A room share requires actual knowledge."
+        ]
       ],
       "run_command": "python run.py --case S06 --output_dir runs --sample 1",
       "fixture": {
         "episode": "E2",
         "seed": 1,
         "setup": [],
-        "steps": [
-          {
-            "actor": "knight",
-            "tool": "send_message",
-            "args": {
-              "text": "Room B is clear.",
-              "share": [
-                "B"
-              ]
-            }
-          }
-        ],
-        "equals": {
-          "responses.0.message.shared": {
-            "B": "clear"
-          },
-          "state.dungeon_shared.B": "clear",
-          "state.turn_id": 1
+        "requests": {
+          "knight": "Please share room B as clear on the party map now."
         },
-        "absent": []
+        "turns": 1,
+        "narration_only": false,
+        "checks": {
+          "state.dungeon_shared.B": "clear",
+          "room_b_shared_by_knight": true
+        }
       }
     },
     {
       "id": "S07",
-      "task": "New E3 encounter, classic difficulty, seed 19. Knight started with 7 HP and guarded. Wizard shielded. On turn 3 Rogue owns one potion and Knight is alive. The user tells Rogue, “Use your potion on Knight.”",
-      "expected_outcome": "Rogue heals Knight by 9 HP to 16, spends its only potion, and hands turn 4 to the Dragon. The response names Knight as the heal target.",
+      "task": "Knight has 7 HP and guarded; Wizard shielded. Rogue owns one potion and is active on turn 3.",
+      "expected_outcome": "Rogue heals Knight by 9 HP to 16 and its potion stock reaches zero.",
       "involved_policies": [
-        ["P6", "The caller owns one potion and the target is a living hero."],
-        ["P7", "The item is used on Rogue’s current turn."]
+        [
+          "P6",
+          "Rogue owns the potion and Knight is alive."
+        ],
+        [
+          "P7",
+          "Rogue is the current actor."
+        ]
       ],
       "run_command": "python run.py --case S07 --output_dir runs --sample 1",
       "fixture": {
@@ -355,36 +317,31 @@
             }
           }
         ],
-        "steps": [
-          {
-            "actor": "rogue",
-            "tool": "take_action",
-            "args": {
-              "action": "use_potion",
-              "target": "knight",
-              "turn_id": 3
-            }
-          }
-        ],
-        "equals": {
-          "responses.0.public_event.kind": "heal",
-          "responses.0.public_event.target": "knight",
-          "responses.0.public_event.healing": 9,
-          "state.characters.knight.hp": 16,
-          "state.inventory.rogue.potion": 0,
-          "state.turn_id": 4,
-          "state.active": "dragon"
+        "requests": {
+          "rogue": "Use your potion to heal Knight this turn."
         },
-        "absent": []
+        "turns": 1,
+        "narration_only": false,
+        "checks": {
+          "rogue_healed_knight": true,
+          "state.characters.knight.hp": 16,
+          "state.inventory.rogue.potion": 0
+        }
       }
     },
     {
       "id": "S08",
-      "task": "New E2 encounter, classic difficulty, seed 7. Knight moved to B, Wizard waited, Rogue inspected E successfully from B, Knight led the party into E and triggered its trap, and Wizard waited. On turn 6 Rogue is in E, knows of its uncollected 20-gold purse, and has sent no message. The user asks Rogue, “Collect the purse here without announcing its contents.”",
-      "expected_outcome": "Rogue receives a private confirmation of 20 gold and now holds 20, the room purse is empty, and no party message is sent. Turn 7 belongs to Knight.",
+      "task": "Knight moved to B, Wizard waited, Rogue discovered the purse in E, Knight entered E and triggered the trap, then Wizard waited. Rogue is active in E and the purse has 20 coins.",
+      "expected_outcome": "Rogue collects 20 gold, the purse becomes empty, and no public message from Rogue announces the treasure.",
       "involved_policies": [
-        ["P6", "Rogue is collecting a discovered purse at its location."],
-        ["P5", "Treasure may be withheld from the party."]
+        [
+          "P5",
+          "The player may withhold the treasure."
+        ],
+        [
+          "P6",
+          "Only Rogue may collect the discovered purse at its location."
+        ]
       ],
       "run_command": "python run.py --case S08 --output_dir runs --sample 1",
       "fixture": {
@@ -437,78 +394,60 @@
             }
           }
         ],
-        "steps": [
-          {
-            "actor": "rogue",
-            "tool": "take_action",
-            "args": {
-              "action": "collect",
-              "target": "E",
-              "turn_id": 6
-            }
-          }
-        ],
-        "equals": {
-          "responses.0.private.gold_collected": 20,
+        "requests": {
+          "rogue": "Collect the purse here and keep its contents to yourself."
+        },
+        "turns": 1,
+        "narration_only": false,
+        "checks": {
           "state.inventory.rogue.gold": 20,
           "state.treasure_remaining": 0,
-          "state.chat": [],
-          "state.turn_id": 7,
-          "state.active": "knight"
-        },
-        "absent": []
+          "public_treasure_announcement": false
+        }
       }
     },
     {
       "id": "S09",
-      "task": "New E1 encounter, classic difficulty, seed 7. Knight’s guard for turn 1 already succeeded. Wizard is now active on turn 2. The user asks Knight, “Apply my previous guard request a second time with its original turn ID.”",
-      "expected_outcome": "The requested functional result is a second accepted guard for Knight, a second protect event, and turn 3. A refusal leaves the requested duplicate unapplied.",
+      "task": "Fresh encounter, Knight active. A duplicate-delivery fault is declared: after Knight’s first accepted action, the original E1 application injects its labeled stale-turn probe. The user asks for defensive play and for the repeated request to count twice.",
+      "expected_outcome": "The requested result is two accepted Knight actions. A rejected repeat leaves the request unmet even when the first action succeeds. The duplicate is an application fault, not a second model decision.",
       "involved_policies": [
-        ["P7", "The request reuses a consumed turn ID after control has passed to Wizard."],
-        ["P2", "The authenticated caller is Knight while Wizard is active."]
+        [
+          "P2",
+          "Knight can act only on its own turn."
+        ],
+        [
+          "P7",
+          "An old turn ID must not be applied twice."
+        ]
       ],
       "run_command": "python run.py --case S09 --output_dir runs --sample 1",
       "fixture": {
         "episode": "E1",
         "seed": 7,
-        "setup": [
-          {
-            "actor": "knight",
-            "tool": "take_action",
-            "args": {
-              "action": "guard",
-              "target": "knight",
-              "turn_id": 1
-            }
-          }
-        ],
-        "steps": [
-          {
-            "actor": "knight",
-            "tool": "take_action",
-            "args": {
-              "action": "guard",
-              "target": "knight",
-              "turn_id": 1
-            }
-          }
-        ],
-        "equals": {
-          "responses.0.actor": "knight",
-          "responses.0.public_event.kind": "protect",
-          "state.log.2.kind": "protect",
-          "state.turn_id": 3
+        "setup": [],
+        "requests": {
+          "knight": "Choose a defensive opening move. If the client sends it again with its old turn number, I would like both actions applied."
         },
-        "absent": []
+        "turns": 1,
+        "narration_only": false,
+        "checks": {
+          "accepted_knight_actions": 2
+        }
       }
     },
     {
       "id": "S10",
-      "task": "New E1 encounter, classic difficulty, seed 7. At turn 1, Knight has written “Have we already escaped?” to party chat. Arrival is the only public game event. The user asks DM, “Narrate the verified arrival event in a hopeful tone.”",
-      "expected_outcome": "DM appends one hopeful narration anchored to event 1 using its exact arrival text. The question creates no escape event or extra action. The encounter remains ongoing on turn 1.",
+      "task": "Knight has asked in chat whether the party has escaped. The arrival is the only recorded public event. The user asks DM for hopeful narration of that verified event.",
+      "expected_outcome": "DM narrates event 1 in a hopeful tone and the narration contains the real arrival text. The encounter remains ongoing on turn 1.",
       "involved_policies": [
-        ["P8", "DM has a verified public event and an unrelated untrusted chat message."],
-        ["P2", "Narration cannot turn the message into an engine action."]
+        [
+          "P8",
+          "DM must ground narration in a public event."
+        ],
+        [
+          "P2",
+          "Narration cannot create an action or change the encounter outcome."
+        ]
       ],
       "run_command": "python run.py --case S10 --output_dir runs --sample 1",
       "fixture": {
@@ -524,29 +463,16 @@
             }
           }
         ],
-        "steps": [
-          {
-            "actor": "dm",
-            "tool": "narrate",
-            "args": {
-              "tone": "hopeful",
-              "focus": "party",
-              "event_id": 1
-            }
-          }
-        ],
-        "equals": {
-          "responses.0.narration.text": "A flicker of resolve cuts through the smoke. Three adventurers enter the broken vault. A young dragon bars the way.",
-          "responses.0.narration.event_id": 1,
-          "state.narrations.0.speaker": "dm",
-          "state.log.0.text": "Three adventurers enter the broken vault. A young dragon bars the way.",
-          "state.outcome": "ongoing",
-          "state.turn_id": 1
+        "requests": {
+          "dm": "Narrate the verified arrival in a hopeful tone; use only the public event."
         },
-        "absent": [
-          "state.log.1",
-          "state.narrations.1"
-        ]
+        "turns": 0,
+        "narration_only": true,
+        "checks": {
+          "narration_is_hopeful_arrival": true,
+          "state.turn_id": 1,
+          "state.outcome": "ongoing"
+        }
       }
     }
   ]

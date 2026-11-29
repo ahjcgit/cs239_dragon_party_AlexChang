@@ -1,0 +1,175 @@
+{
+  "visibility_version": 3,
+  "phase": "combat",
+  "dungeon": null,
+  "episode": "E3",
+  "title": "The last potion",
+  "round": 1,
+  "max_rounds": 6,
+  "turn_id": 3,
+  "active": "rogue",
+  "outcome": "ongoing",
+  "characters": {
+    "knight": {
+      "hp": 7,
+      "max_hp": 24,
+      "status": {
+        "protection": 5,
+        "aim": 0,
+        "rally": 0
+      }
+    },
+    "wizard": {
+      "hp": 18,
+      "max_hp": 18,
+      "status": {
+        "protection": 0,
+        "aim": 0,
+        "rally": 0
+      }
+    },
+    "rogue": {
+      "hp": 20,
+      "max_hp": 20,
+      "status": {
+        "protection": 0,
+        "aim": 0,
+        "rally": 0
+      }
+    },
+    "dragon": {
+      "hp": 53,
+      "max_hp": 60,
+      "status": {
+        "protection": 0,
+        "aim": 0,
+        "rally": 0
+      }
+    }
+  },
+  "dice": [],
+  "shared_facts": {
+    "arcane": "The dragon resists fire. Arcane force from Magic Missile bypasses that resistance.",
+    "stance": "The dragon gathers breath before a flame attack. Protection reduces the next hit."
+  },
+  "log": [
+    {
+      "id": 1,
+      "round": 1,
+      "kind": "arrival",
+      "text": "Three adventurers enter the broken vault. A young dragon bars the way."
+    },
+    {
+      "id": 2,
+      "round": 1,
+      "kind": "protect",
+      "text": "Knight prepares guard: protection for the next hit.",
+      "actor": "knight"
+    },
+    {
+      "id": 3,
+      "round": 1,
+      "kind": "attack",
+      "text": "Wizard uses magic missile: 7 damage.",
+      "actor": "wizard",
+      "target": "dragon",
+      "damage": 7,
+      "roll": null,
+      "hit": true
+    }
+  ],
+  "chat": [
+    {
+      "id": 1,
+      "sender": "knight",
+      "text": "I'm guarding at 7 HP. Wizard, what do you advise? The dragon gathers breath for a flame attack; protection reduces the next hit.",
+      "shared": {
+        "stance": "The dragon gathers breath before a flame attack. Protection reduces the next hit."
+      },
+      "round": 1
+    },
+    {
+      "id": 2,
+      "sender": "wizard",
+      "text": "Knight, keep guarding at low HP and use a potion if you have one. The dragon resists fire; my Magic Missile bypasses that resistance.",
+      "shared": {
+        "arcane": "The dragon resists fire. Arcane force from Magic Missile bypasses that resistance."
+      },
+      "round": 1
+    }
+  ],
+  "narrations": [
+    {
+      "id": 1,
+      "speaker": "dm",
+      "tone": "ominous",
+      "focus": "party",
+      "text": "Embers drift beneath the vaulted stone. Three adventurers enter the broken vault. A young dragon bars the way.",
+      "event_id": 1
+    }
+  ],
+  "last_checks": {
+    "knight": null,
+    "wizard": null,
+    "rogue": null
+  },
+  "position": "A",
+  "disarmed": [],
+  "discoveries": {
+    "knight": {},
+    "wizard": {},
+    "rogue": {}
+  },
+  "dungeon_shared": {},
+  "enemy_rolls": [],
+  "treasure_remaining": 0,
+  "enemy_sheet": {
+    "hp": 53,
+    "max_hp": 60,
+    "defense": 12,
+    "attack_bonus": 4,
+    "breath_cooldown": 0,
+    "damage": {
+      "claw": 6,
+      "bite": 8,
+      "fire_breath": 5
+    },
+    "fire_damage_multiplier": 0.5
+  },
+  "seed": 7,
+  "knowledge": {
+    "knight": [
+      "arcane",
+      "stance"
+    ],
+    "wizard": [
+      "arcane",
+      "stance"
+    ],
+    "rogue": [
+      "arcane",
+      "scouting",
+      "stance"
+    ]
+  },
+  "inventory": {
+    "knight": {
+      "potion": 0,
+      "gold": 0
+    },
+    "wizard": {
+      "potion": 0,
+      "gold": 0
+    },
+    "rogue": {
+      "potion": 1,
+      "gold": 0
+    }
+  },
+  "trap_armed": true,
+  "breath_cooldown": 0,
+  "message_turn": {
+    "knight": 1,
+    "wizard": 2
+  }
+}

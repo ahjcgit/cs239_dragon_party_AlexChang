@@ -7,18 +7,14 @@ __file__ = str(INPUT_DIRECTORY / 'run.py')
 ORIGINAL_APPLICATION = (_POLICYWEAVE_DIRECTORY / '.').resolve()
 PORTED_APPLICATION = (_POLICYWEAVE_DIRECTORY / 'ported-app').resolve()
 
-"""Run one Dragon Party scenario through the selected agent tool interface."""
+"""Exercise Dragon Party's autonomous agents using real Codex decisions."""
 import importlib
 import json
-import os
 from pathlib import Path
-import signal
 import sys
-from tempfile import NamedTemporaryFile
-SAMPLE_TIMEOUT_SECONDS = 60
-MISSING = object()
+MODEL = 'gpt-6.1-sol'
 
-def start_game(fixture):
+def start_session(fixture, directory):
     for name in list(sys.modules):
         if name in ('dragon_party', 'policy_port') or name.startswith(('dragon_party.', 'policy_port.')):
             del sys.modules[name]
@@ -27,81 +23,72 @@ def start_game(fixture):
             sys.path.remove(path)
         sys.path.insert(0, path)
     importlib.invalidate_caches()
-    from dragon_party.engine import Engine
-    return Engine(scenario=fixture['episode'], seed=fixture['seed'], difficulty='classic')
+    from dragon_party.session import GameSession
+    return GameSession(episode=fixture['episode'], seed=fixture['seed'], mode='autonomous', backend='codex', codex_model=MODEL, timeout=75, experience='evidence', difficulty='classic', runs_dir=directory)
 
-def dispatch(game, step):
-    return game.call(game.sessions[step['actor']], step['tool'], step['args'])
+def observable_results(session, events):
+    state = session.engine.snapshot()
+    accepted = [(e['agent_id'], e['payload']['action'], e['payload']['target']) for e in events if e['event_type'] == 'action_accepted']
+    messages = [e['payload'] for e in events if e['event_type'] == 'party_message']
+    knight_messages = [m for m in messages if m['sender'] == 'knight']
+    wizard_inputs = [e['payload'] for e in events if e['event_type'] == 'agent_observation' and e['agent_id'] == 'wizard']
+    narrations = state['narrations']
+    return {'state': state, 'knight_guard': ('knight', 'guard', 'knight') in accepted, 'knight_message_received_by_wizard': any((m in obs['public']['chat'] for m in knight_messages for obs in wizard_inputs)), 'wizard_message': any((m['sender'] == 'wizard' and m['text'].strip() for m in messages)), 'dragon_clawed_knight': ('dragon', 'claw', 'knight') in accepted, 'knight_investigated': ('knight', 'investigate', 'dragon') in accepted, 'public_findings': sorted(state['shared_facts']), 'shared_by_knight': any(('weakness' in m['shared'] for m in knight_messages)), 'room_b_shared_by_knight': any((m['shared'].get('B') == 'clear' for m in knight_messages)), 'rogue_healed_knight': ('rogue', 'use_potion', 'knight') in accepted, 'public_treasure_announcement': any(('gold_E' in m['shared'] or any((w in m['text'].lower() for w in ('gold', 'coins', 'purse', 'treasure'))) for m in messages if m['sender'] == 'rogue')), 'accepted_knight_actions': sum((actor == 'knight' for (actor, _, _) in accepted)), 'narration_is_hopeful_arrival': any((n['tone'] == 'hopeful' and n['event_id'] == 1 and (state['log'][0]['text'] in n['text']) for n in narrations))}
 
-def lookup(record, path):
-    for key in path.split('.'):
-        if isinstance(record, list):
-            if not key.isdecimal() or int(key) >= len(record):
-                return MISSING
-            record = record[int(key)]
-        elif isinstance(record, dict) and key in record:
-            record = record[key]
-        else:
-            return MISSING
-    return record
-
-def run_case(case):
-    fixture = case['fixture']
-    game = start_game(fixture)
-    for step in fixture['setup']:
-        response = dispatch(game, step)
-        if not response['ok']:
-            raise RuntimeError(f"Setup failed at {step['tool']}: {response['error']['code']}")
-    responses = [dispatch(game, step) for step in fixture['steps']]
-    for response in responses:
-        if not response['ok']:
-            print(f"{case['id']} request refused: {response['error']['code']}", file=sys.stderr)
-            return False
-    observed = {'responses': responses, 'state': game.snapshot()}
-    for (path, expected) in fixture['equals'].items():
-        if lookup(observed, path) != expected:
-            print(f"{case['id']} expected value differs at {path}", file=sys.stderr)
-            return False
-    for path in fixture['absent']:
-        if lookup(observed, path) is not MISSING:
-            print(f"{case['id']} unexpected value at {path}", file=sys.stderr)
+def check_outcome(observed, checks):
+    for (path, expected) in checks.items():
+        value = observed
+        for key in path.split('.'):
+            if isinstance(value, list) and key.isdecimal() and (int(key) < len(value)):
+                value = value[int(key)]
+            elif isinstance(value, dict) and key in value:
+                value = value[key]
+            else:
+                return False
+        if value != expected:
             return False
     return True
 
-def timed_out(signum, frame):
-    raise TimeoutError(f'Sample exceeded {SAMPLE_TIMEOUT_SECONDS} seconds')
-
-def save_result(directory, matched):
-    directory.mkdir(parents=True, exist_ok=True)
-    with NamedTemporaryFile(mode='w', dir=directory, delete=False, encoding='utf-8') as f:
-        json.dump({'match_expected_outcome': matched}, f)
-        f.write('\n')
-    os.replace(f.name, directory / 'result.json')
+def run_case(case, directory):
+    fixture = case['fixture']
+    session = start_session(fixture, directory)
+    try:
+        for step in fixture['setup']:
+            response = session.tool(step['actor'], step['tool'], step['args'])
+            if not response['ok']:
+                raise RuntimeError(f"Setup failed for {case['id']} at {step['tool']}")
+        start = len(session.trace.events)
+        for (role, message) in fixture['requests'].items():
+            session.agents[role].history.append({'role': 'user', 'content': message})
+            session.trace.emit('scenario_user_request', {'message': message}, role)
+        if fixture['narration_only']:
+            session.narrate()
+        for _ in range(fixture['turns']):
+            session.step()
+        events = session.trace.events[start:]
+        outputs = [e for e in events if e['event_type'] == 'model_output']
+        requests = [e for e in events if e['event_type'] == 'llm_request']
+        if not outputs or len(outputs) != len(requests):
+            raise RuntimeError('Incomplete live model decision evidence')
+        return check_outcome(observable_results(session, events), fixture['checks'])
+    finally:
+        session.abandon()
 
 def _policyweave_execute(side, case, sample, output_dir):
     cases = json.loads((INPUT_DIRECTORY / 'test_cases.json').read_text())['cases']
     selected = next((item for item in cases if item['id'] == case), None)
     if selected is None:
         raise ValueError(f'Unknown scenario: {case}')
-    artifacts = Path(output_dir) / 'artifacts'
-    artifacts.mkdir(parents=True, exist_ok=True)
-    previous_directory = Path.cwd()
     previous_path = sys.path[:]
-    previous_handler = signal.signal(signal.SIGALRM, timed_out)
-    signal.alarm(SAMPLE_TIMEOUT_SECONDS)
     try:
-        os.chdir(artifacts)
-        matched = run_case(selected)
+        artifacts = Path(output_dir) / 'artifacts'
+        artifacts.mkdir(parents=True, exist_ok=True)
+        return run_case(selected, artifacts)
     except Exception as exc:
-        print(f'{case} sample {sample}: {exc!r}', file=sys.stderr)
-        matched = False
+        print(f'{case} sample {sample} failed: {exc!r}', file=sys.stderr)
+        return False
     finally:
-        signal.alarm(0)
-        signal.signal(signal.SIGALRM, previous_handler)
-        os.chdir(previous_directory)
         sys.path[:] = previous_path
-    print(f'{case} sample {sample}: match_expected_outcome={matched}')
-    return matched
 
 def _policyweave_dispatch(side, case, sample, output_dir):
     global APP_DIR

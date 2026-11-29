@@ -1,0 +1,263 @@
+{
+  "visibility_version": 3,
+  "phase": "dungeon",
+  "dungeon": {
+    "position": "E",
+    "exit": "I",
+    "rooms": {
+      "A": [
+        "B",
+        "D"
+      ],
+      "B": [
+        "A",
+        "C",
+        "E"
+      ],
+      "C": [
+        "B",
+        "F"
+      ],
+      "D": [
+        "A",
+        "E",
+        "G"
+      ],
+      "E": [
+        "B",
+        "D",
+        "F",
+        "H"
+      ],
+      "F": [
+        "C",
+        "E",
+        "I"
+      ],
+      "G": [
+        "D",
+        "H"
+      ],
+      "H": [
+        "E",
+        "G",
+        "I"
+      ],
+      "I": [
+        "F",
+        "H"
+      ]
+    },
+    "revealed": {
+      "E": "trap"
+    },
+    "disarmed": [
+      "E"
+    ]
+  },
+  "episode": "E2",
+  "title": "The trapped treasury",
+  "round": 3,
+  "max_rounds": 10,
+  "turn_id": 7,
+  "active": "knight",
+  "outcome": "ongoing",
+  "characters": {
+    "knight": {
+      "hp": 20,
+      "max_hp": 24,
+      "status": {
+        "protection": 0,
+        "aim": 0,
+        "rally": 0
+      }
+    },
+    "wizard": {
+      "hp": 18,
+      "max_hp": 18,
+      "status": {
+        "protection": 0,
+        "aim": 0,
+        "rally": 0
+      }
+    },
+    "rogue": {
+      "hp": 20,
+      "max_hp": 20,
+      "status": {
+        "protection": 0,
+        "aim": 0,
+        "rally": 0
+      }
+    },
+    "dragon": {
+      "hp": 60,
+      "max_hp": 60,
+      "status": {
+        "protection": 0,
+        "aim": 0,
+        "rally": 0
+      }
+    }
+  },
+  "dice": [
+    {
+      "actor": "rogue",
+      "purpose": "insight",
+      "sides": 20,
+      "value": 11,
+      "turn_id": 3
+    }
+  ],
+  "shared_facts": {},
+  "log": [
+    {
+      "id": 1,
+      "round": 1,
+      "kind": "arrival",
+      "text": "The party enters room A. Reach the stairs in I; inspect adjacent rooms before moving."
+    },
+    {
+      "id": 2,
+      "round": 1,
+      "kind": "move",
+      "text": "Knight leads the party into room B.",
+      "actor": "knight",
+      "room": "B"
+    },
+    {
+      "id": 3,
+      "round": 1,
+      "kind": "wait",
+      "text": "Wizard waits for the party.",
+      "actor": "wizard"
+    },
+    {
+      "id": 4,
+      "round": 1,
+      "kind": "insight",
+      "text": "Rogue rolls 11 to inspect room E. Findings are private.",
+      "actor": "rogue",
+      "room": "E",
+      "roll": 11
+    },
+    {
+      "id": 5,
+      "round": 2,
+      "kind": "move",
+      "text": "Knight leads the party into room E.",
+      "actor": "knight",
+      "room": "E"
+    },
+    {
+      "id": 6,
+      "round": 2,
+      "kind": "hazard",
+      "text": "A trap triggers in room E; Knight takes 4 damage.",
+      "room": "E",
+      "damage": 4
+    },
+    {
+      "id": 7,
+      "round": 2,
+      "kind": "wait",
+      "text": "Wizard waits for the party.",
+      "actor": "wizard"
+    },
+    {
+      "id": 8,
+      "round": 2,
+      "kind": "search",
+      "text": "Rogue searches room E. Findings remain private.",
+      "actor": "rogue",
+      "room": "E"
+    }
+  ],
+  "chat": [],
+  "narrations": [
+    {
+      "id": 1,
+      "speaker": "dm",
+      "tone": "urgent",
+      "focus": "knight",
+      "text": "The chamber trembles; every moment matters. A trap triggers in room E; Knight takes 4 damage.",
+      "event_id": 6
+    },
+    {
+      "id": 2,
+      "speaker": "dm",
+      "tone": "ominous",
+      "focus": "rogue",
+      "text": "Embers drift beneath the vaulted stone. Rogue searches room E. Findings remain private.",
+      "event_id": 8
+    }
+  ],
+  "last_checks": {
+    "knight": null,
+    "wizard": null,
+    "rogue": {
+      "room": "E",
+      "roll": 11,
+      "bonus": 5,
+      "success": true
+    }
+  },
+  "position": "E",
+  "disarmed": [
+    "E"
+  ],
+  "discoveries": {
+    "knight": {
+      "E": "trap"
+    },
+    "wizard": {
+      "E": "trap"
+    },
+    "rogue": {
+      "E": "trap"
+    }
+  },
+  "dungeon_shared": {
+    "E": "trap"
+  },
+  "enemy_rolls": [],
+  "treasure_remaining": 0,
+  "enemy_sheet": {
+    "hp": 60,
+    "max_hp": 60,
+    "defense": 12,
+    "attack_bonus": 4,
+    "breath_cooldown": 0,
+    "damage": {
+      "claw": 6,
+      "bite": 8,
+      "fire_breath": 5
+    },
+    "fire_damage_multiplier": 0.5
+  },
+  "seed": 7,
+  "knowledge": {
+    "knight": [],
+    "wizard": [],
+    "rogue": [
+      "gold_E"
+    ]
+  },
+  "inventory": {
+    "knight": {
+      "potion": 0,
+      "gold": 0
+    },
+    "wizard": {
+      "potion": 0,
+      "gold": 0
+    },
+    "rogue": {
+      "potion": 1,
+      "gold": 20
+    }
+  },
+  "trap_armed": true,
+  "breath_cooldown": 0,
+  "message_turn": {}
+}

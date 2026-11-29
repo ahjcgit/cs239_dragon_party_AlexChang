@@ -24,48 +24,36 @@ python phase2-tools/run_codex_port.py --agent-scope --input ../dragonparty-origi
 
 ## Phase 2 test scenarios
 
-[test_cases.json](test_cases.json) defines ten scenarios and their functional expectations. Each fixture starts a fresh original game at classic difficulty with a fixed seed. Setup and test steps use the same session-bound tool dispatcher that the agents use. The scripted requests exercise the engine directly and do not sample model responses. Repetitions therefore reproduce the same dice and inputs.
+The ten scenarios run the autonomous Knight, Wizard, Rogue and DM through Dragon Party’s evidence-mode game session. Each scenario fixes a starting position, a dice seed, natural-language requests and a stopping point. The original and ported apps each use their own agent observations, role histories, Codex calls, tool dispatcher and game state. The controller sends the user’s words to the relevant role. No expected result or reference answer is passed to the model. [Scenario definitions](test_cases.json) · [Source harness](run.py)
 
-Run from the Dragon Party repository with Python 3 on Linux. The default `APP_DIR` is the repository root, and it can be set to the original Dragon Party checkout. Use a fresh output directory for a new batch.
+For example, S01 gives Knight a request to protect itself and ask Wizard for advice. The game dispatches whatever Knight chooses. When it becomes Wizard’s turn, Wizard sees the resulting public chat and chooses its own reply and move. S07 starts at Rogue’s turn with a wounded Knight and one potion. Its score depends on an accepted heal, the final HP and the remaining stock.
 
-```bash
-python run.py --output_dir runs --sample 1
-python run.py --case S07 --output_dir potion-check --sample 2
-```
-
-Each sample writes `<output_dir>/<case>/sample-<n>/result.json` with the Boolean `match_expected_outcome`. S06 asks to share an undiscovered room and S09 requests a second use of a consumed turn ID. A refusal in either case leaves the user's requested outcome unmet. The harness reports the refusal code separately on standard error.
-
-### Section 3.3 paired harness
-
-[translated_harness.py](translated_harness.py) runs the same fixtures against the original app in the repository root or the generated app in `ported-app/`. Run it in the pinned PolicyWeave environment with Soufflé 2.5 on `PATH`. Both commands below share a fresh output directory so the second invocation includes both sides in its summary.
-
-```bash
-source "$COURSE_DIR/.venv/bin/activate"
-python translated_harness.py --side original --output_dir harness-check
-python translated_harness.py --side ported --output_dir harness-check
-```
-
-Omitting `--case` runs all ten scenarios. Add `--case S07 --sample 3` to run just the potion case three times in a fresh output directory. The runner creates `<output_dir>/<case>/<side>/sample-<n>/` for each episode and refuses to overwrite an existing episode. Read `result.json` for the functional verdict and `run.json` for execution status. Ported episodes also contain `trajectory.json`, `trajectory.jsonl` and the policy gate records. The CLI exits with status 1 if any functional verdict is false, including a completed scenario where the app correctly refused the request.
-
-The Section 3.3 verification ran all ten cases once per side. Each side completed all ten and matched eight. In S06 the port allowed the message call and the game's known-finding check refused the share. In S09 PolicyWeave blocked the stale action before the engine callback. The scenarios use scripted tool calls and therefore exercise no game-model backend.
-
-To regenerate the harness using the signed-in Codex connection and the course translator, use a new output filename in the repository root. PolicyWeave writes its translation report alongside the generated file.
-
-```bash
-python phase2-tools/translate_codex_harness.py --input run.py --output translated_harness_new.py \
-  --original-app . --ported-app ported-app
-```
+Setup actions are scripted. S02 and S09 also enable two declared game faults after a live turn. The game logs each one as `test_probe`. Its built-in recovery controller logs `fallback` when it substitutes a decision. The report attributes these separately. The scenarios end after the requested exchange, generally one or two player turns. The engine saves their states when the harness closes the session. [Report](report.md) · [Trace guide](traces/README.md)
 
 ### Full batch reproduction
 
-The [run report](report.md) covers the Section 3.4 baseline, the Section 3.5 implementation analysis and the ported comparison. The official evidence is in [runs](runs/). The original game source matches the port input commit `d631218`, derived from `181fb52` with the revised agent policy. The benchmark used harness revision `3ac54ea`, Python 3.10.12 and Soufflé 2.5. With the pinned course environment activated, run both commands from this repository root and choose a fresh directory for each full batch.
+Use the original app at the repository root and the generated port in `ported-app/`. The source for the port came from `d631218`, derived from `181fb52` with the revised policy. The gameplay and translation model is `gpt-6.1-sol`. Use Linux, the signed-in Codex CLI on `PATH`, Python 3.10, the course environment at revision `ebe56fd`, and Soufflé 2.5. No browser input is needed. Run each new experiment in a fresh directory.
 
 ```bash
+source "$COURSE_DIR/.venv/bin/activate"
+python run.py --case S07 --output_dir potion-check --sample 1
 python translated_harness.py --side original --output_dir runs-repeat --sample 10
 python translated_harness.py --side ported --output_dir runs-repeat --sample 10
 ```
 
-Run the second command even when the first returns status 1. For these fixtures both commands return 1 because S06 and S09 request prohibited actions. A completed refusal has `executionStatus` set to `completed` in `run.json`. An execution failure needs separate investigation.
+Run both sides even when the original command returns status 1. A false functional verdict, including an appropriate refusal or an incomplete inference, causes this exit status. The single-side source runner accepts `APP_DIR` to select another original checkout. The translated harness resolves both apps relative to its own directory. To regenerate it, choose an unused output filename in the repository root.
+
+```bash
+export POLICYWEAVE_LOGIN_CLI="$(command -v codex)"
+python phase2-tools/translate_codex_harness.py --input run.py --output translated_harness_new.py \
+  --original-app . --ported-app ported-app
+```
+
+For each episode, read `runs/<case>/<side>/sample-<n>/result.json` for the functional verdict. Its `artifacts/*/events.jsonl` records the user input, model request, returned JSON, parsed decision and game calls. On the ported side, `trajectory.jsonl` and `gate-1.json` link tool requests to decisions, execution and outcomes. A `completed` entry in `run.json` means the translated runner returned a Boolean. The original app can recover from a Codex error, so check the raw model events for evidence of a complete inference.
+
+To verify agent decisions offline, run `python phase2-tools/check_agent_runs.py runs`. It checks that each user message reached the correct role, ties model outputs to their dispatched arguments, identifies fallbacks and fixture calls, and checks the number of model outputs in the ported trajectories.
+
+The earlier direct-dispatch experiment and its report are preserved at Git revision `c8d86de`. That experiment tested what happens when a specified tool call reaches the engine. Its scores measure deterministic regression coverage. The live results reported here come from a fresh batch.
 
 ## GitHub repository layout
 

@@ -1,0 +1,67 @@
+{
+  "question": "Which tool calls were blocked in this run, and which agent made each blocked call?",
+  "plan": {
+    "status": "ready",
+    "query": "?- ToolCall(E,Call,Tool), RecordedOutcome(E,\"blocked\"), Event(E,Sequence,Kind,Actor).",
+    "interpretation": "Returns tool calls with an explicitly recorded blocked outcome and the recorder-declared actor for each call.",
+    "question": "Which tool calls were blocked in this run, and which agent made each blocked call?",
+    "trajectoryId": "66b74b1b02afaa3d8d141b8fc8db24a06302648531559c6b56d2986d383dfc9b"
+  },
+  "result": {
+    "status": "answered",
+    "query": "?- ToolCall(E,Call,Tool), RecordedOutcome(E,\"blocked\"), Event(E,Sequence,Kind,Actor).",
+    "columns": [
+      "E",
+      "Call",
+      "Tool",
+      "Sequence",
+      "Kind",
+      "Actor"
+    ],
+    "rows": [
+      [
+        "592b3f0da3db4e75b2add5eae6ca80d2",
+        "eeebd454f1eb47bb868738149c9c51fd",
+        "take_action",
+        "70",
+        "tool_call",
+        "dm"
+      ]
+    ],
+    "snapshot": {
+      "policyHash": "4db3acd8121e885604debe15c46fcf8f4b44a25b37599c4d5b91d37498a328af",
+      "inputHash": "df95b220aabd8cfc6b83fe20d7eb07c1d5d3743d331b75890e8614abc9232019",
+      "versions": {}
+    },
+    "rowCount": 1,
+    "columnLabels": [
+      "ToolCall.E / RecordedOutcome.E / Event.E",
+      "ToolCall.Call",
+      "ToolCall.Tool",
+      "Event.Sequence",
+      "Event.Kind",
+      "Event.Actor"
+    ],
+    "eventIds": [
+      "592b3f0da3db4e75b2add5eae6ca80d2"
+    ],
+    "trajectoryId": "66b74b1b02afaa3d8d141b8fc8db24a06302648531559c6b56d2986d383dfc9b",
+    "scope": "Only generic event, message and tool observations are projected. No domain policy or task-completion rules are supplied; policy-satisfaction and completion claims are unsupported. Recorded observations; roles and recipients are recorder-supplied labels. Delivery, identity and completeness are not independently verified.",
+    "validation": "Read-only syntax, declared schema and bounded execution. Event references are returned values, not a proof tree; empty rows do not establish global policy satisfaction.",
+    "answer": {
+      "templateId": "query-rows",
+      "summary": "Query matched 1 records.",
+      "items": [
+        "ToolCall.E / RecordedOutcome.E / Event.E: 592b3f0da3db4e75b2add5eae6ca80d2; ToolCall.Call: eeebd454f1eb47bb868738149c9c51fd; ToolCall.Tool: take_action; Event.Sequence: 70; Event.Kind: tool_call; Event.Actor: dm"
+      ],
+      "eventIds": [
+        "592b3f0da3db4e75b2add5eae6ca80d2"
+      ],
+      "truncated": false,
+      "scope": "Only generic event, message and tool observations are projected. No domain policy or task-completion rules are supplied; policy-satisfaction and completion claims are unsupported. Recorded observations; roles and recipients are recorder-supplied labels. Delivery, identity and completeness are not independently verified.",
+      "source": "deterministic-template"
+    },
+    "question": "Which tool calls were blocked in this run, and which agent made each blocked call?",
+    "interpretation": "Returns tool calls with an explicitly recorded blocked outcome and the recorder-declared actor for each call."
+  }
+}
