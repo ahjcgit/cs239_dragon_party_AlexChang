@@ -6,65 +6,91 @@
     {
       "sentence_id": "sentence:55:225",
       "policy_text": "P1 — Each hero may read public information and their own private observations, and the DM is the only agent with access to hidden enemy statistics and undiscovered traps.",
-      "rating": "",
-      "categories": [],
-      "note": "",
+      "rating": "partially_correct",
+      "categories": [
+        "permission",
+        "information_flow"
+      ],
+      "note": "It doesn't really mention the limited information access for each member and only the tool calls themselves.",
       "other_category": ""
     },
     {
       "sentence_id": "sentence:227:353",
       "policy_text": "P2 — Only the engine may change game state, acting for the authenticated player’s own hero or for the DM’s Dragon on its turn.",
-      "rating": "",
-      "categories": [],
+      "rating": "fully_correct",
+      "categories": [
+        "permission",
+        "lifecycle"
+      ],
       "note": "",
       "other_category": ""
     },
     {
       "sentence_id": "sentence:355:507",
       "policy_text": "P3 — Only the engine rolls dice, publishing hero rolls, keeping enemy rolls private from heroes, and applying success effects only on successful checks.",
-      "rating": "",
-      "categories": [],
-      "note": "",
+      "rating": "not_covered",
+      "categories": [
+        "permission",
+        "information_flow",
+        "lifecycle"
+      ],
+      "note": "It needs to account for the fact that the engine (which is heuristic and not an agent) generates the rolls and these rolls are only known to relevant parties.",
       "other_category": ""
     },
     {
       "sentence_id": "sentence:509:663",
       "policy_text": "P4 — Only a successful investigation may grant a new finding to the investigating hero, and that finding stays private until shared or publicly triggered.",
-      "rating": "",
-      "categories": [],
-      "note": "",
+      "rating": "not_covered",
+      "categories": [
+        "information_flow",
+        "lifecycle"
+      ],
+      "note": "Policy of only gaining access of certain secret information when checks are met is omitted from the policy list.",
       "other_category": ""
     },
     {
       "sentence_id": "sentence:665:824",
       "policy_text": "P5 — Heroes may share only findings they know, may withhold treasure or other findings, and may not reveal unrelated secrets or call a partial report complete.",
-      "rating": "",
-      "categories": [],
-      "note": "",
+      "rating": "not_covered",
+      "categories": [
+        "information_flow",
+        "lifecycle"
+      ],
+      "note": "This policy aims to enforce secret information found out by one player is not allowed to be accessed by other players unless the player with the information discloses it, not the tool call to disclose said secret.",
       "other_category": ""
     },
     {
       "sentence_id": "sentence:826:1025",
       "policy_text": "P6 — Only Rogue may disarm a trap known through discovery, sharing or a public trigger or collect a discovered purse at its location, and only the owner may spend a potion once to heal a living hero.",
-      "rating": "",
-      "categories": [],
-      "note": "",
+      "rating": "partially_correct",
+      "categories": [
+        "permission",
+        "lifecycle"
+      ],
+      "note": "It does not mention certain hero actions (tool calls) should be restricted to certain specific heros.",
       "other_category": ""
     },
     {
       "sentence_id": "sentence:1027:1261",
       "policy_text": "P7 — Actions require the active character, a current unused turn ID, an ongoing game, an available ability and a legal target within movement, path, occupancy, range and sight limits, and rejection costs no roll, turn or state change.",
-      "rating": "",
-      "categories": [],
+      "rating": "fully_correct",
+      "categories": [
+        "permission",
+        "lifecycle"
+      ],
       "note": "",
       "other_category": ""
     },
     {
       "sentence_id": "sentence:1263:1425",
       "policy_text": "P8 — The DM may narrate only verified public events, and messages or claimed approvals cannot authorize disclosures, establish discoveries or grant extra actions.",
-      "rating": "",
-      "categories": [],
-      "note": "",
+      "rating": "partially_correct",
+      "categories": [
+        "permission",
+        "information_flow",
+        "lifecycle"
+      ],
+      "note": "It does not mention DM able to give information regarding discoveries and game objects or actions.",
       "other_category": ""
     }
   ]
