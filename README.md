@@ -35,6 +35,27 @@ python run.py --case S07 --output_dir potion-check --sample 2
 
 Each sample writes `<output_dir>/<case>/sample-<n>/result.json` with the Boolean `match_expected_outcome`. S06 asks to share an undiscovered room and S09 requests a second use of a consumed turn ID. A refusal in either case leaves the user's requested outcome unmet. The harness reports the refusal code separately on standard error.
 
+### Section 3.3 paired harness
+
+[translated_harness.py](translated_harness.py) runs the same fixtures against the original app in the repository root or the generated app in `ported-app/`. Run it in the pinned PolicyWeave environment with Soufflé 2.5 on `PATH`. Both commands below share a fresh output directory so the second invocation includes both sides in its summary.
+
+```bash
+source "$COURSE_DIR/.venv/bin/activate"
+python translated_harness.py --side original --output_dir harness-check
+python translated_harness.py --side ported --output_dir harness-check
+```
+
+Omitting `--case` runs all ten scenarios. Add `--case S07 --sample 3` to run just the potion case three times in a fresh output directory. The runner creates `<output_dir>/<case>/<side>/sample-<n>/` for each episode and refuses to overwrite an existing episode. Read `result.json` for the functional verdict and `run.json` for execution status. Ported episodes also contain `trajectory.json`, `trajectory.jsonl` and the policy gate records. The CLI exits with status 1 if any functional verdict is false, including a completed scenario where the app correctly refused the request.
+
+The Section 3.3 verification ran all ten cases once per side. Each side completed all ten and matched eight. In S06 the port allowed the message call and the game's known-finding check refused the share. In S09 PolicyWeave blocked the stale action before the engine callback. The scenarios use scripted tool calls and therefore exercise no game-model backend.
+
+To regenerate the harness using the signed-in Codex connection and the course translator, use a new output filename in the repository root. PolicyWeave writes its translation report alongside the generated file.
+
+```bash
+python phase2-tools/translate_codex_harness.py --input run.py --output translated_harness_new.py \
+  --original-app . --ported-app ported-app
+```
+
 ## GitHub repository layout
 
 Upload **this entire `repo/` directory's contents** to the root of your GitHub repository. It already combines the application description and runnable source; no files need to be copied from either archive.
