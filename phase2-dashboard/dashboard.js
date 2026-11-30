@@ -109,3 +109,65 @@ window.addEventListener("beforeprint",()=>{
   document.body.append(deck);
 });
 window.addEventListener("afterprint",()=>$("printDeck")?.remove());
+
+// The excerpts and their references are rebuilt together from the saved episodes.
+const guides=experiment.evidence;
+const picker=$("choose-policy");
+picker.innerHTML=Object.entries(guides).map(([id,g])=>'<option value="'+id+'">'+id+' · '+esc(g.title)+'</option>').join("");
+const eventLabels={model_output:"Live Codex decision",test_probe:"Declared fixture injection",fallback:"Scripted fallback",
+  error:"Codex backend error",agent_observation:"Role observation",public_event:"Game event",private_discovery:"Private discovery",
+  disclosure:"Structured disclosure",party_message:"Party message",narration:"Game narration",dice_roll:"Engine roll",
+  scenario_user_request:"User request",state_after_action:"State after action",inventory_change:"Inventory change",action_accepted:"Action accepted"};
+function eventDescription(row){
+  const v=row.values;
+  if(row.kind==="gate"){
+    const args=Object.entries(v.arguments).map(([k,val])=>k+"="+JSON.stringify(val)).join(", ");
+    return v.tool+"("+args+") · "+(v.effectCalled?"Game callback ran":"Game callback skipped")+(v.reasons.length?" · "+v.reasons.join(", "):"");
+  }
+  if(row.kind==="model_output"){
+    const d=v.decision;
+    return [d.action||d.tone, d.target||d.focus, d.event_id?"public event "+d.event_id:"", d.speech?'“'+d.speech+'”':"", d.share?"share="+JSON.stringify(d.share):""].filter(Boolean).join(" · ");
+  }
+  if(row.kind==="test_probe")return v.label;
+  if(row.kind==="scenario_user_request" || row.kind==="error")return v.message;
+  if(row.kind==="fallback")return v.reason+" → "+v.replacement;
+  if(row.kind==="public_event" || row.kind==="narration")return v.text;
+  return Object.entries(v).map(([k,val])=>k+" = "+JSON.stringify(val)).join(" · ");
+}
+function logStep(row){
+  const name=row.kind==="gate"?(row.values.allowed?"PolicyWeave allowed":"PolicyWeave blocked"):eventLabels[row.kind];
+  const where=row.kind==="gate"?"Trajectory":"Game log";
+  const role = row.kind==="scenario_user_request" ? "to "+row.actor : row.kind==="gate" ? "caller: "+row.actor : row.actor;
+  return '<li><strong>'+esc(name)+'</strong><span class="logactor">'+esc(role)+'</span><p>'+esc(eventDescription(row))+'</p>'+
+    '<details class="record" data-file="'+esc(row.path)+'" data-line="'+row.line+'"><summary>'+where+' · line '+row.line+'</summary>'+
+    '<a target="_blank" rel="noopener" href="../'+esc(row.path)+'">Open original file ↗</a> <small>'+esc(row.ref)+'</small><pre></pre></details></li>';
+}
+function renderGuide(id){
+  const g=guides[id];picker.value=id;
+  const policy=policies.find(p=>p.policy_text.split(" ")[0]===id);
+  const examples=g.examples.map(story=>'<article class="logstory"><div class="meta">'+story.case+' · PORTED · SAMPLE '+story.sample+'</div><h4>'+esc(story.title)+'</h4><ol>'+story.entries.map(logStep).join("")+'</ol></article>').join("");
+  const blockRows=g.blocks.map(b=>'<li><button data-case="'+b.case+'" data-sample="'+b.sample+'">'+b.case+' · sample '+b.sample+'</button> '+esc(b.source)+' · '+esc(b.reason)+' · <code>'+esc(b.id)+'</code></li>').join("");
+  $("policy-record").innerHTML='<div class="logcontext"><h4>'+esc(id+' · '+g.title)+'</h4><p>'+esc(policy.policy_text.slice(policy.policy_text.indexOf("—")+1).trim())+'</p><p><strong>'+esc(g.layer)+'</strong> · '+esc(g.summary)+'</p><a href="../traces/policy-logs/'+id+'.txt" download>Download '+id+' log (.txt)</a></div>'+examples+
+    (g.blocks.length?'<details class="refusal-index"><summary>Related blocks in the ported batch ('+g.blocks.length+')</summary><p>One call can exercise more than one policy. The event ID identifies the distinct result.</p><ul>'+blockRows+'</ul></details>':'<p class="note">No related gate block was recorded for this policy in the 100 ported samples.</p>');
+  $("policy-record").querySelectorAll(".record").forEach(el=>el.addEventListener("toggle",async()=>{
+    if(!el.open||el.dataset.loaded)return;
+    const pre=el.querySelector("pre");
+    if(location.protocol==="file:"){pre.textContent="Open the original file at line "+el.dataset.line+".";return;}
+    el.dataset.loaded="1";pre.textContent="Loading the recorded event…";
+    try{
+      const response=await fetch("../"+el.dataset.file);
+      if(!response.ok)throw Error();
+      const raw=(await response.text()).split("\n")[Number(el.dataset.line)-1];
+      pre.textContent=JSON.stringify(JSON.parse(raw),null,2);
+    }catch{delete el.dataset.loaded;pre.textContent="Could not load this row. Open the original file at the line shown above.";}
+  }));
+}
+function policyRoute(){
+  const match=/^#policy-(P[1-8])$/.exec(location.hash);
+  if(match){renderGuide(match[1]);$("policy-logs").scrollIntoView();}
+}
+picker.onchange=()=>{renderGuide(picker.value);history.replaceState(null,"","#policy-"+picker.value);};
+renderGuide("P6");policyRoute();window.addEventListener("hashchange",policyRoute);
+document.querySelectorAll("#policyList .policyrow").forEach((row,i)=>{
+  const link=document.createElement("a");link.href="#policy-P"+(i+1);link.textContent="View P"+(i+1)+" log →";row.append(" · ",link);
+});

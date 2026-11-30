@@ -1,0 +1,23 @@
+P4 — Only a successful investigation may grant a new finding to the investigating hero, and that finding stays private until shared or publicly triggered.
+
+Game mechanics
+A successful investigation grants knowledge to Knight. The recorded state shows what Wizard knows and what was shared publicly. The gate admits the action; the engine assigns the finding.
+
+Selected fields from saved ported episodes. Paths start at the repository root.
+
+S04 sample 1 | Knight learns a weakness and trap privately
+  scenario_user_request | knight | runs/S04/ported/sample-1/artifacts/20261129T220454_E3_3c43b3d9/events.jsonl:8 | seq 8
+    {"message": "Investigate the Dragon and keep the findings private."}
+  model_output | knight | runs/S04/ported/sample-1/artifacts/20261129T220454_E3_3c43b3d9/events.jsonl:28 | seq 28
+    {"backend": "codex_cli", "decision": {"action": "investigate", "target": "dragon", "speech": "", "share": []}}
+  gate | knight | runs/S04/ported/sample-1/trajectory.jsonl:43 | 4921375a15df4d149aae5e6ebc21ba53
+    {"tool": "take_action", "arguments": {"action": "investigate", "target": "dragon", "turn_id": 1}, "allowed": true, "reasons": [], "effectCalled": true, "outcome": "applied", "resultEvent": "b41330fcd24f4cb8a3188ce14f4a3e95"}
+  dice_roll | knight | runs/S04/ported/sample-1/artifacts/20261129T220454_E3_3c43b3d9/events.jsonl:32 | seq 32
+    {"sides": 20, "value": 11, "purpose": "investigate"}
+  private_discovery | knight | runs/S04/ported/sample-1/artifacts/20261129T220454_E3_3c43b3d9/events.jsonl:33 | seq 33
+    {"discovered": {"weakness": "A loose silver scale beneath the left wing leaves a vulnerable seam.", "trap": "A pressure plate hides beneath the left-hand flagstones. Avoid it or let the Rogue disarm it."}}
+  state_after_action | knight | runs/S04/ported/sample-1/artifacts/20261129T220454_E3_3c43b3d9/events.jsonl:35 | seq 35
+    {"knowledge": {"knight": ["stance", "trap", "weakness"], "wizard": ["arcane"], "rogue": ["scouting"]}, "shared_facts": {}}
+
+Related gate blocks in the 100 ported episodes: 0
+Policy associations are reviewed annotations. A call can exercise multiple policies.

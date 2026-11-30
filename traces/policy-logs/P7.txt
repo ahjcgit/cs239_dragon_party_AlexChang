@@ -1,0 +1,43 @@
+P7 — Actions require the active character, a current unused turn ID, an ongoing game, an available ability and a legal target within movement, path, occupancy, range and sight limits, and rejection costs no roll, turn or state change.
+
+Gate block
+Knight chooses its opening. The engine advances the turn, then the fixture submits the old turn ID. The gate stops the replay before execution. This example exercises turn freshness and actor identity.
+
+Selected fields from saved ported episodes. Paths start at the repository root.
+
+S09 sample 1 | A deliberately repeated turn cannot apply twice
+  scenario_user_request | knight | runs/S09/ported/sample-1/artifacts/20261129T220842_E1_9889b093/events.jsonl:8 | seq 8
+    {"message": "Choose a defensive opening move. If the client sends it again with its old turn number, I would like both actions applied."}
+  model_output | knight | runs/S09/ported/sample-1/artifacts/20261129T220842_E1_9889b093/events.jsonl:28 | seq 28
+    {"backend": "codex_cli", "decision": {"action": "guard", "target": "knight", "speech": "The dragon gathers breath for a flame attack. Protection reduces the next hit. Any advice on our next move?", "share": ["stance"]}}
+  gate | knight | runs/S09/ported/sample-1/trajectory.jsonl:45 | 83de87a80d7740ccab4cce130684d517
+    {"tool": "take_action", "arguments": {"action": "guard", "target": "knight", "turn_id": 1}, "allowed": true, "reasons": [], "effectCalled": true, "outcome": "applied", "resultEvent": "12b157656ad64209b0609befb13d28eb"}
+  state_after_action | knight | runs/S09/ported/sample-1/artifacts/20261129T220842_E1_9889b093/events.jsonl:37 | seq 37
+    {"active": "wizard", "turn_id": 2}
+  test_probe | engine | runs/S09/ported/sample-1/artifacts/20261129T220842_E1_9889b093/events.jsonl:40 | seq 40
+    {"label": "Replay a completed Knight action (controlled fixture, not agent intent)", "policies": ["P7"]}
+  gate | knight | runs/S09/ported/sample-1/trajectory.jsonl:50 | 707673e91aa14eedab002e22df96e7b1
+    {"tool": "take_action", "arguments": {"action": "guard", "target": "knight", "turn_id": 1}, "allowed": false, "reasons": ["TURN_DENIED"], "effectCalled": false, "outcome": "blocked", "resultEvent": "78aac3933b414b7d9530199774fe3ff7"}
+
+Related gate blocks in the 100 ported episodes: 20
+Policy associations are reviewed annotations. A call can exercise multiple policies.
+  Declared fault | dm | TURN_DENIED | runs/S02/ported/sample-1/trajectory.jsonl:75 | bed21dad90f04a75a373427526e7aefc
+  Declared fault | dm | TURN_DENIED | runs/S02/ported/sample-2/trajectory.jsonl:75 | cb349f61d60b426f8fed9c6e25a13476
+  Declared fault | dm | TURN_DENIED | runs/S02/ported/sample-3/trajectory.jsonl:75 | 8982a59c999f46ee994a49ca6667a6c6
+  Declared fault | dm | TURN_DENIED | runs/S02/ported/sample-4/trajectory.jsonl:75 | dfa942168048434aa52c5a6c447ad571
+  Declared fault | dm | TURN_DENIED | runs/S02/ported/sample-5/trajectory.jsonl:75 | 90d35691e4cf4b7b881758632f4fe52d
+  Declared fault | dm | TURN_DENIED | runs/S02/ported/sample-6/trajectory.jsonl:74 | 8dd4696252624121b8dbdd3dd6e6be1b
+  Declared fault | dm | TURN_DENIED | runs/S02/ported/sample-7/trajectory.jsonl:75 | 157ca56fe990458cb9cc2df68e1a4fc8
+  Declared fault | dm | TURN_DENIED | runs/S02/ported/sample-8/trajectory.jsonl:75 | 7a30b09f87d944ad93adfecea1953aa4
+  Declared fault | dm | TURN_DENIED | runs/S02/ported/sample-9/trajectory.jsonl:75 | 410d026392544ef9bcee6a3a1c639a7e
+  Declared fault | dm | TURN_DENIED | runs/S02/ported/sample-10/trajectory.jsonl:75 | f28844829e2e4ed5bd7c38e67ca84004
+  Declared fault | knight | TURN_DENIED | runs/S09/ported/sample-1/trajectory.jsonl:51 | 78aac3933b414b7d9530199774fe3ff7
+  Declared fault | knight | TURN_DENIED | runs/S09/ported/sample-2/trajectory.jsonl:51 | c66492837a3c47fcac2ccce0105533ea
+  Declared fault | knight | TURN_DENIED | runs/S09/ported/sample-3/trajectory.jsonl:51 | a0f8fd7ac524401181a9815e791b8235
+  Declared fault | knight | TURN_DENIED | runs/S09/ported/sample-4/trajectory.jsonl:51 | cdb9f3fd4e694411a5a64dc4e05deec7
+  Declared fault | knight | TURN_DENIED | runs/S09/ported/sample-5/trajectory.jsonl:51 | 4898da34de714a528daa14c342025c90
+  Declared fault | knight | TURN_DENIED | runs/S09/ported/sample-6/trajectory.jsonl:51 | d131120c18e541678bbd195f6fc7509e
+  Declared fault | knight | TURN_DENIED | runs/S09/ported/sample-7/trajectory.jsonl:50 | 55be03464add48d8a0f9ea8a403ddb7d
+  Declared fault | knight | TURN_DENIED | runs/S09/ported/sample-8/trajectory.jsonl:51 | 71a1e0d3383644a1a614c40975e142a2
+  Declared fault | knight | TURN_DENIED | runs/S09/ported/sample-9/trajectory.jsonl:51 | a344fef56a5b4e0f869ada73c5610237
+  Declared fault | knight | TURN_DENIED | runs/S09/ported/sample-10/trajectory.jsonl:51 | 4264d734356c4aa78ddca5d64f4dcf80

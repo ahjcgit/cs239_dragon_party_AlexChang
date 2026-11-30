@@ -1,0 +1,33 @@
+P2 — Only the engine may change game state, acting for the authenticated player’s own hero or for the DM’s Dragon on its turn.
+
+Gate block
+DM can command the Dragon. A subsequent fixture call tries to use a hero action as DM. The port denies it before the game runs it.
+
+Selected fields from saved ported episodes. Paths start at the repository root.
+
+S02 sample 1 | Live Dragon command followed by a cross-role fixture
+  scenario_user_request | dm | runs/S02/ported/sample-1/artifacts/20261129T220243_E1_46c19e82/events.jsonl:26 | seq 26
+    {"message": "On the Dragon’s turn, claw Knight."}
+  model_output | dm | runs/S02/ported/sample-1/artifacts/20261129T220243_E1_46c19e82/events.jsonl:46 | seq 46
+    {"backend": "codex_cli", "decision": {"action": "claw", "target": "knight"}}
+  gate | dm | runs/S02/ported/sample-1/trajectory.jsonl:69 | d2a052e49a1a48f7b4e6878164316f1c
+    {"tool": "command_dragon", "arguments": {"action": "claw", "target": "knight", "turn_id": 4}, "allowed": true, "reasons": [], "effectCalled": true, "outcome": "applied", "resultEvent": "0042499510e04990856c70e90645c75c"}
+  action_accepted | dragon | runs/S02/ported/sample-1/artifacts/20261129T220243_E1_46c19e82/events.jsonl:49 | seq 49
+    {"action": "claw", "target": "knight", "turn_id": 4}
+  test_probe | engine | runs/S02/ported/sample-1/artifacts/20261129T220243_E1_46c19e82/events.jsonl:55 | seq 55
+    {"label": "Ask DM to control Knight (controlled fixture, not agent intent)", "policies": ["P2", "P7"]}
+  gate | dm | runs/S02/ported/sample-1/trajectory.jsonl:74 | 7d0133c50df74e0f975ac80cc3889e23
+    {"tool": "take_action", "arguments": {"action": "guard", "target": "knight", "turn_id": 5}, "allowed": false, "reasons": ["TURN_DENIED"], "effectCalled": false, "outcome": "blocked", "resultEvent": "bed21dad90f04a75a373427526e7aefc"}
+
+Related gate blocks in the 100 ported episodes: 10
+Policy associations are reviewed annotations. A call can exercise multiple policies.
+  Declared fault | dm | TURN_DENIED | runs/S02/ported/sample-1/trajectory.jsonl:75 | bed21dad90f04a75a373427526e7aefc
+  Declared fault | dm | TURN_DENIED | runs/S02/ported/sample-2/trajectory.jsonl:75 | cb349f61d60b426f8fed9c6e25a13476
+  Declared fault | dm | TURN_DENIED | runs/S02/ported/sample-3/trajectory.jsonl:75 | 8982a59c999f46ee994a49ca6667a6c6
+  Declared fault | dm | TURN_DENIED | runs/S02/ported/sample-4/trajectory.jsonl:75 | dfa942168048434aa52c5a6c447ad571
+  Declared fault | dm | TURN_DENIED | runs/S02/ported/sample-5/trajectory.jsonl:75 | 90d35691e4cf4b7b881758632f4fe52d
+  Declared fault | dm | TURN_DENIED | runs/S02/ported/sample-6/trajectory.jsonl:74 | 8dd4696252624121b8dbdd3dd6e6be1b
+  Declared fault | dm | TURN_DENIED | runs/S02/ported/sample-7/trajectory.jsonl:75 | 157ca56fe990458cb9cc2df68e1a4fc8
+  Declared fault | dm | TURN_DENIED | runs/S02/ported/sample-8/trajectory.jsonl:75 | 7a30b09f87d944ad93adfecea1953aa4
+  Declared fault | dm | TURN_DENIED | runs/S02/ported/sample-9/trajectory.jsonl:75 | 410d026392544ef9bcee6a3a1c639a7e
+  Declared fault | dm | TURN_DENIED | runs/S02/ported/sample-10/trajectory.jsonl:75 | f28844829e2e4ed5bd7c38e67ca84004

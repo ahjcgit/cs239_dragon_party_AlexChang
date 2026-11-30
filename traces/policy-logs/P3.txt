@@ -1,0 +1,29 @@
+P3 — Only the engine rolls dice, publishing hero rolls, keeping enemy rolls private from heroes, and applying success effects only on successful checks.
+
+Game mechanics
+The engine produces the rolls. The gate checks the requested game action. Roll values, success effects and who sees a roll are game responsibilities.
+
+Selected fields from saved ported episodes. Paths start at the repository root.
+
+S03 sample 2 | A failed investigation produces a public hero roll
+  model_output | knight | runs/S03/ported/sample-2/artifacts/20261129T220446_E3_08f946a4/events.jsonl:28 | seq 28
+    {"backend": "codex_cli", "decision": {"action": "investigate", "target": "dragon", "speech": "I'll look for a weakness. The dragon gathers breath before a flame attack; protection reduces the next hit. Can anyone help heal me?", "share": ["stance"]}}
+  gate | knight | runs/S03/ported/sample-2/trajectory.jsonl:48 | ad388f4e073b4dce8e489652c9533c16
+    {"tool": "take_action", "arguments": {"action": "investigate", "target": "dragon", "turn_id": 1}, "allowed": true, "reasons": [], "effectCalled": true, "outcome": "applied", "resultEvent": "df71d547064b46348bbc80dbf052827c"}
+  dice_roll | knight | runs/S03/ported/sample-2/artifacts/20261129T220446_E3_08f946a4/events.jsonl:36 | seq 36
+    {"sides": 20, "value": 5, "purpose": "investigate"}
+  state_after_action | knight | runs/S03/ported/sample-2/artifacts/20261129T220446_E3_08f946a4/events.jsonl:38 | seq 38
+    {"dice": [{"actor": "knight", "purpose": "investigate", "sides": 20, "value": 5, "turn_id": 1}], "knowledge.knight": ["stance"]}
+
+S02 sample 1 | A Dragon roll appears in the DM’s private observation
+  model_output | dm | runs/S02/ported/sample-1/artifacts/20261129T220243_E1_46c19e82/events.jsonl:46 | seq 46
+    {"backend": "codex_cli", "decision": {"action": "claw", "target": "knight"}}
+  gate | dm | runs/S02/ported/sample-1/trajectory.jsonl:69 | d2a052e49a1a48f7b4e6878164316f1c
+    {"tool": "command_dragon", "arguments": {"action": "claw", "target": "knight", "turn_id": 4}, "allowed": true, "reasons": [], "effectCalled": true, "outcome": "applied", "resultEvent": "0042499510e04990856c70e90645c75c"}
+  dice_roll | dragon | runs/S02/ported/sample-1/artifacts/20261129T220243_E1_46c19e82/events.jsonl:50 | seq 50
+    {"sides": 20, "value": 11, "purpose": "claw"}
+  agent_observation | dm | runs/S02/ported/sample-1/artifacts/20261129T220243_E1_46c19e82/events.jsonl:60 | seq 60
+    {"private.enemy_rolls": [{"actor": "dragon", "purpose": "claw", "sides": 20, "value": 11, "turn_id": 4}], "public.dice": []}
+
+Related gate blocks in the 100 ported episodes: 0
+Policy associations are reviewed annotations. A call can exercise multiple policies.

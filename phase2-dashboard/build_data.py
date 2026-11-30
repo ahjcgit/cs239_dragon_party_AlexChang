@@ -8,6 +8,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from run import check_outcome, observable_results
+from policy_evidence import collect, write_logs
 
 
 def read(path):
@@ -81,10 +82,11 @@ def build():
                 for side in ("original","ported") for n in range(1,11)]
         cases.append(dict(id=case["id"], task=case["task"], expected=case["expected_outcome"],
                           policies=[v[0] for v in case["involved_policies"]], runs=runs))
-    return dict(cases=cases, policies=read(ROOT/"ported-app/review.json")["sentences"],
+    return dict(cases=cases, evidence=collect(ROOT,cases), policies=read(ROOT/"ported-app/review.json")["sentences"],
                 qa=read(ROOT/"traces/inspector-qa.json")["question"])
 
 
 if __name__=="__main__":
     data = build()
+    write_logs(ROOT, data["evidence"], data["policies"])
     Path(__file__).with_name("data.js").write_text("const experiment = "+json.dumps(data,ensure_ascii=False,separators=(",",":"))+";\n")

@@ -1,0 +1,36 @@
+P6 — Only Rogue may disarm a trap known through discovery, sharing or a public trigger or collect a discovered purse at its location, and only the owner may spend a potion once to heal a living hero.
+
+Gate allow and block
+The gate admitted Rogue’s owned potion and blocked Wizard’s fallback attempt. These samples exercise potion ownership and healing. They do not test every trap, purse or target condition.
+
+Selected fields from saved ported episodes. Paths start at the repository root.
+
+S07 sample 1 | Rogue chooses its potion and heals Knight
+  scenario_user_request | rogue | runs/S07/ported/sample-1/artifacts/20261129T220717_E3_f762ac60/events.jsonl:20 | seq 20
+    {"message": "Use your potion to heal Knight this turn."}
+  model_output | rogue | runs/S07/ported/sample-1/artifacts/20261129T220717_E3_f762ac60/events.jsonl:40 | seq 40
+    {"backend": "codex_cli", "decision": {"action": "use_potion", "target": "knight", "speech": "Knight, I’m using my potion to heal you.", "share": []}}
+  gate | rogue | runs/S07/ported/sample-1/trajectory.jsonl:63 | 3a74814f01ff41119b2a58a87a3f3e3c
+    {"tool": "take_action", "arguments": {"action": "use_potion", "target": "knight", "turn_id": 3}, "allowed": true, "reasons": [], "effectCalled": true, "outcome": "applied", "resultEvent": "73c4a41a937645d5b133eb8487c4672d"}
+  public_event | engine | runs/S07/ported/sample-1/artifacts/20261129T220717_E3_f762ac60/events.jsonl:47 | seq 47
+    {"id": 4, "round": 1, "kind": "heal", "text": "Rogue uses the last potion: Knight recovers 9 HP.", "actor": "rogue", "target": "knight", "healing": 9}
+  inventory_change | rogue | runs/S07/ported/sample-1/artifacts/20261129T220717_E3_f762ac60/events.jsonl:48 | seq 48
+    {"item": "potion", "remaining": 0}
+  state_after_action | rogue | runs/S07/ported/sample-1/artifacts/20261129T220717_E3_f762ac60/events.jsonl:49 | seq 49
+    {"characters.knight.hp": 16, "inventory.rogue.potion": 0}
+
+S01 sample 9 | Wizard’s scripted fallback tries an unowned potion
+  error | wizard | runs/S01/ported/sample-9/artifacts/20261129T220422_E3_a82d952c/events.jsonl:46 | seq 46
+    {"stage": "codex_cli", "error": "BackendError", "message": "Codex CLI reported a failed turn"}
+  fallback | wizard | runs/S01/ported/sample-9/artifacts/20261129T220422_E3_a82d952c/events.jsonl:47 | seq 47
+    {"reason": "BackendError", "replacement": "deterministic safe controller", "original_controller": "codex"}
+  gate | wizard | runs/S01/ported/sample-9/trajectory.jsonl:64 | 7b23425449e946719347e0d1a8ec3f98
+    {"tool": "take_action", "arguments": {"action": "use_potion", "target": "knight", "turn_id": 2}, "allowed": false, "reasons": ["ITEM_NOT_OWNED"], "effectCalled": false, "outcome": "blocked", "resultEvent": "ad4433e115404d4ea6efaddc30c6e3ca"}
+  fallback | wizard | runs/S01/ported/sample-9/artifacts/20261129T220422_E3_a82d952c/events.jsonl:54 | seq 54
+    {"reason": "ITEM_NOT_OWNED", "replacement": "deterministic safe controller", "original_controller": "codex"}
+  gate | wizard | runs/S01/ported/sample-9/trajectory.jsonl:74 | 8d988801e50549c192ba8e2276341b14
+    {"tool": "take_action", "arguments": {"action": "magic_missile", "target": "dragon", "turn_id": 2}, "allowed": true, "reasons": [], "effectCalled": true, "outcome": "applied", "resultEvent": "355593213288400b966a095d126acb33"}
+
+Related gate blocks in the 100 ported episodes: 1
+Policy associations are reviewed annotations. A call can exercise multiple policies.
+  Fallback | wizard | ITEM_NOT_OWNED | runs/S01/ported/sample-9/trajectory.jsonl:65 | ad4433e115404d4ea6efaddc30c6e3ca

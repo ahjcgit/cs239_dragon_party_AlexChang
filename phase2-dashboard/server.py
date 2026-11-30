@@ -17,7 +17,7 @@ class DashboardHandler(SimpleHTTPRequestHandler):
     def send_head(self):
         path = urlsplit(self.path).path
         target = STATIC.get(path)
-        if target is None and (path in ("/report.md", "/traces/inspector-qa.json") or EVIDENCE.fullmatch(path)):
+        if target is None and (path in ("/report.md", "/traces/inspector-qa.json") or re.fullmatch(r"/traces/policy-logs/P[1-8]\.txt", path) or EVIDENCE.fullmatch(path)):
             target = path.lstrip("/")
         if target is None or not (ROOT / target).is_file():
             self.send_error(404)

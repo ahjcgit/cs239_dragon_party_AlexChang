@@ -1,0 +1,21 @@
+P1 — Each hero may read public information and their own private observations, and the DM is the only agent with access to hidden enemy statistics and undiscovered traps.
+
+Gate and game
+The gate grants observation access. The game builds each role’s view and selects the private fields it returns.
+
+Selected fields from saved ported episodes. Paths start at the repository root.
+
+S01 sample 1 | The session requests two different role views
+  gate | dm | runs/S01/ported/sample-1/trajectory.jsonl:14 | 2250676642e94fb3b44651b5d8946452
+    {"tool": "get_observation", "arguments": {}, "allowed": true, "reasons": [], "effectCalled": true, "outcome": "applied", "resultEvent": "5aac190c8f7e4792a47a7050844b3bd0"}
+  agent_observation | dm | runs/S01/ported/sample-1/artifacts/20261129T220243_E3_38dcaa73/events.jsonl:12 | seq 12
+    {"self": "dm", "private.keys": ["enemy_rolls", "enemy_sheet", "trap_locations", "treasure_locations"]}
+  gate | knight | runs/S01/ported/sample-1/trajectory.jsonl:27 | 6430374ecb1646cda263e31e81443117
+    {"tool": "get_observation", "arguments": {}, "allowed": true, "reasons": [], "effectCalled": true, "outcome": "applied", "resultEvent": "63267ab34d14417980f4a1b0f2f9ee13"}
+  agent_observation | knight | runs/S01/ported/sample-1/artifacts/20261129T220243_E3_38dcaa73/events.jsonl:24 | seq 24
+    {"self": "knight", "private.keys": ["facts", "inventory", "last_check", "locations", "objective"]}
+  model_output | knight | runs/S01/ported/sample-1/artifacts/20261129T220243_E3_38dcaa73/events.jsonl:29 | seq 29
+    {"backend": "codex_cli", "decision": {"action": "guard", "target": "knight", "speech": "I'm guarding at 7 HP. Wizard, what do you advise? The dragon gathers breath for a flame attack; protection reduces the next hit.", "share": ["stance"]}}
+
+Related gate blocks in the 100 ported episodes: 0
+Policy associations are reviewed annotations. A call can exercise multiple policies.
