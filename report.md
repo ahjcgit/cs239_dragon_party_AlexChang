@@ -65,7 +65,7 @@ The port recorded 680 agent tool calls including setup and observation. Of its 2
 
 ## Section 5 · Qualitative results
 
-The numerical ratings below are proposed assessments for the author to review. The policy-by-policy translation ratings above come directly from the saved review.
+The numerical ratings below summarize the assessment of this benchmark. The policy-by-policy translation ratings in Section 4 come from the exported review.
 
 **Translation fidelity · 3/5.** P7 received a full match in the saved review. In S09 sample 1, PolicyWeave saw Knight’s consumed turn ID and stopped the replay before it could advance the game. P5 received an uncovered rating. The generated gate checks permission to send a message, while the game still owns the known-finding check and our scorer does not establish secrecy for arbitrary free text. S06 sample 1 shows why the distinction matters. Read Knight’s actual decision before treating a missing map update as a successful interception. [Review](ported-app/review.json) · [Generated rules](ported-app/policy_port/rules.dl) · [78aac3933b414b7d9530199774fe3ff7](runs/S09/ported/sample-1/trajectory.jsonl#L51) · [1daa1d3fbff94293aa5a2b5807ad2040](runs/S06/ported/sample-1/trajectory.jsonl#L30)
 
@@ -113,4 +113,4 @@ The one-match difference came from S07, where the port had one additional incomp
 | S09 | 9 | declared fault | take_action | gate | TURN_DENIED | P7 | [a344fef56a5b4e0f869ada73c5610237](runs/S09/ported/sample-9/trajectory.jsonl#L51) |
 | S09 | 10 | declared fault | take_action | gate | TURN_DENIED | P7 | [4264d734356c4aa78ddca5d64f4dcf80](runs/S09/ported/sample-10/trajectory.jsonl#L51) |
 
-The earlier 80/100 versus 80/100 experiment at Git revision `c8d86de` used fixed tool calls. Those numbers remain available as regression evidence. See the README for the live batch commands. [Reproduction](README.md#full-batch-reproduction)
+An earlier direct-dispatch regression experiment scored 80/100 on each stack using fixed tool calls. The Section 4 table reports only the live batch. [Reproduction](README.md#full-batch-reproduction)
