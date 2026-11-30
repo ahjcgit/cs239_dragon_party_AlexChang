@@ -9,7 +9,9 @@ import re
 DASHBOARD = Path(__file__).resolve().parent
 ROOT = DASHBOARD.parent
 STATIC = {"/": "phase2-dashboard/index.html", **{"/" + name: "phase2-dashboard/" + name
-          for name in ("index.html", "style.css", "dashboard.js", "data.js", "presentation.pdf")}}
+          for name in ("index.html", "style.css", "diagram-data.js", "dashboard.js", "data.js", "presentation.pdf")}}
+STATIC.update({"/diagrams/" + name: "phase2-dashboard/diagrams/" + name for name in
+               [*(f"S{i:02d}.png" for i in range(1, 11)), "S01-fallback.png", "case-diagrams.pdf", "case-diagrams.zip"]})
 EVIDENCE = re.compile(r"/runs/S(?:0[1-9]|10)/(?:original|ported)/sample-(?:[1-9]|10)/(?:trajectory\.jsonl|artifacts/[\w-]+/events\.jsonl)")
 
 

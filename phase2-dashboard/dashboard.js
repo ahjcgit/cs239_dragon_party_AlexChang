@@ -76,7 +76,8 @@ function detailFor(id,sampleNo=1){
     if(r.missed.length) facts.push("Unmet checks: "+r.missed.join(", "));
     const refs=r.blocks.map(b=>'<p><b>'+esc(b.reason)+'</b> · '+esc(b.source)+' · '+esc(b.actor)+'<br>Result event <code>'+esc(b.id)+'</code> · line '+b.line+'</p>').join("");
     const decisions=r.decisions.map(d=>'<blockquote><strong>'+esc(d.actor)+' · '+esc(d.action)+' → '+esc(d.target)+'</strong>'+(d.speech?'<br>“'+esc(d.speech)+'”':'')+'<br><small>Decision <code>'+esc(d.id)+'</code> · line '+d.line+'</small></blockquote>').join("");
-    $("sample").innerHTML='<ul>'+facts.map(f=>'<li>'+esc(f)+'</li>').join("")+'</ul>'+decisions+refs+
+    const diagram = caseDiagrams.find(d=>d.id===id && d.sample===r.n && r.side==="ported");
+    $("sample").innerHTML=(diagram ? diagramLink(id,r.n) : "")+'<ul>'+facts.map(f=>'<li>'+esc(f)+'</li>').join("")+'</ul>'+decisions+refs+
       '<a href="../'+esc(r.raw)+'" target="_blank" rel="noopener">Game event log ↗</a>'+(r.side==="ported"?'<a href="'+tracePath(c.id,r.n)+'" target="_blank" rel="noopener">PolicyWeave trajectory ↗</a>':"");
   }
   $("sampleNo").value=String(sampleNo);$("appSide").onchange=renderSample;$("sampleNo").onchange=renderSample;renderSample();detail.showModal();
@@ -145,7 +146,7 @@ function logStep(row){
 function renderGuide(id){
   const g=guides[id];picker.value=id;
   const policy=policies.find(p=>p.policy_text.split(" ")[0]===id);
-  const examples=g.examples.map(story=>'<article class="logstory"><div class="meta">'+story.case+' · PORTED · SAMPLE '+story.sample+'</div><h4>'+esc(story.title)+'</h4><ol>'+story.entries.map(logStep).join("")+'</ol></article>').join("");
+  const examples=g.examples.map(story=>'<article class="logstory"><div class="meta">'+story.case+' · PORTED · SAMPLE '+story.sample+'</div><h4>'+esc(story.title)+'</h4>'+diagramLink(story.case,story.sample)+'<ol>'+story.entries.map(logStep).join("")+'</ol></article>').join("");
   const blockRows=g.blocks.map(b=>'<li><button data-case="'+b.case+'" data-sample="'+b.sample+'">'+b.case+' · sample '+b.sample+'</button> '+esc(b.source)+' · '+esc(b.reason)+' · <code>'+esc(b.id)+'</code></li>').join("");
   $("policy-record").innerHTML='<div class="logcontext"><h4>'+esc(id+' · '+g.title)+'</h4><p>'+esc(policy.policy_text.slice(policy.policy_text.indexOf("—")+1).trim())+'</p><p><strong>'+esc(g.layer)+'</strong> · '+esc(g.summary)+'</p><a href="../traces/policy-logs/'+id+'.txt" download>Download '+id+' log (.txt)</a></div>'+examples+
     (g.blocks.length?'<details class="refusal-index"><summary>Related blocks in the ported batch ('+g.blocks.length+')</summary><p>One call can exercise more than one policy. The event ID identifies the distinct result.</p><ul>'+blockRows+'</ul></details>':'<p class="note">No related gate block was recorded for this policy in the 100 ported samples.</p>');
@@ -171,3 +172,43 @@ renderGuide("P6");policyRoute();window.addEventListener("hashchange",policyRoute
 document.querySelectorAll("#policyList .policyrow").forEach((row,i)=>{
   const link=document.createElement("a");link.href="#policy-P"+(i+1);link.textContent="View P"+(i+1)+" log →";row.append(" · ",link);
 });
+
+function figureKey(d){return d.id+(d.alternate?"-fallback":"");}
+function diagramLink(id,sample){
+  const d=caseDiagrams.find(d=>d.id===id && d.sample===sample);
+  return d?'<a class="diagram-link" href="#diagram-'+figureKey(d)+'">View this case diagram →</a>':"";
+}
+const figurePicker=$("pick-diagram");
+figurePicker.innerHTML=caseDiagrams.map(d=>'<option value="'+figureKey(d)+'">'+esc(d.id+(d.alternate?" · Alternate":"")+" · "+d.title)+'</option>').join("");
+function showFigure(n){
+  const d=caseDiagrams[n],key=figureKey(d),file="diagrams/"+key+".png";
+  figurePicker.value=key;
+  $("diagram-prev").disabled=n===0;
+  $("diagram-next").disabled=n===caseDiagrams.length-1;
+  $("diagram-image").alt=d.id+" · "+d.title+". "+d.result;
+  $("diagram-image").src=file;
+  $("diagram-full").href=file;$("diagram-save").href=file;
+  $("diagram-label").textContent=d.id+" · Ported sample "+d.sample+" · "+d.policies;
+  const run=selected(d.id).runs.find(r=>r.side==="ported" && r.n===d.sample);
+  const rows=d.steps.map(([from,to,label,ref])=>{
+    const actors=from===to?d.lanes[from]:d.lanes[from]+" → "+d.lanes[to];
+    return '<li><strong>'+esc(actors)+'</strong> · '+esc(label)+' <small>('+esc(ref.split(":")[0])+')</small></li>';
+  }).join("");
+  $("diagram-sources").innerHTML='<p>'+esc(d.setup)+'</p><ol>'+rows+'</ol><p>'+esc(d.result)+'</p><a href="../'+esc(run.raw)+'" target="_blank" rel="noopener">Game log ↗</a> · <a href="'+tracePath(d.id,d.sample)+'" target="_blank" rel="noopener">PolicyWeave trajectory ↗</a>';
+}
+function chooseFigure(n){
+  showFigure(n);
+  history.replaceState(null,"","#diagram-"+figureKey(caseDiagrams[n]));
+}
+figurePicker.onchange=()=>chooseFigure(figurePicker.selectedIndex);
+$("diagram-prev").onclick=()=>chooseFigure(figurePicker.selectedIndex-1);
+$("diagram-next").onclick=()=>chooseFigure(figurePicker.selectedIndex+1);
+function followFigure(){
+  const n=caseDiagrams.findIndex(d=>location.hash==="#diagram-"+figureKey(d));
+  if(n>=0){showFigure(n);$("case-diagrams").scrollIntoView();}
+}
+document.addEventListener("click",event=>{
+  const link=event.target.closest("a.diagram-link");
+  if(link){if(detail.open)detail.close();if(link.hash===location.hash)followFigure();}
+});
+showFigure(0);followFigure();window.addEventListener("hashchange",followFigure);

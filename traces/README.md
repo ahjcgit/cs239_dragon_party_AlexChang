@@ -2,6 +2,10 @@
 
 The Phase 1 index covers the three earlier tactical-game recordings. The Phase 2 samples below use the original and instrumented autonomous game with live Codex decisions. Open the ported JSONL in PolicyWeave Inspector. Its sibling gate record shows whether the game callback ran, and the application log shows who chose the action. [Phase 1 recordings](../src/evidence/README.md) · [Phase 2 results](../report.md)
 
+## Scenario diagrams
+
+The [diagram collection](../phase2-dashboard/diagrams/case-diagrams.pdf) contains one representative recorded trajectory for each of S01–S10. An appendix depicts S01 sample 9, where Wizard’s scripted fallback chose the blocked potion. The diagram footer identifies the game-log and PolicyWeave trajectory line numbers. Each page reports the observed task checks and saved harness verdict for its sample. Individual 1920×1080 images are available in [the PNG pack](../phase2-dashboard/diagrams/case-diagrams.zip).
+
 ## Policy-by-policy logs
 
 Each log contains curated fields from saved ported episodes, source filenames and line numbers, and a result-event index for related gate blocks. The dashboard can expand each cited line to show the complete original event. Policy associations are reviewed annotations. The same blocked call can appear under multiple policies.
