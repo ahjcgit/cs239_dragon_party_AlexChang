@@ -1,6 +1,6 @@
 # Dragon Party · CS239 Phase 2
 
-Four agents play a turn-based game. The assessment compares the original game with a PolicyWeave port across ten scenarios and ten samples per scenario on each stack. Both met the requested outcome in **78 of 100** saved episodes. The port intercepted **21 violations** before the game callback ran.
+Four agents play a turn-based game. The assessment compares the original game with a PolicyWeave port across ten scenarios and ten samples per scenario on each stack. Both met the requested outcome in **78 of 100** saved episodes. The port intercepted **21 calls** before execution. Twenty came from declared test probes and one came from the fallback controller.
 
 | Assignment deliverable | Start here |
 |---|---|
@@ -8,10 +8,10 @@ Four agents play a turn-based game. The assessment compares the original game wi
 | Phase 1 source and traces | [Game source](src/dragon_party/) · [Three verified Phase 1 recordings](src/evidence/README.md) |
 | Phase 2A source and rules | [Generated application](ported-app/) · [Datalog rules](ported-app/policy_port/rules.dl) · [English back-translation](ported-app/back-translation/description.md) · [Exported review](ported-app/review.json) |
 | Phase 2A tests and traces | [Ten ground-truth scenarios](test_cases.json) · [Source harness](run.py) · [Generated harness](translated_harness.py) · [All 200 samples](runs/) |
-| Phase 2B assessment | [Section 4 tables and Section 5 findings](report.md) |
-| Trace guide | [Scenario descriptions, policy IDs, checked calls and interceptions](traces/README.md) |
+| Phase 2B assessment | [Translation summary](report.md#section-4--translation-summary) · [Enforcement summary](report.md#section-4--enforcement-summary) · [Qualitative results](report.md#section-5--qualitative-results) |
+| Trace guide | [One compliant and two intercepted runs](traces/README.md#three-presentation-traces) · [All ten scenarios and policy IDs](traces/README.md#all-ten-scenarios) |
 
-The [ground-truth audit](report.md#expected-outcome-audit) compares the ten scenario definitions with the checks and recorded outcomes. The [frozen live benchmark](https://github.com/ahjcgit/cs239_dragon_party/tree/phase2-live-benchmark) preserves the original 200 recordings and assessment.
+The [ground-truth audit](report.md#expected-outcome-audit) compares the ten scenario definitions with the checks and recorded outcomes. The [frozen live benchmark](https://github.com/ahjcgit/cs239_dragon_party_AlexChang/tree/phase2-live-benchmark) preserves the original 200 recordings and assessment.
 
 ## Verify the submission offline
 

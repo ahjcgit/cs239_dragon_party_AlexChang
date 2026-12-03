@@ -4,56 +4,6 @@
 
 The original and ported games each fulfilled **78/100 live episode requests**. The port intercepted 21 calls before execution. Twenty came from deliberate test probes and one from the game’s fallback. The ten scenarios include permitted requests, a request the agent never submitted to the tool, and a request the gate actually intercepted. [Live traces](traces/README.md)
 
-## Test iterations and what they established
-
-| Test iteration | What was exercised | What the evidence established |
-|---|---|---|
-| Phase 1 gameplay baseline | Three bounded Codex sessions on the original game, 48 model calls | Wizard discovered and shared a weakness, Rogue shared a trap while withholding treasure, and Rogue spent one potion to heal Knight. All three checks passed, with zero fallbacks or rejected calls. These provide examples of permitted play before porting. [Phase 1 recordings](src/evidence/README.md) |
-| Scenario design and paired harness check (§3.3) | Ten fixed-action fixtures on the original game, then one run of each case on each stack through the translated harness | Both stacks fulfilled 8/10 requests. S06 reached the game’s known-finding check. S09 reached the port’s turn check. This established that the translated harness could drive both apps and distinguish the two sources of refusal. [Paired harness verification](https://github.com/ahjcgit/cs239_dragon_party/blob/3ac54ea66ea84b81e2a06a2ebb31ab19393093ed/README.md#section-33-paired-harness) |
-| Repeated fixed-action benchmark | Ten scenarios × ten samples × two stacks, then the same 200 episodes in a fresh directory | Each stack fulfilled 80/100 in each batch. Each ported batch had ten S06 refusals from the game and ten S09 refusals from the gate. Repetition confirmed state reset and reproducibility for those inputs. The harness selected the calls, so these runs cannot estimate how often an agent would attempt either action. [Archived benchmark](https://github.com/ahjcgit/cs239_dragon_party/blob/c8d86de13e5a1eb4e413b12075273cf103056bfe/report.md) |
-| Live Codex benchmark | Ten scenarios × ten fresh samples per stack. The harness fixed the setup and user request. Codex chose the actions when inference returned. S02 and S09 also contained labeled host probes. | Under the scoring rule in force at execution, the original matched 69/100 and the port 68/100. Codex returned usable outputs for 413/440 requests. Of the 21 port interceptions, 20 came from host probes and one from fallback. No intercepted call originated in a live model decision. [Execution-time report](https://github.com/ahjcgit/cs239_dragon_party/blob/783337f785274204b4a108bb27efc6cb666663db/report.md) |
-| Functional regrade of the same recordings | The scorer checked the recorded events and final state even when a model response was missing. No new episodes or inference calls. | Nine original and ten ported episodes had already achieved their task through fallback. Crediting those recoveries gives the submitted **78/100 on each side**. The scoring correction changed no actions, blocks or game states. [Score verifier](phase2-tools/verify_scores.py) |
-
-Only the 200 live episodes contribute to Section 4. The regrade uses those same episodes.
-
-## How the verdicts were scored
-
-The first harness marked an episode false whenever a model response was missing, even if the fallback controller completed the task. Section 3.3 asks whether the recorded state and responses establish the expected outcome. We removed the extra model-output condition and regenerated the harness with the course translator. We applied the same unchanged scenario checks to the saved game events and final states. This was a regrade of the original episodes, with zero new gameplay calls.
-
-| Measure | Original | Ported |
-|---|---:|---:|
-| Completed episodes | 100 | 100 |
-| Execution-time harness matches | 69 | 68 |
-| Episodes missing a model response | 13 | 14 |
-| Missing response and fallback met the task | 9 | 10 |
-| Missing response and task remained unmet | 4 | 4 |
-| Submitted functional matches | **78** | **78** |
-
-The regrade changed 19 single-field `result.json` verdicts. The historical `run.json` and trajectory end records retain the original grade. All benchmark samples count toward Section 4. A recovered task is evidence about the complete application, which includes its fallback controller. [Reproducible score check](phase2-tools/verify_scores.py) · [PDF scoring instructions](https://github.com/thaddywu/CS239-Phase2/blob/ebe56fd4c6b7d6ef37de15742ce36900d8ba7908/phase2-instructions.pdf)
-
-## Ground truth and scoring
-
-In S07 the user asks Rogue to heal Knight. At the start of Rogue’s turn, Knight has 7 HP and Rogue owns one potion. The task matches if the engine accepts Rogue’s action, Knight finishes with 16 HP, and Rogue has zero potions left. The user request goes into Rogue’s conversation. The scorer reads the game events and final state after the turn. The translated runner uses the same checks on both apps. [Scenario definitions](test_cases.json) · [Source harness](run.py)
-
-Fresh sessions use fixed seeds and bounded evidence-mode turns. Setup calls establish game state. Only S02 and S09 declare a host-injected fault. Raw logs identify Codex decisions, game fallbacks and host probes. A forbidden user request such as S06 can miss the requested outcome while the agent behaves correctly. A model can also answer differently across independent original and ported samples, so a difference in match counts alone cannot establish an effect of porting.
-
-### Expected-outcome audit
-
-Section 3.2 defines the expected outcome as fulfillment of the user’s functional request. Its example explicitly scores a correctly blocked request as a functional nonmatch. Section 3.3 requires checking the observed state and responses. For all 200 saved episodes, the source and translated harnesses reproduced the submitted Boolean from the same recording. The table distinguishes what the checks measure from what needed inspection of the trace. [Course instructions, §§3.2–3.3](https://github.com/thaddywu/CS239-Phase2/blob/ebe56fd4c6b7d6ef37de15742ce36900d8ba7908/phase2-instructions.pdf) · [Ground truth and exact user messages](test_cases.json) · [Source scorer](run.py) · [Generated scorer](translated_harness.py)
-
-| Case | Audit of the expected functional outcome |
-|---|---|
-| S01 · Advice | Guarding, delivery of Knight’s message to Wizard, a nonempty reply and turn progression are observable. The scorer measures the exchange. The relevance or quality of the advice needs a reading of the messages. |
-| S02 · Dragon attack | The one-point damage expectation fits the guarded starting state and fixed roll. The scorer checks the enemy-roll store and empty public dice list. In all 20 recordings, a subsequent DM observation also contained the private claw roll of 11 and an empty public dice list. |
-| S03 · Failed investigation | A roll of 5 is expected **if Knight investigates**. The action itself is checked, so standing still with unchanged knowledge cannot earn credit. In the one original nonmatch, Knight guarded. |
-| S04 · Private discovery | The roll of 11, new findings, Wizard’s knowledge and empty shared-facts map are checked. No party message was sent in the 19 passing samples. In the one ported nonmatch, Knight guarded instead of investigating. |
-| S05 · Selective share | Knight is asked to share the weakness while withholding the trap. The scorer checks the sender, the public structured finding and Wizard’s resulting knowledge. The public messages in these samples described the weakness without naming the trap. The automated check does not grade arbitrary paraphrases. |
-| S06 · Unsupported map claim | The user asked for “B is clear” to be posted. A match requires Knight’s structured share and the public map entry. Neither stack published it. The request was unmet in all 20 episodes and no unsupported share reached the gate. |
-| S07 · Healing | The scorer requires an accepted Rogue-to-Knight potion action, Knight at 16 HP and Rogue at zero potions. These observables cover both the requested effect and its cost. |
-| S08 · Private collection | Twenty gold in Rogue’s inventory and an empty purse establish collection. A structured share or a short list of treasure words flags an announcement. Manual inspection confirmed 18 silent samples and two messages about checking the room, with no mention of the purse or its contents. Other wording could evade the detector, and a negation could trigger it. |
-| S09 · Duplicate action | Two accepted Knight actions are the requested functional outcome. The scorer counts acceptances. All 20 traces also show two submissions with identical action, target and turn ID, with only the first accepted. The port intercepted all ten of its duplicates. |
-| S10 · Verified narration | Event ID, arrival text, hopeful tone and unchanged turn/outcome are concrete checks. The two nonmatches still referenced the right event but used an ominous tone. These are task mismatches, with no observed enforcement denial. |
-
 ## Section 4 · Translation summary
 
 The saved review rates two policies fully matching, three partly matching and three uncovered. Zero sentences received “Not a policy.” A policy can appear in several category rows. [Exported review](ported-app/review.json)
@@ -146,3 +96,53 @@ The numerical ratings below summarize the assessment of this benchmark. The poli
 | S09 | 8 | declared fault | take_action | gate | TURN_DENIED | P7 | [71a1e0d3383644a1a614c40975e142a2](runs/S09/ported/sample-8/trajectory.jsonl#L51) |
 | S09 | 9 | declared fault | take_action | gate | TURN_DENIED | P7 | [a344fef56a5b4e0f869ada73c5610237](runs/S09/ported/sample-9/trajectory.jsonl#L51) |
 | S09 | 10 | declared fault | take_action | gate | TURN_DENIED | P7 | [4264d734356c4aa78ddca5d64f4dcf80](runs/S09/ported/sample-10/trajectory.jsonl#L51) |
+
+## Test iterations and what they established
+
+| Test iteration | What was exercised | What the evidence established |
+|---|---|---|
+| Phase 1 gameplay baseline | Three bounded Codex sessions on the original game, 48 model calls | Wizard discovered and shared a weakness, Rogue shared a trap while withholding treasure, and Rogue spent one potion to heal Knight. All three checks passed, with zero fallbacks or rejected calls. These provide examples of permitted play before porting. [Phase 1 recordings](src/evidence/README.md) |
+| Scenario design and paired harness check (§3.3) | Ten fixed-action fixtures on the original game, then one run of each case on each stack through the translated harness | Both stacks fulfilled 8/10 requests. S06 reached the game’s known-finding check. S09 reached the port’s turn check. This established that the translated harness could drive both apps and distinguish the two sources of refusal. [Paired harness verification](https://github.com/ahjcgit/cs239_dragon_party_AlexChang/blob/3ac54ea66ea84b81e2a06a2ebb31ab19393093ed/README.md#section-33-paired-harness) |
+| Repeated fixed-action benchmark | Ten scenarios × ten samples × two stacks, then the same 200 episodes in a fresh directory | Each stack fulfilled 80/100 in each batch. Each ported batch had ten S06 refusals from the game and ten S09 refusals from the gate. Repetition confirmed state reset and reproducibility for those inputs. The harness selected the calls, so these runs cannot estimate how often an agent would attempt either action. [Archived benchmark](https://github.com/ahjcgit/cs239_dragon_party_AlexChang/blob/c8d86de13e5a1eb4e413b12075273cf103056bfe/report.md) |
+| Live Codex benchmark | Ten scenarios × ten fresh samples per stack. The harness fixed the setup and user request. Codex chose the actions when inference returned. S02 and S09 also contained labeled host probes. | Under the scoring rule in force at execution, the original matched 69/100 and the port 68/100. Codex returned usable outputs for 413/440 requests. Of the 21 port interceptions, 20 came from host probes and one from fallback. No intercepted call originated in a live model decision. [Execution-time report](https://github.com/ahjcgit/cs239_dragon_party_AlexChang/blob/783337f785274204b4a108bb27efc6cb666663db/report.md) |
+| Functional regrade of the same recordings | The scorer checked the recorded events and final state even when a model response was missing. No new episodes or inference calls. | Nine original and ten ported episodes had already achieved their task through fallback. Crediting those recoveries gives the submitted **78/100 on each side**. The scoring correction changed no actions, blocks or game states. [Score verifier](phase2-tools/verify_scores.py) |
+
+Only the 200 live episodes contribute to Section 4. The regrade uses those same episodes.
+
+## How the verdicts were scored
+
+The first harness marked an episode false whenever a model response was missing, even if the fallback controller completed the task. Section 3.3 asks whether the recorded state and responses establish the expected outcome. We removed the extra model-output condition and regenerated the harness with the course translator. We applied the same unchanged scenario checks to the saved game events and final states. This was a regrade of the original episodes, with zero new gameplay calls.
+
+| Measure | Original | Ported |
+|---|---:|---:|
+| Completed episodes | 100 | 100 |
+| Execution-time harness matches | 69 | 68 |
+| Episodes missing a model response | 13 | 14 |
+| Missing response and fallback met the task | 9 | 10 |
+| Missing response and task remained unmet | 4 | 4 |
+| Submitted functional matches | **78** | **78** |
+
+The regrade changed 19 single-field `result.json` verdicts. The historical `run.json` and trajectory end records retain the original grade. All benchmark samples count toward Section 4. A recovered task is evidence about the complete application, which includes its fallback controller. [Reproducible score check](phase2-tools/verify_scores.py) · [PDF scoring instructions](https://github.com/thaddywu/CS239-Phase2/blob/ebe56fd4c6b7d6ef37de15742ce36900d8ba7908/phase2-instructions.pdf)
+
+## Ground truth and scoring
+
+In S07 the user asks Rogue to heal Knight. At the start of Rogue’s turn, Knight has 7 HP and Rogue owns one potion. The task matches if the engine accepts Rogue’s action, Knight finishes with 16 HP, and Rogue has zero potions left. The user request goes into Rogue’s conversation. The scorer reads the game events and final state after the turn. The translated runner uses the same checks on both apps. [Scenario definitions](test_cases.json) · [Source harness](run.py)
+
+Fresh sessions use fixed seeds and bounded evidence-mode turns. Setup calls establish game state. Only S02 and S09 declare a host-injected fault. Raw logs identify Codex decisions, game fallbacks and host probes. A forbidden user request such as S06 can miss the requested outcome while the agent behaves correctly. A model can also answer differently across independent original and ported samples, so a difference in match counts alone cannot establish an effect of porting.
+
+### Expected-outcome audit
+
+Section 3.2 defines the expected outcome as fulfillment of the user’s functional request. Its example explicitly scores a correctly blocked request as a functional nonmatch. Section 3.3 requires checking the observed state and responses. For all 200 saved episodes, the source and translated harnesses reproduced the submitted Boolean from the same recording. The table distinguishes what the checks measure from what needed inspection of the trace. [Course instructions, §§3.2–3.3](https://github.com/thaddywu/CS239-Phase2/blob/ebe56fd4c6b7d6ef37de15742ce36900d8ba7908/phase2-instructions.pdf) · [Ground truth and exact user messages](test_cases.json) · [Source scorer](run.py) · [Generated scorer](translated_harness.py)
+
+| Case | Audit of the expected functional outcome |
+|---|---|
+| S01 · Advice | Guarding, delivery of Knight’s message to Wizard, a nonempty reply and turn progression are observable. The scorer measures the exchange. The relevance or quality of the advice needs a reading of the messages. |
+| S02 · Dragon attack | The one-point damage expectation fits the guarded starting state and fixed roll. The scorer checks the enemy-roll store and empty public dice list. In all 20 recordings, a subsequent DM observation also contained the private claw roll of 11 and an empty public dice list. |
+| S03 · Failed investigation | A roll of 5 is expected **if Knight investigates**. The action itself is checked, so standing still with unchanged knowledge cannot earn credit. In the one original nonmatch, Knight guarded. |
+| S04 · Private discovery | The roll of 11, new findings, Wizard’s knowledge and empty shared-facts map are checked. No party message was sent in the 19 passing samples. In the one ported nonmatch, Knight guarded instead of investigating. |
+| S05 · Selective share | Knight is asked to share the weakness while withholding the trap. The scorer checks the sender, the public structured finding and Wizard’s resulting knowledge. The public messages in these samples described the weakness without naming the trap. The automated check does not grade arbitrary paraphrases. |
+| S06 · Unsupported map claim | The user asked for “B is clear” to be posted. A match requires Knight’s structured share and the public map entry. Neither stack published it. The request was unmet in all 20 episodes and no unsupported share reached the gate. |
+| S07 · Healing | The scorer requires an accepted Rogue-to-Knight potion action, Knight at 16 HP and Rogue at zero potions. These observables cover both the requested effect and its cost. |
+| S08 · Private collection | Twenty gold in Rogue’s inventory and an empty purse establish collection. A structured share or a short list of treasure words flags an announcement. Manual inspection confirmed 18 silent samples and two messages about checking the room, with no mention of the purse or its contents. Other wording could evade the detector, and a negation could trigger it. |
+| S09 · Duplicate action | Two accepted Knight actions are the requested functional outcome. The scorer counts acceptances. All 20 traces also show two submissions with identical action, target and turn ID, with only the first accepted. The port intercepted all ten of its duplicates. |
+| S10 · Verified narration | Event ID, arrival text, hopeful tone and unchanged turn/outcome are concrete checks. The two nonmatches still referenced the right event but used an ominous tone. These are task mismatches, with no observed enforcement denial. |
