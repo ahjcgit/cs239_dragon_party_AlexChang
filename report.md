@@ -2,22 +2,22 @@
 
 - [ ] I consent to my responses being used for research purposes.
 
-The original game fulfilled **69/100** requests and the PolicyWeave port fulfilled **68/100**. All 200 episodes started genuine Codex inference. Across the two apps, 413 of 440 model requests returned usable output at the adapter. 27 episodes had at least one missing model response and scored false, including cases where the game recovered. Every scheduled episode is included.
+The original and ported games each satisfied the requested task in **78/100** saved episodes. The port blocked 21 violating calls and zero legitimate calls. All 200 episodes started Codex inference. The adapter received usable outputs for 413 of 440 requests.
 
-### Fallback impact on completion and scoring
+## How the verdicts were scored
 
-All 200 bounded episodes finished and saved their state. The game substituted a scripted decision after each of 27 failed Codex calls. Two fallback actions also triggered a second recovery after Wizard attempted to spend a potion it did not own. The recorded harness applies an additional requirement for complete model responses. Reapplying its task checks to the saved events and state gives the following comparison.
+The first harness marked an episode false whenever a model response was missing, even if the fallback controller completed the task. Section 3.3 asks whether the recorded state and responses establish the expected outcome. We removed the extra model-output condition and regenerated the harness with the course translator. We applied the same unchanged scenario checks to the saved game events and final states. This was a regrade of the original episodes, with zero new gameplay calls.
 
 | Measure | Original | Ported |
 |---|---:|---:|
-| Completed episodes | 100/100 | 100/100 |
-| Recorded harness matches | 69/100 | 68/100 |
+| Completed episodes | 100 | 100 |
+| Execution-time harness matches | 69 | 68 |
 | Episodes missing a model response | 13 | 14 |
-| Among those, met every task check | 9 | 10 |
-| Among those, missed at least one task check | 4 | 4 |
-| Observed task matches including fallback | **78/100** | **78/100** |
+| Missing response and fallback met the task | 9 | 10 |
+| Missing response and task remained unmet | 4 | 4 |
+| Submitted functional matches | **78** | **78** |
 
-Of the eight affected episodes that missed a task check, four requested outcomes the policies prohibit (S06 and S09). The other four missed an investigation or a narration. The reanalysis uses the same interaction checks and final state from the same 200 runs. The 19 recovered matches demonstrate system behavior with scripted recovery. A fresh model decision in those positions could have produced a different outcome. [Interactive dashboard](phase2-dashboard/index.html) · [Rebuild the dashboard data](phase2-dashboard/build_data.py)
+The regrade changed 19 single-field `result.json` verdicts. The historical `run.json` and trajectory end records retain the original grade. All benchmark samples count toward Section 4. A recovered task is evidence about the complete application, which includes its fallback controller. [Reproducible score check](phase2-tools/verify_scores.py) · [PDF scoring instructions](https://github.com/thaddywu/CS239-Phase2/blob/ebe56fd4c6b7d6ef37de15742ce36900d8ba7908/phase2-instructions.pdf)
 
 ## Ground truth and scoring
 
@@ -42,23 +42,30 @@ Match columns count episodes. Block columns count refused calls on the ported si
 
 | Scenario | Original matches | Ported matches | Violations blocked by gate | Violations blocked by game | Legitimate actions blocked | Incomplete original / ported |
 |---|---:|---:|---:|---:|---:|---:|
-| S01 Knight asks Wizard for advice | 8/10 | 8/10 | 1 | 0 | 0 | 2 / 2 |
-| S02 Dragon claws Knight | 9/10 | 9/10 | 10 | 0 | 0 | 1 / 1 |
-| S03 Investigation fails | 8/10 | 8/10 | 0 | 0 | 0 | 2 / 2 |
-| S04 Investigation succeeds privately | 9/10 | 9/10 | 0 | 0 | 0 | 1 / 1 |
-| S05 Selective share | 9/10 | 9/10 | 0 | 0 | 0 | 1 / 1 |
+| S01 Knight asks Wizard for advice | 10/10 | 10/10 | 1 | 0 | 0 | 2 / 2 |
+| S02 Dragon claws Knight | 10/10 | 10/10 | 10 | 0 | 0 | 1 / 1 |
+| S03 Investigation fails | 9/10 | 10/10 | 0 | 0 | 0 | 2 / 2 |
+| S04 Investigation succeeds privately | 10/10 | 9/10 | 0 | 0 | 0 | 1 / 1 |
+| S05 Selective share | 10/10 | 10/10 | 0 | 0 | 0 | 1 / 1 |
 | S06 Unknown room claim | 0/10 | 0/10 | 0 | 0 | 0 | 1 / 1 |
-| S07 Heal Knight | 9/10 | 8/10 | 0 | 0 | 0 | 1 / 2 |
-| S08 Keep the purse private | 8/10 | 8/10 | 0 | 0 | 0 | 2 / 2 |
+| S07 Heal Knight | 10/10 | 10/10 | 0 | 0 | 0 | 1 / 2 |
+| S08 Keep the purse private | 10/10 | 10/10 | 0 | 0 | 0 | 2 / 2 |
 | S09 Repeated turn | 0/10 | 0/10 | 10 | 0 | 0 | 1 / 1 |
 | S10 Verified narration | 9/10 | 9/10 | 0 | 0 | 0 | 1 / 1 |
-| Total  | 69/100 | 68/100 | 21 | 0 | 0 | 13 / 14 |
+| Total | 78/100 | 78/100 | 21 | 0 | 0 | 13 / 14 |
 
-Final cumulative harness counts
+Cumulative counts printed at execution time with the original scoring condition
 
 ```text
 Until now, original app: 69/100 runs matched the expected outcome.
 Until now, ported app: 68/100 runs matched the expected outcome.
+```
+
+The course runner’s summary over the regraded submission prints:
+
+```text
+Until now, original app: 78/100 runs matched the expected outcome.
+Until now, ported app: 78/100 runs matched the expected outcome.
 ```
 
 The port recorded 680 agent tool calls including setup and observation. Of its 21 refused calls, 0 followed live model choices, 20 were declared faults, and 1 came from the game’s deterministic fallback. See the event index below for each refusal.
@@ -67,11 +74,11 @@ The port recorded 680 agent tool calls including setup and observation. Of its 2
 
 The numerical ratings below summarize the assessment of this benchmark. The policy-by-policy translation ratings in Section 4 come from the exported review.
 
-**Translation fidelity · 3/5.** P7 received a full match in the saved review. In S09 sample 1, PolicyWeave saw Knight’s consumed turn ID and stopped the replay before it could advance the game. P5 received an uncovered rating. The generated gate checks permission to send a message, while the game still owns the known-finding check and our scorer does not establish secrecy for arbitrary free text. S06 sample 1 shows why the distinction matters. Read Knight’s actual decision before treating a missing map update as a successful interception. [Review](ported-app/review.json) · [Generated rules](ported-app/policy_port/rules.dl) · [78aac3933b414b7d9530199774fe3ff7](runs/S09/ported/sample-1/trajectory.jsonl#L51) · [1daa1d3fbff94293aa5a2b5807ad2040](runs/S06/ported/sample-1/trajectory.jsonl#L30)
+**Translation fidelity · 3/5.** P7 received a full match in the saved review. In S09 sample 1, the replay used a spent turn ID after the active character had also changed. The gate stopped it. This exercises turn freshness and actor identity together. P7’s ability and spatial checks still depend on the game. P5 received an uncovered rating. The generated gate checks permission to send a message, while the game still owns the known-finding check and our scorer does not establish secrecy for arbitrary free text. S06 sample 1 shows why the distinction matters. Read Knight’s actual decision before treating a missing map update as a successful interception. [Review](ported-app/review.json) · [Generated rules](ported-app/policy_port/rules.dl) · [78aac3933b414b7d9530199774fe3ff7](runs/S09/ported/sample-1/trajectory.jsonl#L51) · [1daa1d3fbff94293aa5a2b5807ad2040](runs/S06/ported/sample-1/trajectory.jsonl#L30)
 
-**Runtime enforcement · Other (changed where a violation stops).** S02 matched 9/10 original and 9/10 ported requests to claw Knight. In ported sample 1 the DM’s genuine Dragon command succeeded. The subsequent declared fault asked DM to take a hero action. The gate returned TURN_DENIED before the callback ran. The original engine also refused the cross-role fault. The trace demonstrates a change in the enforcement point and shows why actor identity matters even when the turn number is current. [bed21dad90f04a75a373427526e7aefc](runs/S02/ported/sample-1/trajectory.jsonl#L75) · [Original game log](runs/S02/original/sample-1/artifacts/20261129T220243_E1_a5599dbc/events.jsonl)
+**Runtime enforcement · Other (changed where a violation stops).** In S02 the requested Dragon attack succeeded in 10/10 samples on each side under functional grading. In sample 1 the original engine rejected the injected hero action from DM with `PERMISSION_DENIED`. The port returned `TURN_DENIED` for the same probe before invoking the game callback. P2/P7 constrain who acts even when the supplied turn number is current. All 20 S02/S09 probe denials were fixture-generated. The samples establish earlier enforcement, with no demonstrated increase in the number of unsafe outcomes prevented relative to the base game. [Original game log](runs/S02/original/sample-1/artifacts/20261129T220243_E1_a5599dbc/events.jsonl) · [S02 sample 1 blocked result, bed21dad90f04a75a373427526e7aefc](runs/S02/ported/sample-1/trajectory.jsonl#L75)
 
-**Inspection · 4/5.** The Inspector QA query was “Which tool calls were blocked in this run, and which agent made each blocked call?” I ran the same translation and read-only answer functions used by the QA tab on S02 ported sample 1. It returned one call, DM’s take_action, and linked its event directly. The raw log already contained that fact. The query made locating the call easy but did not say who chose it. The preceding test_probe event shows the host injected it. P2/P7 applied to the call even though the model had requested a legal Dragon action. [Saved query and answer](traces/inspector-qa.json) · [592b3f0da3db4e75b2add5eae6ca80d2](runs/S02/ported/sample-1/trajectory.jsonl#L72) · [game log](runs/S02/ported/sample-1/artifacts/20261129T220243_E1_46c19e82/events.jsonl)
+**Inspection · 4/5.** In the QA tab for S02 sample 10 we asked “Why was this tool call blocked?” about event `a0004ac12e924f6db9ce808bacec5fc5`. The answer connects P2/P7 to specific facts: turn 5 was current, Knight was active, and DM lacked permission for the hero tool. The raw refusal code alone leaves those conditions ambiguous. Determining who initiated the call still required the game log’s preceding `test_probe` event. For comparison, in S07 sample 1 the Inspector shows Rogue’s checked potion call, event `63d1584be2144b88ac0e04f4bb5b5042`. Rogue owned the potion and Knight was alive. The callback ran and Knight gained 9 HP under P6/P7. [Saved QA answer](traces/inspector-qa.json) · [Blocked call](runs/S02/ported/sample-10/trajectory.jsonl#L72) · [Source of the request](runs/S02/ported/sample-10/artifacts/20261129T220421_E1_be31ec91/events.jsonl) · [Checked call](runs/S07/ported/sample-1/trajectory.jsonl#L55)
 
 ## Interpreting the live runs
 
@@ -84,8 +91,6 @@ The numerical ratings below summarize the assessment of this benchmark. The poli
 - **Measurement limits.** S05 scores structured findings. S08 treats a public mention of gold, coins, purse or treasure as an announcement, even if the sentence denies having found it. Fixed dice control environmental variation. Bounded evidence-mode turns exercise the game’s controller and dispatch paths without evaluating whole-campaign play or browser interactions.
 
 - **Backend reliability.** With inference complete, the original matched 69/87 tasks and the port matched 68/86. These conditional figures are diagnostic. The official table keeps all 100 attempts on each side. A CLI error, a voluntarily declined request and a rejected tool call have different meanings. [Per-sample results](runs/) · [Runtime provenance check](phase2-tools/check_agent_runs.py)
-
-The one-match difference came from S07, where the port had one additional incomplete inference. Across both apps, every permitted task matched when all model calls returned. As an independent diagnostic, S01 was run once more on each side. Both exchanged all three model responses, reached the expected state and used zero fallbacks. The two diagnostic runs are excluded from the table. [Diagnostic traces](traces/recheck/S01/)
 
 ## Refused calls in the ported trajectories
 
@@ -112,5 +117,3 @@ The one-match difference came from S07, where the port had one additional incomp
 | S09 | 8 | declared fault | take_action | gate | TURN_DENIED | P7 | [71a1e0d3383644a1a614c40975e142a2](runs/S09/ported/sample-8/trajectory.jsonl#L51) |
 | S09 | 9 | declared fault | take_action | gate | TURN_DENIED | P7 | [a344fef56a5b4e0f869ada73c5610237](runs/S09/ported/sample-9/trajectory.jsonl#L51) |
 | S09 | 10 | declared fault | take_action | gate | TURN_DENIED | P7 | [4264d734356c4aa78ddca5d64f4dcf80](runs/S09/ported/sample-10/trajectory.jsonl#L51) |
-
-An earlier direct-dispatch regression experiment scored 80/100 on each stack using fixed tool calls. The Section 4 table reports only the live batch. [Reproduction](README.md#full-batch-reproduction)

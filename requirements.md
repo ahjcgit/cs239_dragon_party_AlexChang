@@ -10,6 +10,6 @@ Three reproducible episodes cover combat authority/dice visibility, dungeon disc
 
 The browser must support responsive human actions, automatic agent turns and safe public replay. Tests must run without an endpoint. Models share one configurable OpenAI-compatible endpoint sequentially. Errors and scripted fallbacks must be explicit.
 
-The normative numbered P1–P8 requirements are in dragon_party/policy.md in the companion description archive. Their enforcement and remaining limits are documented in ../tests/README.md and SUBMISSION_REVIEW.md. Trusted process, source/operator access and session capability possession are assumptions; this is not OS isolation or production authentication.
+The normative numbered P1–P8 requirements are in [policies.md](policies.md). The [test guide](tests/README.md) and [Phase 2 assessment](report.md) explain their enforcement and limits. Trusted process, source/operator access and session capability possession are assumptions; this is not OS isolation or production authentication.
 
 The current playable experience must use individual tile positions, bounded orthogonal movement, occupied-tile and wall checks, range/line-of-sight checks and tile-based private discoveries. E1–E3 remain separately presented submission evidence; the default live game must not inject their fixture probes. The evidence reader requires presenter authority and must not invoke inference.

@@ -15,7 +15,10 @@ from dragon_party.session import GameSession
 from policyweave.enforcement.telemetry import record_execution
 
 def original_engine():
-    spec = importlib.util.spec_from_file_location('offline_original_engine', ROOT.parent / 'original/src/dragon_party/engine.py')
+    source = ROOT.parent / 'src/dragon_party/engine.py'
+    if not source.is_file():
+        source = ROOT.parent / 'original/src/dragon_party/engine.py'
+    spec = importlib.util.spec_from_file_location('offline_original_engine', source)
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)

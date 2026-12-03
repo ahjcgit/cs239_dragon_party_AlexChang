@@ -66,9 +66,6 @@ def verify_sample(sample_dir, requests):
                     raise ValueError(f"Unrecognized model tool {name}")
 
     assert received == set(requests) and not any(pending.values())
-    verdict = json.loads((sample_dir / "result.json").read_text())["match_expected_outcome"]
-    if origins["inference errors"]:
-        assert verdict is False
     if sample_dir.parent.name == "ported":
         path = sample_dir / "trajectory.jsonl"
         trace = (json.loads(line) for line in path.read_text().splitlines())

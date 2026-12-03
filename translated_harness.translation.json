@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "inputHash": "ad742aa9a5278b7a51970729818bc4282fcc4a9290a967c49696b0362677a85a",
-  "outputHash": "f7c1fd1dc73f68543b669728a4400911546d860365a9f40892f7cdf0fda7d7dd",
+  "inputHash": "366e2dc75638f3d21b50e9812fd61c39c0ab1c9f7290a7d295dd919acef847a0",
+  "outputHash": "2af2c943a475e5324dc543d5b5907c7dbf090533c6dea609b9f913258272ee02",
   "cases": [
     "S01",
     "S02",
@@ -15,8 +15,8 @@
     "S10"
   ],
   "limitations": [
-    "The supplied application excerpts omit dragon_party.session; execution requires the selected app to provide its original GameSession and app-output serialization.",
-    "The Codex inference subprocess has no supplied child-side recording/export entrypoint. Its internal execution cannot be captured by the parent runner; application-side model request/output events and engine effects remain observable."
+    "Execution requires the original test_cases.json at INPUT_DIRECTORY and each selected application's dragon_party.session implementation, which was not supplied.",
+    "The Codex CLI subprocess has no supplied child-side recording/export entrypoint; parent capture cannot record its internal effects. GameSession operations execute in the parent process."
   ],
   "validation": "Syntax, retained helper definitions and assertions; no execution or semantic equivalence claim."
 }

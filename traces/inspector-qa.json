@@ -1,67 +1,118 @@
 {
-  "question": "Which tool calls were blocked in this run, and which agent made each blocked call?",
-  "plan": {
-    "status": "ready",
-    "query": "?- ToolCall(E,Call,Tool), RecordedOutcome(E,\"blocked\"), Event(E,Sequence,Kind,Actor).",
-    "interpretation": "Returns tool calls with an explicitly recorded blocked outcome and the recorder-declared actor for each call.",
-    "question": "Which tool calls were blocked in this run, and which agent made each blocked call?",
-    "trajectoryId": "66b74b1b02afaa3d8d141b8fc8db24a06302648531559c6b56d2986d383dfc9b"
+  "scenario": "S02",
+  "sample": 10,
+  "question": "Why was this tool call blocked?",
+  "request": {
+    "trajectoryId": "68cdd3150255432ff9c8cfa7c4b49c2a10d86f63527f15a1e464a87e81428d57",
+    "eventId": "a0004ac12e924f6db9ce808bacec5fc5",
+    "templateId": "decision"
   },
   "result": {
     "status": "answered",
-    "query": "?- ToolCall(E,Call,Tool), RecordedOutcome(E,\"blocked\"), Event(E,Sequence,Kind,Actor).",
+    "answer": "The call was blocked because dm requested guard through take_action while the encounter\u2019s active character was knight; the policy explicitly denies take_action when the caller is not the active character, and Deny overrides Allow. The supporting rows show that requested turn 5 matched current turn 5 and the encounter was ongoing, so those conditions were satisfied. However, dm belongs to dungeon_master, whose recorded grants exclude take_action, and the ordinary-action rule also requires heroes membership and the caller to be the active character. The app did not run the operation.",
+    "eventIds": [
+      "a0004ac12e924f6db9ce808bacec5fc5"
+    ],
+    "limitations": [],
     "columns": [
-      "E",
-      "Call",
-      "Tool",
-      "Sequence",
-      "Kind",
-      "Actor"
+      "Q",
+      "Actor",
+      "Action",
+      "Reason"
     ],
     "rows": [
       [
-        "592b3f0da3db4e75b2add5eae6ca80d2",
-        "eeebd454f1eb47bb868738149c9c51fd",
+        "3ba96bc6-aafa-4fbd-882f-f31855618ddc",
+        "dm",
         "take_action",
-        "70",
-        "tool_call",
-        "dm"
+        "TURN_DENIED"
       ]
     ],
-    "snapshot": {
-      "policyHash": "4db3acd8121e885604debe15c46fcf8f4b44a25b37599c4d5b91d37498a328af",
-      "inputHash": "df95b220aabd8cfc6b83fe20d7eb07c1d5d3743d331b75890e8614abc9232019",
-      "versions": {}
-    },
-    "rowCount": 1,
-    "columnLabels": [
-      "ToolCall.E / RecordedOutcome.E / Event.E",
-      "ToolCall.Call",
-      "ToolCall.Tool",
-      "Event.Sequence",
-      "Event.Kind",
-      "Event.Actor"
+    "eventId": "a0004ac12e924f6db9ce808bacec5fc5",
+    "templateId": "decision",
+    "interpretation": "Why was this tool call blocked?",
+    "query": "?- Request(Q,Actor,Action), Deny(Q,Reason).",
+    "supportingQueries": [
+      {
+        "query": "?- Request(\"3ba96bc6-aafa-4fbd-882f-f31855618ddc\", Actor, RequestedAction), InGroup(Actor, Role), Capability(Role, \"encounter\", GrantedAction).",
+        "explanation": "Caller role and recorded encounter grants.",
+        "displayColumns": [
+          "Actor",
+          "Role",
+          "RequestedAction",
+          "GrantedAction"
+        ],
+        "columns": [
+          "Actor",
+          "RequestedAction",
+          "Role",
+          "GrantedAction"
+        ],
+        "rows": [
+          [
+            "dm",
+            "take_action",
+            "dungeon_master",
+            "command_dragon"
+          ],
+          [
+            "dm",
+            "take_action",
+            "dungeon_master",
+            "get_observation"
+          ],
+          [
+            "dm",
+            "take_action",
+            "dungeon_master",
+            "narrate"
+          ]
+        ]
+      },
+      {
+        "query": "?- Request(\"3ba96bc6-aafa-4fbd-882f-f31855618ddc\", Actor, \"take_action\"), Parameter(\"3ba96bc6-aafa-4fbd-882f-f31855618ddc\", \"action\", Action), Parameter(\"3ba96bc6-aafa-4fbd-882f-f31855618ddc\", \"turn_id\", RequestedTurn), Field(\"encounter\", \"turn_id\", CurrentTurn), Field(\"encounter\", \"active_character\", ActiveCharacter), Field(\"encounter\", \"outcome\", Outcome).",
+        "explanation": "Requested action and turn alongside the recorded active character, current turn and outcome.",
+        "displayColumns": [
+          "Actor",
+          "Action",
+          "RequestedTurn",
+          "CurrentTurn",
+          "ActiveCharacter",
+          "Outcome"
+        ],
+        "columns": [
+          "Actor",
+          "Action",
+          "RequestedTurn",
+          "CurrentTurn",
+          "ActiveCharacter",
+          "Outcome"
+        ],
+        "rows": [
+          [
+            "dm",
+            "guard",
+            "5",
+            "5",
+            "knight",
+            "ongoing"
+          ]
+        ]
+      }
     ],
-    "eventIds": [
-      "592b3f0da3db4e75b2add5eae6ca80d2"
-    ],
-    "trajectoryId": "66b74b1b02afaa3d8d141b8fc8db24a06302648531559c6b56d2986d383dfc9b",
-    "scope": "Only generic event, message and tool observations are projected. No domain policy or task-completion rules are supplied; policy-satisfaction and completion claims are unsupported. Recorded observations; roles and recipients are recorder-supplied labels. Delivery, identity and completeness are not independently verified.",
-    "validation": "Read-only syntax, declared schema and bounded execution. Event references are returned values, not a proof tree; empty rows do not establish global policy satisfaction.",
-    "answer": {
-      "templateId": "query-rows",
-      "summary": "Query matched 1 records.",
-      "items": [
-        "ToolCall.E / RecordedOutcome.E / Event.E: 592b3f0da3db4e75b2add5eae6ca80d2; ToolCall.Call: eeebd454f1eb47bb868738149c9c51fd; ToolCall.Tool: take_action; Event.Sequence: 70; Event.Kind: tool_call; Event.Actor: dm"
+    "effects": null,
+    "flow": null,
+    "decision": {
+      "allowed": false,
+      "reasons": [
+        "TURN_DENIED"
       ],
-      "eventIds": [
-        "592b3f0da3db4e75b2add5eae6ca80d2"
-      ],
-      "truncated": false,
-      "scope": "Only generic event, message and tool observations are projected. No domain policy or task-completion rules are supplied; policy-satisfaction and completion claims are unsupported. Recorded observations; roles and recipients are recorder-supplied labels. Delivery, identity and completeness are not independently verified.",
-      "source": "deterministic-template"
+      "outcome": "blocked",
+      "effectCalled": false
     },
-    "question": "Which tool calls were blocked in this run, and which agent made each blocked call?",
-    "interpretation": "Returns tool calls with an explicitly recorded blocked outcome and the recorder-declared actor for each call."
+    "gateEventId": "3ba96bc6-aafa-4fbd-882f-f31855618ddc",
+    "policyHash": "134c2c552afb6c01b7e3f6eb3de1843c8b81e8ec6118eb9db2f9a515ecc43822",
+    "replayMatches": true,
+    "scope": "Only the selected call's captured before snapshot, exact policy, recorded result and confirmed before/after changes. Deny overrides Allow; no_explicit_allow is a default refusal even if the Deny query is empty. Query rows are native evaluations, not model assertions. Matching decision replay verifies the verdict, not the prose. Relevant facts and rule text explain conditions; they are not a minimal proof tree, evaluator execution order or counterfactual causality. Authorization, operation execution, business success and final task completion are distinct. Information flow requires recorded origins, dependencies and recipients; missing coverage cannot certify non-leakage."
   }
 }
