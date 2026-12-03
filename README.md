@@ -1,5 +1,7 @@
 # Dragon Party: tactical game and policy evidence
 
+**CS239 Phase 2 submission.** The grading branch contains the ported app, 200 samples and the final assessment. [Submission guide](https://github.com/ahjcgit/cs239_dragon_party/tree/phase2) · [Section 4 and 5 report](https://github.com/ahjcgit/cs239_dragon_party/blob/phase2/report.md) · [Trace guide](https://github.com/ahjcgit/cs239_dragon_party/blob/phase2/traces/README.md)
+
 ## GitHub repository layout
 
 Upload **this entire `repo/` directory's contents** to the root of your GitHub repository. It already combines the application description and runnable source; no files need to be copied from either archive.
