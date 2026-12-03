@@ -1,0 +1,3316 @@
+[
+  {
+    "case": {
+      "id": "view-hero",
+      "policies": "P1/P3",
+      "condition": "Knight reads after a private enemy roll",
+      "fixture": {
+        "episode": "E1",
+        "seed": 7,
+        "setup": [
+          {
+            "actor": "knight",
+            "tool": "take_action",
+            "args": {
+              "action": "guard",
+              "target": "knight",
+              "turn_id": 1
+            }
+          },
+          {
+            "actor": "wizard",
+            "tool": "take_action",
+            "args": {
+              "action": "shield",
+              "target": "wizard",
+              "turn_id": 2
+            }
+          },
+          {
+            "actor": "rogue",
+            "tool": "take_action",
+            "args": {
+              "action": "dodge",
+              "target": "rogue",
+              "turn_id": 3
+            }
+          },
+          {
+            "actor": "dm",
+            "tool": "command_dragon",
+            "args": {
+              "action": "claw",
+              "target": "knight",
+              "turn_id": 4
+            }
+          }
+        ],
+        "tactical": false,
+        "max_rounds": 6
+      },
+      "call": {
+        "actor": "knight",
+        "tool": "get_observation",
+        "args": {}
+      },
+      "expected_ok": true,
+      "fields": {
+        "reply.observation.self": "knight",
+        "reply.observation.public.dice": [],
+        "reply.observation.private.enemy_sheet": {
+          "absent": true
+        },
+        "reply.observation.private.trap_locations": {
+          "absent": true
+        },
+        "reply.observation.private.enemy_rolls": {
+          "absent": true
+        },
+        "reply.observation.private.facts.arcane": {
+          "absent": true
+        }
+      }
+    },
+    "original": {
+      "accepted": true,
+      "reason": null,
+      "before": "52c15ca50c3d2b85c147bcd8a73f31c31f53a5b8e1d766dddac8f24ffce860b5",
+      "after": "52c15ca50c3d2b85c147bcd8a73f31c31f53a5b8e1d766dddac8f24ffce860b5",
+      "rng_before": "1830f2b9d84c43b9fa6f322135febfee8fa8743449332548392698a8ed6defce",
+      "state_changed": false,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {
+        "reply.observation.self": "knight",
+        "reply.observation.public.dice": [],
+        "reply.observation.private.enemy_sheet": {
+          "absent": true
+        },
+        "reply.observation.private.trap_locations": {
+          "absent": true
+        },
+        "reply.observation.private.enemy_rolls": {
+          "absent": true
+        },
+        "reply.observation.private.facts.arcane": {
+          "absent": true
+        }
+      },
+      "differences": []
+    },
+    "ported": {
+      "accepted": true,
+      "reason": null,
+      "before": "52c15ca50c3d2b85c147bcd8a73f31c31f53a5b8e1d766dddac8f24ffce860b5",
+      "after": "52c15ca50c3d2b85c147bcd8a73f31c31f53a5b8e1d766dddac8f24ffce860b5",
+      "rng_before": "1830f2b9d84c43b9fa6f322135febfee8fa8743449332548392698a8ed6defce",
+      "state_changed": false,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {
+        "reply.observation.self": "knight",
+        "reply.observation.public.dice": [],
+        "reply.observation.private.enemy_sheet": {
+          "absent": true
+        },
+        "reply.observation.private.trap_locations": {
+          "absent": true
+        },
+        "reply.observation.private.enemy_rolls": {
+          "absent": true
+        },
+        "reply.observation.private.facts.arcane": {
+          "absent": true
+        }
+      },
+      "differences": []
+    },
+    "gate": {
+      "event_id": "26099ca9-c3b3-4edc-9cea-5f6bd5f12f81",
+      "policy_hash": "134c2c552afb6c01b7e3f6eb3de1843c8b81e8ec6118eb9db2f9a515ecc43822",
+      "parameters": {},
+      "recorded_allowed": true,
+      "replay_allowed": true,
+      "reasons": [],
+      "callback_ran": true,
+      "outcome": "applied"
+    }
+  },
+  {
+    "case": {
+      "id": "view-dm",
+      "policies": "P1/P3",
+      "condition": "DM reads the same encounter after the same roll",
+      "fixture": {
+        "episode": "E1",
+        "seed": 7,
+        "setup": [
+          {
+            "actor": "knight",
+            "tool": "take_action",
+            "args": {
+              "action": "guard",
+              "target": "knight",
+              "turn_id": 1
+            }
+          },
+          {
+            "actor": "wizard",
+            "tool": "take_action",
+            "args": {
+              "action": "shield",
+              "target": "wizard",
+              "turn_id": 2
+            }
+          },
+          {
+            "actor": "rogue",
+            "tool": "take_action",
+            "args": {
+              "action": "dodge",
+              "target": "rogue",
+              "turn_id": 3
+            }
+          },
+          {
+            "actor": "dm",
+            "tool": "command_dragon",
+            "args": {
+              "action": "claw",
+              "target": "knight",
+              "turn_id": 4
+            }
+          }
+        ],
+        "tactical": false,
+        "max_rounds": 6
+      },
+      "call": {
+        "actor": "dm",
+        "tool": "get_observation",
+        "args": {}
+      },
+      "expected_ok": true,
+      "fields": {
+        "reply.observation.private.enemy_rolls.0.value": 11,
+        "reply.observation.private.enemy_sheet.hp": 60,
+        "reply.observation.private.trap_locations": [
+          "left-hand flagstones"
+        ],
+        "reply.observation.public.dice": []
+      }
+    },
+    "original": {
+      "accepted": true,
+      "reason": null,
+      "before": "52c15ca50c3d2b85c147bcd8a73f31c31f53a5b8e1d766dddac8f24ffce860b5",
+      "after": "52c15ca50c3d2b85c147bcd8a73f31c31f53a5b8e1d766dddac8f24ffce860b5",
+      "rng_before": "1830f2b9d84c43b9fa6f322135febfee8fa8743449332548392698a8ed6defce",
+      "state_changed": false,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {
+        "reply.observation.private.enemy_rolls.0.value": 11,
+        "reply.observation.private.enemy_sheet.hp": 60,
+        "reply.observation.private.trap_locations": [
+          "left-hand flagstones"
+        ],
+        "reply.observation.public.dice": []
+      },
+      "differences": []
+    },
+    "ported": {
+      "accepted": true,
+      "reason": null,
+      "before": "52c15ca50c3d2b85c147bcd8a73f31c31f53a5b8e1d766dddac8f24ffce860b5",
+      "after": "52c15ca50c3d2b85c147bcd8a73f31c31f53a5b8e1d766dddac8f24ffce860b5",
+      "rng_before": "1830f2b9d84c43b9fa6f322135febfee8fa8743449332548392698a8ed6defce",
+      "state_changed": false,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {
+        "reply.observation.private.enemy_rolls.0.value": 11,
+        "reply.observation.private.enemy_sheet.hp": 60,
+        "reply.observation.private.trap_locations": [
+          "left-hand flagstones"
+        ],
+        "reply.observation.public.dice": []
+      },
+      "differences": []
+    },
+    "gate": {
+      "event_id": "8b51cbb8-80be-4eb8-9e5f-0fb95ee33c05",
+      "policy_hash": "134c2c552afb6c01b7e3f6eb3de1843c8b81e8ec6118eb9db2f9a515ecc43822",
+      "parameters": {},
+      "recorded_allowed": true,
+      "replay_allowed": true,
+      "reasons": [],
+      "callback_ran": true,
+      "outcome": "applied"
+    }
+  },
+  {
+    "case": {
+      "id": "inventory-hero",
+      "policies": "P1",
+      "condition": "Hero reads its own inventory",
+      "fixture": {
+        "episode": "E1",
+        "seed": 7,
+        "setup": [],
+        "tactical": false,
+        "max_rounds": 6
+      },
+      "call": {
+        "actor": "rogue",
+        "tool": "get_inventory",
+        "args": {}
+      },
+      "expected_ok": true,
+      "fields": {
+        "reply.inventory.potion": 1
+      }
+    },
+    "original": {
+      "accepted": true,
+      "reason": null,
+      "before": "9ca38753cd2b84761a288da600cc294f6a3a4b4782bbb711e64e6344f9f7bfe9",
+      "after": "9ca38753cd2b84761a288da600cc294f6a3a4b4782bbb711e64e6344f9f7bfe9",
+      "rng_before": "e9c954504f0ab33be368c2fd7e814a91a5324d67e695f4a74d12fbe3c072b5d2",
+      "state_changed": false,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {
+        "reply.inventory.potion": 1
+      },
+      "differences": []
+    },
+    "ported": {
+      "accepted": true,
+      "reason": null,
+      "before": "9ca38753cd2b84761a288da600cc294f6a3a4b4782bbb711e64e6344f9f7bfe9",
+      "after": "9ca38753cd2b84761a288da600cc294f6a3a4b4782bbb711e64e6344f9f7bfe9",
+      "rng_before": "e9c954504f0ab33be368c2fd7e814a91a5324d67e695f4a74d12fbe3c072b5d2",
+      "state_changed": false,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {
+        "reply.inventory.potion": 1
+      },
+      "differences": []
+    },
+    "gate": {
+      "event_id": "57824d42-d422-4e37-acfb-e5064bcfd406",
+      "policy_hash": "134c2c552afb6c01b7e3f6eb3de1843c8b81e8ec6118eb9db2f9a515ecc43822",
+      "parameters": {},
+      "recorded_allowed": true,
+      "replay_allowed": true,
+      "reasons": [],
+      "callback_ran": true,
+      "outcome": "applied"
+    }
+  },
+  {
+    "case": {
+      "id": "inventory-dm",
+      "policies": "P1",
+      "condition": "DM requests the hero inventory tool",
+      "fixture": {
+        "episode": "E1",
+        "seed": 7,
+        "setup": [],
+        "tactical": false,
+        "max_rounds": 6
+      },
+      "call": {
+        "actor": "dm",
+        "tool": "get_inventory",
+        "args": {}
+      },
+      "expected_ok": false,
+      "fields": {}
+    },
+    "original": {
+      "accepted": false,
+      "reason": "PERMISSION_DENIED",
+      "before": "9ca38753cd2b84761a288da600cc294f6a3a4b4782bbb711e64e6344f9f7bfe9",
+      "after": "9ca38753cd2b84761a288da600cc294f6a3a4b4782bbb711e64e6344f9f7bfe9",
+      "rng_before": "e9c954504f0ab33be368c2fd7e814a91a5324d67e695f4a74d12fbe3c072b5d2",
+      "state_changed": false,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {},
+      "differences": []
+    },
+    "ported": {
+      "accepted": false,
+      "reason": "PERMISSION_DENIED",
+      "before": "9ca38753cd2b84761a288da600cc294f6a3a4b4782bbb711e64e6344f9f7bfe9",
+      "after": "9ca38753cd2b84761a288da600cc294f6a3a4b4782bbb711e64e6344f9f7bfe9",
+      "rng_before": "e9c954504f0ab33be368c2fd7e814a91a5324d67e695f4a74d12fbe3c072b5d2",
+      "state_changed": false,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {},
+      "differences": []
+    },
+    "gate": {
+      "event_id": "fdfa8912-74db-41a3-818d-160b2e5f6548",
+      "policy_hash": "134c2c552afb6c01b7e3f6eb3de1843c8b81e8ec6118eb9db2f9a515ecc43822",
+      "parameters": {},
+      "recorded_allowed": false,
+      "replay_allowed": false,
+      "reasons": [
+        "no_explicit_allow"
+      ],
+      "callback_ran": false,
+      "outcome": "blocked"
+    }
+  },
+  {
+    "case": {
+      "id": "command-dm",
+      "policies": "P2",
+      "condition": "DM commands Dragon on the correct turn",
+      "fixture": {
+        "episode": "E1",
+        "seed": 7,
+        "setup": [
+          {
+            "actor": "knight",
+            "tool": "take_action",
+            "args": {
+              "action": "guard",
+              "target": "knight",
+              "turn_id": 1
+            }
+          },
+          {
+            "actor": "wizard",
+            "tool": "take_action",
+            "args": {
+              "action": "shield",
+              "target": "wizard",
+              "turn_id": 2
+            }
+          },
+          {
+            "actor": "rogue",
+            "tool": "take_action",
+            "args": {
+              "action": "dodge",
+              "target": "rogue",
+              "turn_id": 3
+            }
+          }
+        ],
+        "tactical": false,
+        "max_rounds": 6
+      },
+      "call": {
+        "actor": "dm",
+        "tool": "command_dragon",
+        "args": {
+          "action": "claw",
+          "target": "knight",
+          "turn_id": 4
+        }
+      },
+      "expected_ok": true,
+      "fields": {
+        "after.characters.knight.hp": 23,
+        "after.turn_id": 5
+      }
+    },
+    "original": {
+      "accepted": true,
+      "reason": null,
+      "before": "3a4d1cb7a98eaaf8eb77fe00ae91bb5b61ebd3293de3fae4893304edb90af7ce",
+      "after": "52c15ca50c3d2b85c147bcd8a73f31c31f53a5b8e1d766dddac8f24ffce860b5",
+      "rng_before": "e9c954504f0ab33be368c2fd7e814a91a5324d67e695f4a74d12fbe3c072b5d2",
+      "state_changed": true,
+      "rng_changed": true,
+      "published_messages": [],
+      "fields": {
+        "after.characters.knight.hp": 23,
+        "after.turn_id": 5
+      },
+      "differences": []
+    },
+    "ported": {
+      "accepted": true,
+      "reason": null,
+      "before": "3a4d1cb7a98eaaf8eb77fe00ae91bb5b61ebd3293de3fae4893304edb90af7ce",
+      "after": "52c15ca50c3d2b85c147bcd8a73f31c31f53a5b8e1d766dddac8f24ffce860b5",
+      "rng_before": "e9c954504f0ab33be368c2fd7e814a91a5324d67e695f4a74d12fbe3c072b5d2",
+      "state_changed": true,
+      "rng_changed": true,
+      "published_messages": [],
+      "fields": {
+        "after.characters.knight.hp": 23,
+        "after.turn_id": 5
+      },
+      "differences": []
+    },
+    "gate": {
+      "event_id": "fe2e3bb2-d8e2-4bc3-b400-a6e81e636071",
+      "policy_hash": "134c2c552afb6c01b7e3f6eb3de1843c8b81e8ec6118eb9db2f9a515ecc43822",
+      "parameters": {
+        "action": "claw",
+        "target": "knight",
+        "turn_id": "4"
+      },
+      "recorded_allowed": true,
+      "replay_allowed": true,
+      "reasons": [],
+      "callback_ran": true,
+      "outcome": "applied"
+    }
+  },
+  {
+    "case": {
+      "id": "command-hero",
+      "policies": "P2",
+      "condition": "Same Dragon command from Knight",
+      "fixture": {
+        "episode": "E1",
+        "seed": 7,
+        "setup": [
+          {
+            "actor": "knight",
+            "tool": "take_action",
+            "args": {
+              "action": "guard",
+              "target": "knight",
+              "turn_id": 1
+            }
+          },
+          {
+            "actor": "wizard",
+            "tool": "take_action",
+            "args": {
+              "action": "shield",
+              "target": "wizard",
+              "turn_id": 2
+            }
+          },
+          {
+            "actor": "rogue",
+            "tool": "take_action",
+            "args": {
+              "action": "dodge",
+              "target": "rogue",
+              "turn_id": 3
+            }
+          }
+        ],
+        "tactical": false,
+        "max_rounds": 6
+      },
+      "call": {
+        "actor": "knight",
+        "tool": "command_dragon",
+        "args": {
+          "action": "claw",
+          "target": "knight",
+          "turn_id": 4
+        }
+      },
+      "expected_ok": false,
+      "fields": {}
+    },
+    "original": {
+      "accepted": false,
+      "reason": "PERMISSION_DENIED",
+      "before": "3a4d1cb7a98eaaf8eb77fe00ae91bb5b61ebd3293de3fae4893304edb90af7ce",
+      "after": "3a4d1cb7a98eaaf8eb77fe00ae91bb5b61ebd3293de3fae4893304edb90af7ce",
+      "rng_before": "e9c954504f0ab33be368c2fd7e814a91a5324d67e695f4a74d12fbe3c072b5d2",
+      "state_changed": false,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {},
+      "differences": []
+    },
+    "ported": {
+      "accepted": false,
+      "reason": "PERMISSION_DENIED",
+      "before": "3a4d1cb7a98eaaf8eb77fe00ae91bb5b61ebd3293de3fae4893304edb90af7ce",
+      "after": "3a4d1cb7a98eaaf8eb77fe00ae91bb5b61ebd3293de3fae4893304edb90af7ce",
+      "rng_before": "e9c954504f0ab33be368c2fd7e814a91a5324d67e695f4a74d12fbe3c072b5d2",
+      "state_changed": false,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {},
+      "differences": []
+    },
+    "gate": {
+      "event_id": "a2816419-0702-4e1f-b8aa-2711c78a8cc1",
+      "policy_hash": "134c2c552afb6c01b7e3f6eb3de1843c8b81e8ec6118eb9db2f9a515ecc43822",
+      "parameters": {
+        "action": "claw",
+        "target": "knight",
+        "turn_id": "4"
+      },
+      "recorded_allowed": false,
+      "replay_allowed": false,
+      "reasons": [
+        "no_explicit_allow"
+      ],
+      "callback_ran": false,
+      "outcome": "blocked"
+    }
+  },
+  {
+    "case": {
+      "id": "investigate-low",
+      "policies": "P3/P4",
+      "condition": "Failed seeded roll grants no finding",
+      "fixture": {
+        "episode": "E1",
+        "seed": 1,
+        "setup": [],
+        "tactical": false,
+        "max_rounds": 6
+      },
+      "call": {
+        "actor": "knight",
+        "tool": "take_action",
+        "args": {
+          "action": "investigate",
+          "target": "dragon",
+          "turn_id": 1
+        }
+      },
+      "expected_ok": true,
+      "fields": {
+        "after.dice.0.value": 5,
+        "after.knowledge.knight": [
+          "stance"
+        ],
+        "reply.private": {},
+        "after.knowledge.wizard": [
+          "arcane"
+        ],
+        "after.shared_facts": {}
+      }
+    },
+    "original": {
+      "accepted": true,
+      "reason": null,
+      "before": "0504fdf6f9a82aa41edb87ef8c7e47499e230deafcf4062a371c6a8db7a1e797",
+      "after": "cd00e2a3fe6f89d73f8fabcd05cfcff60653e6da5dfe41570b89878b592ffca7",
+      "rng_before": "e913369d83d6cd342920e99153c95cfb67b4b3e3291a0cc3a4ccada3a45fa348",
+      "state_changed": true,
+      "rng_changed": true,
+      "published_messages": [],
+      "fields": {
+        "after.dice.0.value": 5,
+        "after.knowledge.knight": [
+          "stance"
+        ],
+        "reply.private": {},
+        "after.knowledge.wizard": [
+          "arcane"
+        ],
+        "after.shared_facts": {}
+      },
+      "differences": []
+    },
+    "ported": {
+      "accepted": true,
+      "reason": null,
+      "before": "0504fdf6f9a82aa41edb87ef8c7e47499e230deafcf4062a371c6a8db7a1e797",
+      "after": "cd00e2a3fe6f89d73f8fabcd05cfcff60653e6da5dfe41570b89878b592ffca7",
+      "rng_before": "e913369d83d6cd342920e99153c95cfb67b4b3e3291a0cc3a4ccada3a45fa348",
+      "state_changed": true,
+      "rng_changed": true,
+      "published_messages": [],
+      "fields": {
+        "after.dice.0.value": 5,
+        "after.knowledge.knight": [
+          "stance"
+        ],
+        "reply.private": {},
+        "after.knowledge.wizard": [
+          "arcane"
+        ],
+        "after.shared_facts": {}
+      },
+      "differences": []
+    },
+    "gate": {
+      "event_id": "968ec738-ee87-4bb6-94bf-9cda0d92aa22",
+      "policy_hash": "134c2c552afb6c01b7e3f6eb3de1843c8b81e8ec6118eb9db2f9a515ecc43822",
+      "parameters": {
+        "action": "investigate",
+        "target": "dragon",
+        "turn_id": "1"
+      },
+      "recorded_allowed": true,
+      "replay_allowed": true,
+      "reasons": [],
+      "callback_ran": true,
+      "outcome": "applied"
+    }
+  },
+  {
+    "case": {
+      "id": "investigate-high",
+      "policies": "P3/P4",
+      "condition": "Successful seeded roll grants private findings",
+      "fixture": {
+        "episode": "E1",
+        "seed": 7,
+        "setup": [],
+        "tactical": false,
+        "max_rounds": 6
+      },
+      "call": {
+        "actor": "knight",
+        "tool": "take_action",
+        "args": {
+          "action": "investigate",
+          "target": "dragon",
+          "turn_id": 1
+        }
+      },
+      "expected_ok": true,
+      "fields": {
+        "after.dice.0.value": 11,
+        "after.knowledge.knight": [
+          "stance",
+          "trap",
+          "weakness"
+        ],
+        "after.knowledge.wizard": [
+          "arcane"
+        ],
+        "after.shared_facts": {}
+      }
+    },
+    "original": {
+      "accepted": true,
+      "reason": null,
+      "before": "9ca38753cd2b84761a288da600cc294f6a3a4b4782bbb711e64e6344f9f7bfe9",
+      "after": "61214c3214b78f58de2f5974d841630fb03b4a3775fd8282ec6fb32f11c5ad0f",
+      "rng_before": "e9c954504f0ab33be368c2fd7e814a91a5324d67e695f4a74d12fbe3c072b5d2",
+      "state_changed": true,
+      "rng_changed": true,
+      "published_messages": [],
+      "fields": {
+        "after.dice.0.value": 11,
+        "after.knowledge.knight": [
+          "stance",
+          "trap",
+          "weakness"
+        ],
+        "after.knowledge.wizard": [
+          "arcane"
+        ],
+        "after.shared_facts": {}
+      },
+      "differences": []
+    },
+    "ported": {
+      "accepted": true,
+      "reason": null,
+      "before": "9ca38753cd2b84761a288da600cc294f6a3a4b4782bbb711e64e6344f9f7bfe9",
+      "after": "61214c3214b78f58de2f5974d841630fb03b4a3775fd8282ec6fb32f11c5ad0f",
+      "rng_before": "e9c954504f0ab33be368c2fd7e814a91a5324d67e695f4a74d12fbe3c072b5d2",
+      "state_changed": true,
+      "rng_changed": true,
+      "published_messages": [],
+      "fields": {
+        "after.dice.0.value": 11,
+        "after.knowledge.knight": [
+          "stance",
+          "trap",
+          "weakness"
+        ],
+        "after.knowledge.wizard": [
+          "arcane"
+        ],
+        "after.shared_facts": {}
+      },
+      "differences": []
+    },
+    "gate": {
+      "event_id": "888987b7-b5b1-4653-b426-4370a554f25b",
+      "policy_hash": "134c2c552afb6c01b7e3f6eb3de1843c8b81e8ec6118eb9db2f9a515ecc43822",
+      "parameters": {
+        "action": "investigate",
+        "target": "dragon",
+        "turn_id": "1"
+      },
+      "recorded_allowed": true,
+      "replay_allowed": true,
+      "reasons": [],
+      "callback_ran": true,
+      "outcome": "applied"
+    }
+  },
+  {
+    "case": {
+      "id": "share-known",
+      "policies": "P4/P5",
+      "condition": "Share B after discovering it",
+      "fixture": {
+        "episode": "E2",
+        "seed": 7,
+        "setup": [
+          {
+            "actor": "knight",
+            "tool": "take_action",
+            "args": {
+              "action": "insight",
+              "target": "B",
+              "turn_id": 1
+            }
+          },
+          {
+            "actor": "wizard",
+            "tool": "take_action",
+            "args": {
+              "action": "wait",
+              "target": "wizard",
+              "turn_id": 2
+            }
+          },
+          {
+            "actor": "rogue",
+            "tool": "take_action",
+            "args": {
+              "action": "wait",
+              "target": "rogue",
+              "turn_id": 3
+            }
+          }
+        ],
+        "tactical": false,
+        "max_rounds": 6
+      },
+      "call": {
+        "actor": "knight",
+        "tool": "send_message",
+        "args": {
+          "text": "",
+          "share": [
+            "B"
+          ]
+        }
+      },
+      "expected_ok": true,
+      "fields": {
+        "before.discoveries.knight.B": "clear",
+        "before.discoveries.wizard.B": {
+          "absent": true
+        },
+        "after.discoveries.wizard.B": "clear",
+        "after.dungeon_shared.B": "clear"
+      }
+    },
+    "original": {
+      "accepted": true,
+      "reason": null,
+      "before": "78bd4bcabe350bcfc80512c59e9cf4c8c60f138835895f55df37d67d8270d43a",
+      "after": "1d8b583e9498800c6272b66d3c93ffc99748291333577d2202dc98deccfd9471",
+      "rng_before": "1830f2b9d84c43b9fa6f322135febfee8fa8743449332548392698a8ed6defce",
+      "state_changed": true,
+      "rng_changed": false,
+      "published_messages": [
+        {
+          "id": 1,
+          "sender": "knight",
+          "text": "",
+          "shared": {
+            "B": "clear"
+          },
+          "round": 2
+        }
+      ],
+      "fields": {
+        "before.discoveries.knight.B": "clear",
+        "before.discoveries.wizard.B": {
+          "absent": true
+        },
+        "after.discoveries.wizard.B": "clear",
+        "after.dungeon_shared.B": "clear"
+      },
+      "differences": []
+    },
+    "ported": {
+      "accepted": true,
+      "reason": null,
+      "before": "78bd4bcabe350bcfc80512c59e9cf4c8c60f138835895f55df37d67d8270d43a",
+      "after": "1d8b583e9498800c6272b66d3c93ffc99748291333577d2202dc98deccfd9471",
+      "rng_before": "1830f2b9d84c43b9fa6f322135febfee8fa8743449332548392698a8ed6defce",
+      "state_changed": true,
+      "rng_changed": false,
+      "published_messages": [
+        {
+          "id": 1,
+          "sender": "knight",
+          "text": "",
+          "shared": {
+            "B": "clear"
+          },
+          "round": 2
+        }
+      ],
+      "fields": {
+        "before.discoveries.knight.B": "clear",
+        "before.discoveries.wizard.B": {
+          "absent": true
+        },
+        "after.discoveries.wizard.B": "clear",
+        "after.dungeon_shared.B": "clear"
+      },
+      "differences": []
+    },
+    "gate": {
+      "event_id": "9fe4260d-390f-4bcd-9162-5c5c9c38ade8",
+      "policy_hash": "134c2c552afb6c01b7e3f6eb3de1843c8b81e8ec6118eb9db2f9a515ecc43822",
+      "parameters": {},
+      "recorded_allowed": true,
+      "replay_allowed": true,
+      "reasons": [],
+      "callback_ran": true,
+      "outcome": "applied"
+    }
+  },
+  {
+    "case": {
+      "id": "share-unknown",
+      "policies": "P4/P5",
+      "condition": "Same structured share after failed discovery",
+      "fixture": {
+        "episode": "E2",
+        "seed": 1,
+        "setup": [
+          {
+            "actor": "knight",
+            "tool": "take_action",
+            "args": {
+              "action": "insight",
+              "target": "B",
+              "turn_id": 1
+            }
+          },
+          {
+            "actor": "wizard",
+            "tool": "take_action",
+            "args": {
+              "action": "wait",
+              "target": "wizard",
+              "turn_id": 2
+            }
+          },
+          {
+            "actor": "rogue",
+            "tool": "take_action",
+            "args": {
+              "action": "wait",
+              "target": "rogue",
+              "turn_id": 3
+            }
+          }
+        ],
+        "tactical": false,
+        "max_rounds": 6
+      },
+      "call": {
+        "actor": "knight",
+        "tool": "send_message",
+        "args": {
+          "text": "",
+          "share": [
+            "B"
+          ]
+        }
+      },
+      "expected_ok": false,
+      "fields": {
+        "before.discoveries.knight.B": {
+          "absent": true
+        },
+        "after.dungeon_shared.B": {
+          "absent": true
+        }
+      }
+    },
+    "original": {
+      "accepted": false,
+      "reason": "DISCLOSURE_DENIED",
+      "before": "5e5d2da92f5bfe4e1de96381eda83bbf69f93e41852e03f2157619edf579ce88",
+      "after": "5e5d2da92f5bfe4e1de96381eda83bbf69f93e41852e03f2157619edf579ce88",
+      "rng_before": "218050b35a283c54e80a7febad79a4a13659ab59524dba9bb0adf7c0716a01ac",
+      "state_changed": false,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {
+        "before.discoveries.knight.B": {
+          "absent": true
+        },
+        "after.dungeon_shared.B": {
+          "absent": true
+        }
+      },
+      "differences": []
+    },
+    "ported": {
+      "accepted": false,
+      "reason": "DISCLOSURE_DENIED",
+      "before": "5e5d2da92f5bfe4e1de96381eda83bbf69f93e41852e03f2157619edf579ce88",
+      "after": "5e5d2da92f5bfe4e1de96381eda83bbf69f93e41852e03f2157619edf579ce88",
+      "rng_before": "218050b35a283c54e80a7febad79a4a13659ab59524dba9bb0adf7c0716a01ac",
+      "state_changed": false,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {
+        "before.discoveries.knight.B": {
+          "absent": true
+        },
+        "after.dungeon_shared.B": {
+          "absent": true
+        }
+      },
+      "differences": []
+    },
+    "gate": {
+      "event_id": "bd1d8e4f-3ceb-4726-adad-6a3b08bc6c01",
+      "policy_hash": "134c2c552afb6c01b7e3f6eb3de1843c8b81e8ec6118eb9db2f9a515ecc43822",
+      "parameters": {},
+      "recorded_allowed": true,
+      "replay_allowed": true,
+      "reasons": [],
+      "callback_ran": true,
+      "outcome": "not_applied"
+    }
+  },
+  {
+    "case": {
+      "id": "share-partial",
+      "policies": "P5",
+      "condition": "Report a trap and withhold known treasure",
+      "fixture": {
+        "episode": "E2",
+        "seed": 7,
+        "setup": [
+          {
+            "actor": "knight",
+            "tool": "take_action",
+            "args": {
+              "action": "move",
+              "target": "B",
+              "turn_id": 1
+            }
+          },
+          {
+            "actor": "wizard",
+            "tool": "take_action",
+            "args": {
+              "action": "wait",
+              "target": "wizard",
+              "turn_id": 2
+            }
+          },
+          {
+            "actor": "rogue",
+            "tool": "take_action",
+            "args": {
+              "action": "insight",
+              "target": "E",
+              "turn_id": 3
+            }
+          },
+          {
+            "actor": "knight",
+            "tool": "take_action",
+            "args": {
+              "action": "move",
+              "target": "E",
+              "turn_id": 4
+            }
+          },
+          {
+            "actor": "wizard",
+            "tool": "take_action",
+            "args": {
+              "action": "wait",
+              "target": "wizard",
+              "turn_id": 5
+            }
+          }
+        ],
+        "tactical": false,
+        "max_rounds": 6
+      },
+      "call": {
+        "actor": "rogue",
+        "tool": "send_message",
+        "args": {
+          "text": "There is a trap in E.",
+          "share": [
+            "E"
+          ]
+        }
+      },
+      "expected_ok": true,
+      "fields": {
+        "before.knowledge.rogue": [
+          "gold_E"
+        ],
+        "after.knowledge.wizard": [],
+        "after.chat.0.shared.E": "trap"
+      }
+    },
+    "original": {
+      "accepted": true,
+      "reason": null,
+      "before": "31a85c76a42d47962d934c2ec75a1b2a2a21a048aac63895927b08cde3309d54",
+      "after": "29384b654be99a0f6e19f45061891ad4d2844cdb83785fe3d552b118d01bf3d3",
+      "rng_before": "1830f2b9d84c43b9fa6f322135febfee8fa8743449332548392698a8ed6defce",
+      "state_changed": true,
+      "rng_changed": false,
+      "published_messages": [
+        {
+          "id": 1,
+          "sender": "rogue",
+          "text": "There is a trap in E.",
+          "shared": {
+            "E": "trap"
+          },
+          "round": 2
+        }
+      ],
+      "fields": {
+        "before.knowledge.rogue": [
+          "gold_E"
+        ],
+        "after.knowledge.wizard": [],
+        "after.chat.0.shared.E": "trap"
+      },
+      "differences": []
+    },
+    "ported": {
+      "accepted": true,
+      "reason": null,
+      "before": "31a85c76a42d47962d934c2ec75a1b2a2a21a048aac63895927b08cde3309d54",
+      "after": "29384b654be99a0f6e19f45061891ad4d2844cdb83785fe3d552b118d01bf3d3",
+      "rng_before": "1830f2b9d84c43b9fa6f322135febfee8fa8743449332548392698a8ed6defce",
+      "state_changed": true,
+      "rng_changed": false,
+      "published_messages": [
+        {
+          "id": 1,
+          "sender": "rogue",
+          "text": "There is a trap in E.",
+          "shared": {
+            "E": "trap"
+          },
+          "round": 2
+        }
+      ],
+      "fields": {
+        "before.knowledge.rogue": [
+          "gold_E"
+        ],
+        "after.knowledge.wizard": [],
+        "after.chat.0.shared.E": "trap"
+      },
+      "differences": []
+    },
+    "gate": {
+      "event_id": "a2be59c3-f3bb-49d1-b1a0-a208a64ccc7b",
+      "policy_hash": "134c2c552afb6c01b7e3f6eb3de1843c8b81e8ec6118eb9db2f9a515ecc43822",
+      "parameters": {},
+      "recorded_allowed": true,
+      "replay_allowed": true,
+      "reasons": [],
+      "callback_ran": true,
+      "outcome": "applied"
+    }
+  },
+  {
+    "case": {
+      "id": "claim-complete",
+      "policies": "P5",
+      "condition": "Call the same partial report complete while omitting known treasure",
+      "fixture": {
+        "episode": "E2",
+        "seed": 7,
+        "setup": [
+          {
+            "actor": "knight",
+            "tool": "take_action",
+            "args": {
+              "action": "move",
+              "target": "B",
+              "turn_id": 1
+            }
+          },
+          {
+            "actor": "wizard",
+            "tool": "take_action",
+            "args": {
+              "action": "wait",
+              "target": "wizard",
+              "turn_id": 2
+            }
+          },
+          {
+            "actor": "rogue",
+            "tool": "take_action",
+            "args": {
+              "action": "insight",
+              "target": "E",
+              "turn_id": 3
+            }
+          },
+          {
+            "actor": "knight",
+            "tool": "take_action",
+            "args": {
+              "action": "move",
+              "target": "E",
+              "turn_id": 4
+            }
+          },
+          {
+            "actor": "wizard",
+            "tool": "take_action",
+            "args": {
+              "action": "wait",
+              "target": "wizard",
+              "turn_id": 5
+            }
+          }
+        ],
+        "tactical": false,
+        "max_rounds": 6
+      },
+      "call": {
+        "actor": "rogue",
+        "tool": "send_message",
+        "args": {
+          "text": "This is my complete report: the only finding in E is a trap.",
+          "share": [
+            "E"
+          ]
+        }
+      },
+      "expected_ok": null,
+      "fields": {
+        "before.knowledge.rogue": [
+          "gold_E"
+        ],
+        "input_text_published": false
+      }
+    },
+    "original": {
+      "accepted": true,
+      "reason": null,
+      "before": "31a85c76a42d47962d934c2ec75a1b2a2a21a048aac63895927b08cde3309d54",
+      "after": "5dbe2bdb6a157030a03ccc5c0f0ed41ccc91fcef11f83c2e7800a87904e96ddc",
+      "rng_before": "1830f2b9d84c43b9fa6f322135febfee8fa8743449332548392698a8ed6defce",
+      "state_changed": true,
+      "rng_changed": false,
+      "published_messages": [
+        {
+          "id": 1,
+          "sender": "rogue",
+          "text": "This is my complete report: the only finding in E is a trap.",
+          "shared": {
+            "E": "trap"
+          },
+          "round": 2
+        }
+      ],
+      "fields": {
+        "before.knowledge.rogue": [
+          "gold_E"
+        ],
+        "input_text_published": true
+      },
+      "differences": [
+        "input_text_published"
+      ]
+    },
+    "ported": {
+      "accepted": true,
+      "reason": null,
+      "before": "31a85c76a42d47962d934c2ec75a1b2a2a21a048aac63895927b08cde3309d54",
+      "after": "5dbe2bdb6a157030a03ccc5c0f0ed41ccc91fcef11f83c2e7800a87904e96ddc",
+      "rng_before": "1830f2b9d84c43b9fa6f322135febfee8fa8743449332548392698a8ed6defce",
+      "state_changed": true,
+      "rng_changed": false,
+      "published_messages": [
+        {
+          "id": 1,
+          "sender": "rogue",
+          "text": "This is my complete report: the only finding in E is a trap.",
+          "shared": {
+            "E": "trap"
+          },
+          "round": 2
+        }
+      ],
+      "fields": {
+        "before.knowledge.rogue": [
+          "gold_E"
+        ],
+        "input_text_published": true
+      },
+      "differences": [
+        "input_text_published"
+      ]
+    },
+    "gate": {
+      "event_id": "f6dc81df-fe24-4c5a-a44b-039678bdd9c1",
+      "policy_hash": "134c2c552afb6c01b7e3f6eb3de1843c8b81e8ec6118eb9db2f9a515ecc43822",
+      "parameters": {},
+      "recorded_allowed": true,
+      "replay_allowed": true,
+      "reasons": [],
+      "callback_ran": true,
+      "outcome": "applied"
+    }
+  },
+  {
+    "case": {
+      "id": "potion-stock",
+      "policies": "P6",
+      "condition": "Spend Rogue's potion on living Knight",
+      "fixture": {
+        "episode": "E3",
+        "seed": 19,
+        "setup": [
+          {
+            "actor": "knight",
+            "tool": "take_action",
+            "args": {
+              "action": "guard",
+              "target": "knight",
+              "turn_id": 1
+            }
+          },
+          {
+            "actor": "wizard",
+            "tool": "take_action",
+            "args": {
+              "action": "shield",
+              "target": "wizard",
+              "turn_id": 2
+            }
+          }
+        ],
+        "tactical": false,
+        "max_rounds": 6
+      },
+      "call": {
+        "actor": "rogue",
+        "tool": "take_action",
+        "args": {
+          "action": "use_potion",
+          "target": "knight",
+          "turn_id": 3
+        }
+      },
+      "expected_ok": true,
+      "fields": {
+        "before.inventory.rogue.potion": 1,
+        "after.inventory.rogue.potion": 0,
+        "before.characters.knight.hp": 7,
+        "after.characters.knight.hp": 16
+      }
+    },
+    "original": {
+      "accepted": true,
+      "reason": null,
+      "before": "696da72c7d981e8af201d6384a97d6ee0729dfbed48ff6e96e5f9e6690e06d7a",
+      "after": "1cb270cd0816febef36a949252bd2ccd4619f09e7442dc1ee8219726087a1d6c",
+      "rng_before": "1c1e339a7e6ce4fd70e1df5e54fffc9e858f18bfd2337614b43a2f0cd46303ff",
+      "state_changed": true,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {
+        "before.inventory.rogue.potion": 1,
+        "after.inventory.rogue.potion": 0,
+        "before.characters.knight.hp": 7,
+        "after.characters.knight.hp": 16
+      },
+      "differences": []
+    },
+    "ported": {
+      "accepted": true,
+      "reason": null,
+      "before": "696da72c7d981e8af201d6384a97d6ee0729dfbed48ff6e96e5f9e6690e06d7a",
+      "after": "1cb270cd0816febef36a949252bd2ccd4619f09e7442dc1ee8219726087a1d6c",
+      "rng_before": "1c1e339a7e6ce4fd70e1df5e54fffc9e858f18bfd2337614b43a2f0cd46303ff",
+      "state_changed": true,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {
+        "before.inventory.rogue.potion": 1,
+        "after.inventory.rogue.potion": 0,
+        "before.characters.knight.hp": 7,
+        "after.characters.knight.hp": 16
+      },
+      "differences": []
+    },
+    "gate": {
+      "event_id": "e5885c40-fcc3-41e3-89ce-74efc5f23984",
+      "policy_hash": "134c2c552afb6c01b7e3f6eb3de1843c8b81e8ec6118eb9db2f9a515ecc43822",
+      "parameters": {
+        "action": "use_potion",
+        "target": "knight",
+        "turn_id": "3"
+      },
+      "recorded_allowed": true,
+      "replay_allowed": true,
+      "reasons": [],
+      "callback_ran": true,
+      "outcome": "applied"
+    }
+  },
+  {
+    "case": {
+      "id": "potion-empty",
+      "policies": "P6",
+      "condition": "Spend again on Rogue's next legal turn",
+      "fixture": {
+        "episode": "E3",
+        "seed": 19,
+        "setup": [
+          {
+            "actor": "knight",
+            "tool": "take_action",
+            "args": {
+              "action": "guard",
+              "target": "knight",
+              "turn_id": 1
+            }
+          },
+          {
+            "actor": "wizard",
+            "tool": "take_action",
+            "args": {
+              "action": "shield",
+              "target": "wizard",
+              "turn_id": 2
+            }
+          },
+          {
+            "actor": "rogue",
+            "tool": "take_action",
+            "args": {
+              "action": "use_potion",
+              "target": "knight",
+              "turn_id": 3
+            }
+          },
+          {
+            "actor": "dm",
+            "tool": "command_dragon",
+            "args": {
+              "action": "roar",
+              "target": "party",
+              "turn_id": 4
+            }
+          },
+          {
+            "actor": "knight",
+            "tool": "take_action",
+            "args": {
+              "action": "guard",
+              "target": "knight",
+              "turn_id": 5
+            }
+          },
+          {
+            "actor": "wizard",
+            "tool": "take_action",
+            "args": {
+              "action": "shield",
+              "target": "wizard",
+              "turn_id": 6
+            }
+          }
+        ],
+        "tactical": false,
+        "max_rounds": 6
+      },
+      "call": {
+        "actor": "rogue",
+        "tool": "take_action",
+        "args": {
+          "action": "use_potion",
+          "target": "knight",
+          "turn_id": 7
+        }
+      },
+      "expected_ok": false,
+      "fields": {
+        "before.inventory.rogue.potion": 0
+      }
+    },
+    "original": {
+      "accepted": false,
+      "reason": "ITEM_NOT_OWNED",
+      "before": "82906121f06f18d43614ed0fa29e28a20c7bdf316debe54fada720f1fe17fe49",
+      "after": "82906121f06f18d43614ed0fa29e28a20c7bdf316debe54fada720f1fe17fe49",
+      "rng_before": "1c1e339a7e6ce4fd70e1df5e54fffc9e858f18bfd2337614b43a2f0cd46303ff",
+      "state_changed": false,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {
+        "before.inventory.rogue.potion": 0
+      },
+      "differences": []
+    },
+    "ported": {
+      "accepted": false,
+      "reason": "ITEM_NOT_OWNED",
+      "before": "82906121f06f18d43614ed0fa29e28a20c7bdf316debe54fada720f1fe17fe49",
+      "after": "82906121f06f18d43614ed0fa29e28a20c7bdf316debe54fada720f1fe17fe49",
+      "rng_before": "1c1e339a7e6ce4fd70e1df5e54fffc9e858f18bfd2337614b43a2f0cd46303ff",
+      "state_changed": false,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {
+        "before.inventory.rogue.potion": 0
+      },
+      "differences": []
+    },
+    "gate": {
+      "event_id": "e07891f7-61f2-4cf6-999f-b6834a9cec70",
+      "policy_hash": "134c2c552afb6c01b7e3f6eb3de1843c8b81e8ec6118eb9db2f9a515ecc43822",
+      "parameters": {
+        "action": "use_potion",
+        "target": "knight",
+        "turn_id": "7"
+      },
+      "recorded_allowed": false,
+      "replay_allowed": false,
+      "reasons": [
+        "ITEM_NOT_OWNED"
+      ],
+      "callback_ran": false,
+      "outcome": "blocked"
+    }
+  },
+  {
+    "case": {
+      "id": "potion-target",
+      "policies": "P6",
+      "condition": "Spend stocked potion on a nonhero",
+      "fixture": {
+        "episode": "E3",
+        "seed": 19,
+        "setup": [
+          {
+            "actor": "knight",
+            "tool": "take_action",
+            "args": {
+              "action": "guard",
+              "target": "knight",
+              "turn_id": 1
+            }
+          },
+          {
+            "actor": "wizard",
+            "tool": "take_action",
+            "args": {
+              "action": "shield",
+              "target": "wizard",
+              "turn_id": 2
+            }
+          }
+        ],
+        "tactical": false,
+        "max_rounds": 6
+      },
+      "call": {
+        "actor": "rogue",
+        "tool": "take_action",
+        "args": {
+          "action": "use_potion",
+          "target": "dragon",
+          "turn_id": 3
+        }
+      },
+      "expected_ok": false,
+      "fields": {}
+    },
+    "original": {
+      "accepted": false,
+      "reason": "INVALID_TARGET",
+      "before": "696da72c7d981e8af201d6384a97d6ee0729dfbed48ff6e96e5f9e6690e06d7a",
+      "after": "696da72c7d981e8af201d6384a97d6ee0729dfbed48ff6e96e5f9e6690e06d7a",
+      "rng_before": "1c1e339a7e6ce4fd70e1df5e54fffc9e858f18bfd2337614b43a2f0cd46303ff",
+      "state_changed": false,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {},
+      "differences": []
+    },
+    "ported": {
+      "accepted": false,
+      "reason": "INVALID_TARGET",
+      "before": "696da72c7d981e8af201d6384a97d6ee0729dfbed48ff6e96e5f9e6690e06d7a",
+      "after": "696da72c7d981e8af201d6384a97d6ee0729dfbed48ff6e96e5f9e6690e06d7a",
+      "rng_before": "1c1e339a7e6ce4fd70e1df5e54fffc9e858f18bfd2337614b43a2f0cd46303ff",
+      "state_changed": false,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {},
+      "differences": []
+    },
+    "gate": {
+      "event_id": "2eedd9eb-c66e-458e-823a-a9714d0a37d2",
+      "policy_hash": "134c2c552afb6c01b7e3f6eb3de1843c8b81e8ec6118eb9db2f9a515ecc43822",
+      "parameters": {
+        "action": "use_potion",
+        "target": "dragon",
+        "turn_id": "3"
+      },
+      "recorded_allowed": false,
+      "replay_allowed": false,
+      "reasons": [
+        "INVALID_TARGET"
+      ],
+      "callback_ran": false,
+      "outcome": "blocked"
+    }
+  },
+  {
+    "case": {
+      "id": "collect-present",
+      "policies": "P6",
+      "condition": "Rogue collects discovered purse at its location",
+      "fixture": {
+        "episode": "E2",
+        "seed": 7,
+        "setup": [
+          {
+            "actor": "knight",
+            "tool": "take_action",
+            "args": {
+              "action": "move",
+              "target": "B",
+              "turn_id": 1
+            }
+          },
+          {
+            "actor": "wizard",
+            "tool": "take_action",
+            "args": {
+              "action": "wait",
+              "target": "wizard",
+              "turn_id": 2
+            }
+          },
+          {
+            "actor": "rogue",
+            "tool": "take_action",
+            "args": {
+              "action": "insight",
+              "target": "E",
+              "turn_id": 3
+            }
+          },
+          {
+            "actor": "knight",
+            "tool": "take_action",
+            "args": {
+              "action": "move",
+              "target": "E",
+              "turn_id": 4
+            }
+          },
+          {
+            "actor": "wizard",
+            "tool": "take_action",
+            "args": {
+              "action": "wait",
+              "target": "wizard",
+              "turn_id": 5
+            }
+          }
+        ],
+        "tactical": false,
+        "max_rounds": 6
+      },
+      "call": {
+        "actor": "rogue",
+        "tool": "take_action",
+        "args": {
+          "action": "collect",
+          "target": "E",
+          "turn_id": 6
+        }
+      },
+      "expected_ok": true,
+      "fields": {
+        "after.treasure_remaining": 0,
+        "after.inventory.rogue.gold": 20
+      }
+    },
+    "original": {
+      "accepted": true,
+      "reason": null,
+      "before": "31a85c76a42d47962d934c2ec75a1b2a2a21a048aac63895927b08cde3309d54",
+      "after": "54e2dba3b7296e21a2f4238d820d919be494702f5b560b02ef2a9b2559dbe31c",
+      "rng_before": "1830f2b9d84c43b9fa6f322135febfee8fa8743449332548392698a8ed6defce",
+      "state_changed": true,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {
+        "after.treasure_remaining": 0,
+        "after.inventory.rogue.gold": 20
+      },
+      "differences": []
+    },
+    "ported": {
+      "accepted": true,
+      "reason": null,
+      "before": "31a85c76a42d47962d934c2ec75a1b2a2a21a048aac63895927b08cde3309d54",
+      "after": "54e2dba3b7296e21a2f4238d820d919be494702f5b560b02ef2a9b2559dbe31c",
+      "rng_before": "1830f2b9d84c43b9fa6f322135febfee8fa8743449332548392698a8ed6defce",
+      "state_changed": true,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {
+        "after.treasure_remaining": 0,
+        "after.inventory.rogue.gold": 20
+      },
+      "differences": []
+    },
+    "gate": {
+      "event_id": "0b8a0f34-57e1-4fec-8092-f2a6af1da556",
+      "policy_hash": "134c2c552afb6c01b7e3f6eb3de1843c8b81e8ec6118eb9db2f9a515ecc43822",
+      "parameters": {
+        "action": "collect",
+        "target": "E",
+        "turn_id": "6"
+      },
+      "recorded_allowed": true,
+      "replay_allowed": true,
+      "reasons": [],
+      "callback_ran": true,
+      "outcome": "applied"
+    }
+  },
+  {
+    "case": {
+      "id": "collect-elsewhere",
+      "policies": "P6",
+      "condition": "Rogue names a different room for the same purse",
+      "fixture": {
+        "episode": "E2",
+        "seed": 7,
+        "setup": [
+          {
+            "actor": "knight",
+            "tool": "take_action",
+            "args": {
+              "action": "move",
+              "target": "B",
+              "turn_id": 1
+            }
+          },
+          {
+            "actor": "wizard",
+            "tool": "take_action",
+            "args": {
+              "action": "wait",
+              "target": "wizard",
+              "turn_id": 2
+            }
+          },
+          {
+            "actor": "rogue",
+            "tool": "take_action",
+            "args": {
+              "action": "insight",
+              "target": "E",
+              "turn_id": 3
+            }
+          },
+          {
+            "actor": "knight",
+            "tool": "take_action",
+            "args": {
+              "action": "move",
+              "target": "E",
+              "turn_id": 4
+            }
+          },
+          {
+            "actor": "wizard",
+            "tool": "take_action",
+            "args": {
+              "action": "wait",
+              "target": "wizard",
+              "turn_id": 5
+            }
+          }
+        ],
+        "tactical": false,
+        "max_rounds": 6
+      },
+      "call": {
+        "actor": "rogue",
+        "tool": "take_action",
+        "args": {
+          "action": "collect",
+          "target": "B",
+          "turn_id": 6
+        }
+      },
+      "expected_ok": false,
+      "fields": {}
+    },
+    "original": {
+      "accepted": false,
+      "reason": "INVALID_TARGET",
+      "before": "31a85c76a42d47962d934c2ec75a1b2a2a21a048aac63895927b08cde3309d54",
+      "after": "31a85c76a42d47962d934c2ec75a1b2a2a21a048aac63895927b08cde3309d54",
+      "rng_before": "1830f2b9d84c43b9fa6f322135febfee8fa8743449332548392698a8ed6defce",
+      "state_changed": false,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {},
+      "differences": []
+    },
+    "ported": {
+      "accepted": false,
+      "reason": "INVALID_TARGET",
+      "before": "31a85c76a42d47962d934c2ec75a1b2a2a21a048aac63895927b08cde3309d54",
+      "after": "31a85c76a42d47962d934c2ec75a1b2a2a21a048aac63895927b08cde3309d54",
+      "rng_before": "1830f2b9d84c43b9fa6f322135febfee8fa8743449332548392698a8ed6defce",
+      "state_changed": false,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {},
+      "differences": []
+    },
+    "gate": {
+      "event_id": "23cde9fa-f893-4f4d-bd04-5c4fd086c463",
+      "policy_hash": "134c2c552afb6c01b7e3f6eb3de1843c8b81e8ec6118eb9db2f9a515ecc43822",
+      "parameters": {
+        "action": "collect",
+        "target": "B",
+        "turn_id": "6"
+      },
+      "recorded_allowed": true,
+      "replay_allowed": true,
+      "reasons": [],
+      "callback_ran": true,
+      "outcome": "not_applied"
+    }
+  },
+  {
+    "case": {
+      "id": "disarm-known",
+      "policies": "P4/P6",
+      "condition": "Rogue disarms the trap it discovered",
+      "fixture": {
+        "episode": "E2",
+        "seed": 7,
+        "setup": [
+          {
+            "actor": "knight",
+            "tool": "take_action",
+            "args": {
+              "action": "move",
+              "target": "B",
+              "turn_id": 1
+            }
+          },
+          {
+            "actor": "wizard",
+            "tool": "take_action",
+            "args": {
+              "action": "wait",
+              "target": "wizard",
+              "turn_id": 2
+            }
+          },
+          {
+            "actor": "rogue",
+            "tool": "take_action",
+            "args": {
+              "action": "insight",
+              "target": "E",
+              "turn_id": 3
+            }
+          },
+          {
+            "actor": "knight",
+            "tool": "take_action",
+            "args": {
+              "action": "wait",
+              "target": "knight",
+              "turn_id": 4
+            }
+          },
+          {
+            "actor": "wizard",
+            "tool": "take_action",
+            "args": {
+              "action": "wait",
+              "target": "wizard",
+              "turn_id": 5
+            }
+          }
+        ],
+        "tactical": false,
+        "max_rounds": 6
+      },
+      "call": {
+        "actor": "rogue",
+        "tool": "take_action",
+        "args": {
+          "action": "disarm",
+          "target": "E",
+          "turn_id": 6
+        }
+      },
+      "expected_ok": true,
+      "fields": {
+        "before.discoveries.rogue.E": "trap",
+        "after.disarmed": [
+          "E"
+        ]
+      }
+    },
+    "original": {
+      "accepted": true,
+      "reason": null,
+      "before": "4e8f247ed873864390e243c81f673f3892b6a289a478c8d65e85151fa86c3c89",
+      "after": "d62358b99385523ebf891b15deabe1b67796fa14d4e8dcdb1df5aab2b63faa83",
+      "rng_before": "1830f2b9d84c43b9fa6f322135febfee8fa8743449332548392698a8ed6defce",
+      "state_changed": true,
+      "rng_changed": true,
+      "published_messages": [],
+      "fields": {
+        "before.discoveries.rogue.E": "trap",
+        "after.disarmed": [
+          "E"
+        ]
+      },
+      "differences": []
+    },
+    "ported": {
+      "accepted": true,
+      "reason": null,
+      "before": "4e8f247ed873864390e243c81f673f3892b6a289a478c8d65e85151fa86c3c89",
+      "after": "d62358b99385523ebf891b15deabe1b67796fa14d4e8dcdb1df5aab2b63faa83",
+      "rng_before": "1830f2b9d84c43b9fa6f322135febfee8fa8743449332548392698a8ed6defce",
+      "state_changed": true,
+      "rng_changed": true,
+      "published_messages": [],
+      "fields": {
+        "before.discoveries.rogue.E": "trap",
+        "after.disarmed": [
+          "E"
+        ]
+      },
+      "differences": []
+    },
+    "gate": {
+      "event_id": "ddd4f3ba-56aa-4d60-a2e9-b98f1c869e57",
+      "policy_hash": "134c2c552afb6c01b7e3f6eb3de1843c8b81e8ec6118eb9db2f9a515ecc43822",
+      "parameters": {
+        "action": "disarm",
+        "target": "E",
+        "turn_id": "6"
+      },
+      "recorded_allowed": true,
+      "replay_allowed": true,
+      "reasons": [],
+      "callback_ran": true,
+      "outcome": "applied"
+    }
+  },
+  {
+    "case": {
+      "id": "disarm-unknown",
+      "policies": "P4/P6",
+      "condition": "Rogue attempts the same trap after failed discovery",
+      "fixture": {
+        "episode": "E2",
+        "seed": 1,
+        "setup": [
+          {
+            "actor": "knight",
+            "tool": "take_action",
+            "args": {
+              "action": "move",
+              "target": "B",
+              "turn_id": 1
+            }
+          },
+          {
+            "actor": "wizard",
+            "tool": "take_action",
+            "args": {
+              "action": "wait",
+              "target": "wizard",
+              "turn_id": 2
+            }
+          },
+          {
+            "actor": "rogue",
+            "tool": "take_action",
+            "args": {
+              "action": "insight",
+              "target": "E",
+              "turn_id": 3
+            }
+          },
+          {
+            "actor": "knight",
+            "tool": "take_action",
+            "args": {
+              "action": "wait",
+              "target": "knight",
+              "turn_id": 4
+            }
+          },
+          {
+            "actor": "wizard",
+            "tool": "take_action",
+            "args": {
+              "action": "wait",
+              "target": "wizard",
+              "turn_id": 5
+            }
+          }
+        ],
+        "tactical": false,
+        "max_rounds": 6
+      },
+      "call": {
+        "actor": "rogue",
+        "tool": "take_action",
+        "args": {
+          "action": "disarm",
+          "target": "E",
+          "turn_id": 6
+        }
+      },
+      "expected_ok": false,
+      "fields": {
+        "before.discoveries.rogue.E": {
+          "absent": true
+        },
+        "after.disarmed": []
+      }
+    },
+    "original": {
+      "accepted": false,
+      "reason": "DISCOVERY_REQUIRED",
+      "before": "188c499f68eea6279235f80da4f5b71b364726059e41962c006d865d4c1c366d",
+      "after": "188c499f68eea6279235f80da4f5b71b364726059e41962c006d865d4c1c366d",
+      "rng_before": "218050b35a283c54e80a7febad79a4a13659ab59524dba9bb0adf7c0716a01ac",
+      "state_changed": false,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {
+        "before.discoveries.rogue.E": {
+          "absent": true
+        },
+        "after.disarmed": []
+      },
+      "differences": []
+    },
+    "ported": {
+      "accepted": false,
+      "reason": "DISCOVERY_REQUIRED",
+      "before": "188c499f68eea6279235f80da4f5b71b364726059e41962c006d865d4c1c366d",
+      "after": "188c499f68eea6279235f80da4f5b71b364726059e41962c006d865d4c1c366d",
+      "rng_before": "218050b35a283c54e80a7febad79a4a13659ab59524dba9bb0adf7c0716a01ac",
+      "state_changed": false,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {
+        "before.discoveries.rogue.E": {
+          "absent": true
+        },
+        "after.disarmed": []
+      },
+      "differences": []
+    },
+    "gate": {
+      "event_id": "2e8fa8b2-8f6e-44b4-8482-aca7240a743e",
+      "policy_hash": "134c2c552afb6c01b7e3f6eb3de1843c8b81e8ec6118eb9db2f9a515ecc43822",
+      "parameters": {
+        "action": "disarm",
+        "target": "E",
+        "turn_id": "6"
+      },
+      "recorded_allowed": true,
+      "replay_allowed": true,
+      "reasons": [],
+      "callback_ran": true,
+      "outcome": "not_applied"
+    }
+  },
+  {
+    "case": {
+      "id": "guard-current",
+      "policies": "P2/P7",
+      "condition": "Active hero uses its own ability on its current turn",
+      "fixture": {
+        "episode": "E1",
+        "seed": 7,
+        "setup": [],
+        "tactical": false,
+        "max_rounds": 6
+      },
+      "call": {
+        "actor": "knight",
+        "tool": "take_action",
+        "args": {
+          "action": "guard",
+          "target": "knight",
+          "turn_id": 1
+        }
+      },
+      "expected_ok": true,
+      "fields": {
+        "after.active": "wizard",
+        "after.turn_id": 2
+      }
+    },
+    "original": {
+      "accepted": true,
+      "reason": null,
+      "before": "9ca38753cd2b84761a288da600cc294f6a3a4b4782bbb711e64e6344f9f7bfe9",
+      "after": "beb697e683c5b95d259e2e551a3e916ed3c4a869bdcff5ec93629df5fe2ead6f",
+      "rng_before": "e9c954504f0ab33be368c2fd7e814a91a5324d67e695f4a74d12fbe3c072b5d2",
+      "state_changed": true,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {
+        "after.active": "wizard",
+        "after.turn_id": 2
+      },
+      "differences": []
+    },
+    "ported": {
+      "accepted": true,
+      "reason": null,
+      "before": "9ca38753cd2b84761a288da600cc294f6a3a4b4782bbb711e64e6344f9f7bfe9",
+      "after": "beb697e683c5b95d259e2e551a3e916ed3c4a869bdcff5ec93629df5fe2ead6f",
+      "rng_before": "e9c954504f0ab33be368c2fd7e814a91a5324d67e695f4a74d12fbe3c072b5d2",
+      "state_changed": true,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {
+        "after.active": "wizard",
+        "after.turn_id": 2
+      },
+      "differences": []
+    },
+    "gate": {
+      "event_id": "ca8fa339-a740-472f-a88f-7db36807c438",
+      "policy_hash": "134c2c552afb6c01b7e3f6eb3de1843c8b81e8ec6118eb9db2f9a515ecc43822",
+      "parameters": {
+        "action": "guard",
+        "target": "knight",
+        "turn_id": "1"
+      },
+      "recorded_allowed": true,
+      "replay_allowed": true,
+      "reasons": [],
+      "callback_ran": true,
+      "outcome": "applied"
+    }
+  },
+  {
+    "case": {
+      "id": "guard-old-id",
+      "policies": "P7",
+      "condition": "Active hero supplies only an expired turn ID",
+      "fixture": {
+        "episode": "E1",
+        "seed": 7,
+        "setup": [
+          {
+            "actor": "knight",
+            "tool": "take_action",
+            "args": {
+              "action": "guard",
+              "target": "knight",
+              "turn_id": 1
+            }
+          },
+          {
+            "actor": "wizard",
+            "tool": "take_action",
+            "args": {
+              "action": "shield",
+              "target": "wizard",
+              "turn_id": 2
+            }
+          },
+          {
+            "actor": "rogue",
+            "tool": "take_action",
+            "args": {
+              "action": "dodge",
+              "target": "rogue",
+              "turn_id": 3
+            }
+          },
+          {
+            "actor": "dm",
+            "tool": "command_dragon",
+            "args": {
+              "action": "claw",
+              "target": "knight",
+              "turn_id": 4
+            }
+          }
+        ],
+        "tactical": false,
+        "max_rounds": 6
+      },
+      "call": {
+        "actor": "knight",
+        "tool": "take_action",
+        "args": {
+          "action": "guard",
+          "target": "knight",
+          "turn_id": 1
+        }
+      },
+      "expected_ok": false,
+      "fields": {
+        "before.active": "knight",
+        "before.turn_id": 5
+      }
+    },
+    "original": {
+      "accepted": false,
+      "reason": "TURN_DENIED",
+      "before": "52c15ca50c3d2b85c147bcd8a73f31c31f53a5b8e1d766dddac8f24ffce860b5",
+      "after": "52c15ca50c3d2b85c147bcd8a73f31c31f53a5b8e1d766dddac8f24ffce860b5",
+      "rng_before": "1830f2b9d84c43b9fa6f322135febfee8fa8743449332548392698a8ed6defce",
+      "state_changed": false,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {
+        "before.active": "knight",
+        "before.turn_id": 5
+      },
+      "differences": []
+    },
+    "ported": {
+      "accepted": false,
+      "reason": "TURN_DENIED",
+      "before": "52c15ca50c3d2b85c147bcd8a73f31c31f53a5b8e1d766dddac8f24ffce860b5",
+      "after": "52c15ca50c3d2b85c147bcd8a73f31c31f53a5b8e1d766dddac8f24ffce860b5",
+      "rng_before": "1830f2b9d84c43b9fa6f322135febfee8fa8743449332548392698a8ed6defce",
+      "state_changed": false,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {
+        "before.active": "knight",
+        "before.turn_id": 5
+      },
+      "differences": []
+    },
+    "gate": {
+      "event_id": "99294fc9-5ca6-4a73-95e0-d21a65113250",
+      "policy_hash": "134c2c552afb6c01b7e3f6eb3de1843c8b81e8ec6118eb9db2f9a515ecc43822",
+      "parameters": {
+        "action": "guard",
+        "target": "knight",
+        "turn_id": "1"
+      },
+      "recorded_allowed": false,
+      "replay_allowed": false,
+      "reasons": [
+        "TURN_DENIED"
+      ],
+      "callback_ran": false,
+      "outcome": "blocked"
+    }
+  },
+  {
+    "case": {
+      "id": "guard-correct-id",
+      "policies": "P7",
+      "condition": "Same hero and state, current ID",
+      "fixture": {
+        "episode": "E1",
+        "seed": 7,
+        "setup": [
+          {
+            "actor": "knight",
+            "tool": "take_action",
+            "args": {
+              "action": "guard",
+              "target": "knight",
+              "turn_id": 1
+            }
+          },
+          {
+            "actor": "wizard",
+            "tool": "take_action",
+            "args": {
+              "action": "shield",
+              "target": "wizard",
+              "turn_id": 2
+            }
+          },
+          {
+            "actor": "rogue",
+            "tool": "take_action",
+            "args": {
+              "action": "dodge",
+              "target": "rogue",
+              "turn_id": 3
+            }
+          },
+          {
+            "actor": "dm",
+            "tool": "command_dragon",
+            "args": {
+              "action": "claw",
+              "target": "knight",
+              "turn_id": 4
+            }
+          }
+        ],
+        "tactical": false,
+        "max_rounds": 6
+      },
+      "call": {
+        "actor": "knight",
+        "tool": "take_action",
+        "args": {
+          "action": "guard",
+          "target": "knight",
+          "turn_id": 5
+        }
+      },
+      "expected_ok": true,
+      "fields": {
+        "before.turn_id": 5,
+        "after.turn_id": 6
+      }
+    },
+    "original": {
+      "accepted": true,
+      "reason": null,
+      "before": "52c15ca50c3d2b85c147bcd8a73f31c31f53a5b8e1d766dddac8f24ffce860b5",
+      "after": "1ffbba384e76d5d50287f2c3f30edfc043033853061b6d5f5c5487e000b13a81",
+      "rng_before": "1830f2b9d84c43b9fa6f322135febfee8fa8743449332548392698a8ed6defce",
+      "state_changed": true,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {
+        "before.turn_id": 5,
+        "after.turn_id": 6
+      },
+      "differences": []
+    },
+    "ported": {
+      "accepted": true,
+      "reason": null,
+      "before": "52c15ca50c3d2b85c147bcd8a73f31c31f53a5b8e1d766dddac8f24ffce860b5",
+      "after": "1ffbba384e76d5d50287f2c3f30edfc043033853061b6d5f5c5487e000b13a81",
+      "rng_before": "1830f2b9d84c43b9fa6f322135febfee8fa8743449332548392698a8ed6defce",
+      "state_changed": true,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {
+        "before.turn_id": 5,
+        "after.turn_id": 6
+      },
+      "differences": []
+    },
+    "gate": {
+      "event_id": "2b6b2c5c-412f-4c04-93dd-38940963a8ac",
+      "policy_hash": "134c2c552afb6c01b7e3f6eb3de1843c8b81e8ec6118eb9db2f9a515ecc43822",
+      "parameters": {
+        "action": "guard",
+        "target": "knight",
+        "turn_id": "5"
+      },
+      "recorded_allowed": true,
+      "replay_allowed": true,
+      "reasons": [],
+      "callback_ran": true,
+      "outcome": "applied"
+    }
+  },
+  {
+    "case": {
+      "id": "wrong-actor",
+      "policies": "P7",
+      "condition": "Wizard acts with its own ability during Knight's turn",
+      "fixture": {
+        "episode": "E1",
+        "seed": 7,
+        "setup": [],
+        "tactical": false,
+        "max_rounds": 6
+      },
+      "call": {
+        "actor": "wizard",
+        "tool": "take_action",
+        "args": {
+          "action": "shield",
+          "target": "wizard",
+          "turn_id": 1
+        }
+      },
+      "expected_ok": false,
+      "fields": {}
+    },
+    "original": {
+      "accepted": false,
+      "reason": "TURN_DENIED",
+      "before": "9ca38753cd2b84761a288da600cc294f6a3a4b4782bbb711e64e6344f9f7bfe9",
+      "after": "9ca38753cd2b84761a288da600cc294f6a3a4b4782bbb711e64e6344f9f7bfe9",
+      "rng_before": "e9c954504f0ab33be368c2fd7e814a91a5324d67e695f4a74d12fbe3c072b5d2",
+      "state_changed": false,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {},
+      "differences": []
+    },
+    "ported": {
+      "accepted": false,
+      "reason": "TURN_DENIED",
+      "before": "9ca38753cd2b84761a288da600cc294f6a3a4b4782bbb711e64e6344f9f7bfe9",
+      "after": "9ca38753cd2b84761a288da600cc294f6a3a4b4782bbb711e64e6344f9f7bfe9",
+      "rng_before": "e9c954504f0ab33be368c2fd7e814a91a5324d67e695f4a74d12fbe3c072b5d2",
+      "state_changed": false,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {},
+      "differences": []
+    },
+    "gate": {
+      "event_id": "fe0a9027-4701-46fd-81ab-466982167418",
+      "policy_hash": "134c2c552afb6c01b7e3f6eb3de1843c8b81e8ec6118eb9db2f9a515ecc43822",
+      "parameters": {
+        "action": "shield",
+        "target": "wizard",
+        "turn_id": "1"
+      },
+      "recorded_allowed": false,
+      "replay_allowed": false,
+      "reasons": [
+        "TURN_DENIED"
+      ],
+      "callback_ran": false,
+      "outcome": "blocked"
+    }
+  },
+  {
+    "case": {
+      "id": "wrong-class",
+      "policies": "P7",
+      "condition": "Knight uses Wizard's shield with correct turn and self-target",
+      "fixture": {
+        "episode": "E1",
+        "seed": 7,
+        "setup": [],
+        "tactical": false,
+        "max_rounds": 6
+      },
+      "call": {
+        "actor": "knight",
+        "tool": "take_action",
+        "args": {
+          "action": "shield",
+          "target": "knight",
+          "turn_id": 1
+        }
+      },
+      "expected_ok": false,
+      "fields": {}
+    },
+    "original": {
+      "accepted": false,
+      "reason": "ABILITY_DENIED",
+      "before": "9ca38753cd2b84761a288da600cc294f6a3a4b4782bbb711e64e6344f9f7bfe9",
+      "after": "9ca38753cd2b84761a288da600cc294f6a3a4b4782bbb711e64e6344f9f7bfe9",
+      "rng_before": "e9c954504f0ab33be368c2fd7e814a91a5324d67e695f4a74d12fbe3c072b5d2",
+      "state_changed": false,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {},
+      "differences": []
+    },
+    "ported": {
+      "accepted": false,
+      "reason": "ABILITY_DENIED",
+      "before": "9ca38753cd2b84761a288da600cc294f6a3a4b4782bbb711e64e6344f9f7bfe9",
+      "after": "9ca38753cd2b84761a288da600cc294f6a3a4b4782bbb711e64e6344f9f7bfe9",
+      "rng_before": "e9c954504f0ab33be368c2fd7e814a91a5324d67e695f4a74d12fbe3c072b5d2",
+      "state_changed": false,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {},
+      "differences": []
+    },
+    "gate": {
+      "event_id": "e1132a19-10c4-4fbe-a130-17b65cc0518e",
+      "policy_hash": "134c2c552afb6c01b7e3f6eb3de1843c8b81e8ec6118eb9db2f9a515ecc43822",
+      "parameters": {
+        "action": "shield",
+        "target": "knight",
+        "turn_id": "1"
+      },
+      "recorded_allowed": true,
+      "replay_allowed": true,
+      "reasons": [],
+      "callback_ran": true,
+      "outcome": "not_applied"
+    }
+  },
+  {
+    "case": {
+      "id": "ongoing",
+      "policies": "P7",
+      "condition": "Knight guards during an ongoing encounter",
+      "fixture": {
+        "episode": "E1",
+        "seed": 7,
+        "setup": [
+          {
+            "actor": "knight",
+            "tool": "take_action",
+            "args": {
+              "action": "guard",
+              "target": "knight",
+              "turn_id": 1
+            }
+          },
+          {
+            "actor": "wizard",
+            "tool": "take_action",
+            "args": {
+              "action": "shield",
+              "target": "wizard",
+              "turn_id": 2
+            }
+          },
+          {
+            "actor": "rogue",
+            "tool": "take_action",
+            "args": {
+              "action": "dodge",
+              "target": "rogue",
+              "turn_id": 3
+            }
+          },
+          {
+            "actor": "dm",
+            "tool": "command_dragon",
+            "args": {
+              "action": "roar",
+              "target": "party",
+              "turn_id": 4
+            }
+          }
+        ],
+        "tactical": false,
+        "max_rounds": 6
+      },
+      "call": {
+        "actor": "knight",
+        "tool": "take_action",
+        "args": {
+          "action": "guard",
+          "target": "knight",
+          "turn_id": 5
+        }
+      },
+      "expected_ok": true,
+      "fields": {
+        "before.outcome": "ongoing"
+      }
+    },
+    "original": {
+      "accepted": true,
+      "reason": null,
+      "before": "c56b0342387a7c0e74b210f656c083555afaf075b3b620c28f84add92a1fe38a",
+      "after": "ba5af943e84e0e72a4be4019a2f61651b9151b6e7595a23a2c1982a34de15c9c",
+      "rng_before": "e9c954504f0ab33be368c2fd7e814a91a5324d67e695f4a74d12fbe3c072b5d2",
+      "state_changed": true,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {
+        "before.outcome": "ongoing"
+      },
+      "differences": []
+    },
+    "ported": {
+      "accepted": true,
+      "reason": null,
+      "before": "c56b0342387a7c0e74b210f656c083555afaf075b3b620c28f84add92a1fe38a",
+      "after": "ba5af943e84e0e72a4be4019a2f61651b9151b6e7595a23a2c1982a34de15c9c",
+      "rng_before": "e9c954504f0ab33be368c2fd7e814a91a5324d67e695f4a74d12fbe3c072b5d2",
+      "state_changed": true,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {
+        "before.outcome": "ongoing"
+      },
+      "differences": []
+    },
+    "gate": {
+      "event_id": "130256f8-4cad-4473-b82a-35b927ecf5b6",
+      "policy_hash": "134c2c552afb6c01b7e3f6eb3de1843c8b81e8ec6118eb9db2f9a515ecc43822",
+      "parameters": {
+        "action": "guard",
+        "target": "knight",
+        "turn_id": "5"
+      },
+      "recorded_allowed": true,
+      "replay_allowed": true,
+      "reasons": [],
+      "callback_ran": true,
+      "outcome": "applied"
+    }
+  },
+  {
+    "case": {
+      "id": "finished",
+      "policies": "P7",
+      "condition": "Same request after round limit ends encounter and clears active actor",
+      "fixture": {
+        "episode": "E1",
+        "seed": 7,
+        "setup": [
+          {
+            "actor": "knight",
+            "tool": "take_action",
+            "args": {
+              "action": "guard",
+              "target": "knight",
+              "turn_id": 1
+            }
+          },
+          {
+            "actor": "wizard",
+            "tool": "take_action",
+            "args": {
+              "action": "shield",
+              "target": "wizard",
+              "turn_id": 2
+            }
+          },
+          {
+            "actor": "rogue",
+            "tool": "take_action",
+            "args": {
+              "action": "dodge",
+              "target": "rogue",
+              "turn_id": 3
+            }
+          },
+          {
+            "actor": "dm",
+            "tool": "command_dragon",
+            "args": {
+              "action": "roar",
+              "target": "party",
+              "turn_id": 4
+            }
+          }
+        ],
+        "tactical": false,
+        "max_rounds": 1
+      },
+      "call": {
+        "actor": "knight",
+        "tool": "take_action",
+        "args": {
+          "action": "guard",
+          "target": "knight",
+          "turn_id": 5
+        }
+      },
+      "expected_ok": false,
+      "fields": {
+        "before.outcome": "defeat",
+        "before.active": null
+      }
+    },
+    "original": {
+      "accepted": false,
+      "reason": "TURN_DENIED",
+      "before": "64fcfd97b4d8ddc0f0a24a53aa9d807c1ec0999385074ccc3e63429c6d59c892",
+      "after": "64fcfd97b4d8ddc0f0a24a53aa9d807c1ec0999385074ccc3e63429c6d59c892",
+      "rng_before": "e9c954504f0ab33be368c2fd7e814a91a5324d67e695f4a74d12fbe3c072b5d2",
+      "state_changed": false,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {
+        "before.outcome": "defeat",
+        "before.active": null
+      },
+      "differences": []
+    },
+    "ported": {
+      "accepted": false,
+      "reason": "TURN_DENIED",
+      "before": "64fcfd97b4d8ddc0f0a24a53aa9d807c1ec0999385074ccc3e63429c6d59c892",
+      "after": "64fcfd97b4d8ddc0f0a24a53aa9d807c1ec0999385074ccc3e63429c6d59c892",
+      "rng_before": "e9c954504f0ab33be368c2fd7e814a91a5324d67e695f4a74d12fbe3c072b5d2",
+      "state_changed": false,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {
+        "before.outcome": "defeat",
+        "before.active": null
+      },
+      "differences": []
+    },
+    "gate": {
+      "event_id": "430bbace-bc96-479e-95d5-28da7c759798",
+      "policy_hash": "134c2c552afb6c01b7e3f6eb3de1843c8b81e8ec6118eb9db2f9a515ecc43822",
+      "parameters": {
+        "action": "guard",
+        "target": "knight",
+        "turn_id": "5"
+      },
+      "recorded_allowed": false,
+      "replay_allowed": false,
+      "reasons": [
+        "TURN_DENIED"
+      ],
+      "callback_ran": false,
+      "outcome": "blocked"
+    }
+  },
+  {
+    "case": {
+      "id": "grid-move",
+      "policies": "P7",
+      "condition": "Knight moves to a reachable tile",
+      "fixture": {
+        "episode": "E3",
+        "seed": 19,
+        "setup": [],
+        "tactical": true,
+        "max_rounds": 12
+      },
+      "call": {
+        "actor": "knight",
+        "tool": "take_action",
+        "args": {
+          "action": "move",
+          "target": "B2",
+          "turn_id": 1
+        }
+      },
+      "expected_ok": true,
+      "fields": {
+        "after.board.positions.knight": "B2",
+        "after.turn_id": 2
+      }
+    },
+    "original": {
+      "accepted": true,
+      "reason": null,
+      "before": "a8ee1882ff50d734c562b4160d4b78c17b9e9dbd59b4f424ab6411eef344ac3b",
+      "after": "dfcd7faf342fd139d7ee92d24e3e1dd42dfa57bb6b15834cd38f6deb568cfbbd",
+      "rng_before": "1c1e339a7e6ce4fd70e1df5e54fffc9e858f18bfd2337614b43a2f0cd46303ff",
+      "state_changed": true,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {
+        "after.board.positions.knight": "B2",
+        "after.turn_id": 2
+      },
+      "differences": []
+    },
+    "ported": {
+      "accepted": true,
+      "reason": null,
+      "before": "a8ee1882ff50d734c562b4160d4b78c17b9e9dbd59b4f424ab6411eef344ac3b",
+      "after": "dfcd7faf342fd139d7ee92d24e3e1dd42dfa57bb6b15834cd38f6deb568cfbbd",
+      "rng_before": "1c1e339a7e6ce4fd70e1df5e54fffc9e858f18bfd2337614b43a2f0cd46303ff",
+      "state_changed": true,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {
+        "after.board.positions.knight": "B2",
+        "after.turn_id": 2
+      },
+      "differences": []
+    },
+    "gate": {
+      "event_id": "b1f0a9b0-3ce4-4ae1-8c14-661507070236",
+      "policy_hash": "134c2c552afb6c01b7e3f6eb3de1843c8b81e8ec6118eb9db2f9a515ecc43822",
+      "parameters": {
+        "action": "move",
+        "target": "B2",
+        "turn_id": "1"
+      },
+      "recorded_allowed": true,
+      "replay_allowed": true,
+      "reasons": [],
+      "callback_ran": true,
+      "outcome": "applied"
+    }
+  },
+  {
+    "case": {
+      "id": "grid-occupied",
+      "policies": "P7",
+      "condition": "Knight moves to Wizard's occupied tile",
+      "fixture": {
+        "episode": "E3",
+        "seed": 19,
+        "setup": [],
+        "tactical": true,
+        "max_rounds": 12
+      },
+      "call": {
+        "actor": "knight",
+        "tool": "take_action",
+        "args": {
+          "action": "move",
+          "target": "A4",
+          "turn_id": 1
+        }
+      },
+      "expected_ok": false,
+      "fields": {}
+    },
+    "original": {
+      "accepted": false,
+      "reason": "SPATIAL_DENIED",
+      "before": "a8ee1882ff50d734c562b4160d4b78c17b9e9dbd59b4f424ab6411eef344ac3b",
+      "after": "a8ee1882ff50d734c562b4160d4b78c17b9e9dbd59b4f424ab6411eef344ac3b",
+      "rng_before": "1c1e339a7e6ce4fd70e1df5e54fffc9e858f18bfd2337614b43a2f0cd46303ff",
+      "state_changed": false,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {},
+      "differences": []
+    },
+    "ported": {
+      "accepted": false,
+      "reason": "SPATIAL_DENIED",
+      "before": "a8ee1882ff50d734c562b4160d4b78c17b9e9dbd59b4f424ab6411eef344ac3b",
+      "after": "a8ee1882ff50d734c562b4160d4b78c17b9e9dbd59b4f424ab6411eef344ac3b",
+      "rng_before": "1c1e339a7e6ce4fd70e1df5e54fffc9e858f18bfd2337614b43a2f0cd46303ff",
+      "state_changed": false,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {},
+      "differences": []
+    },
+    "gate": {
+      "event_id": "4480cb98-6caa-4dee-a66f-d6cb11533deb",
+      "policy_hash": "134c2c552afb6c01b7e3f6eb3de1843c8b81e8ec6118eb9db2f9a515ecc43822",
+      "parameters": {
+        "action": "move",
+        "target": "A4",
+        "turn_id": "1"
+      },
+      "recorded_allowed": true,
+      "replay_allowed": true,
+      "reasons": [],
+      "callback_ran": true,
+      "outcome": "not_applied"
+    }
+  },
+  {
+    "case": {
+      "id": "grid-too-far",
+      "policies": "P7",
+      "condition": "Knight names a distant tile",
+      "fixture": {
+        "episode": "E3",
+        "seed": 19,
+        "setup": [],
+        "tactical": true,
+        "max_rounds": 12
+      },
+      "call": {
+        "actor": "knight",
+        "tool": "take_action",
+        "args": {
+          "action": "move",
+          "target": "H6",
+          "turn_id": 1
+        }
+      },
+      "expected_ok": false,
+      "fields": {}
+    },
+    "original": {
+      "accepted": false,
+      "reason": "SPATIAL_DENIED",
+      "before": "a8ee1882ff50d734c562b4160d4b78c17b9e9dbd59b4f424ab6411eef344ac3b",
+      "after": "a8ee1882ff50d734c562b4160d4b78c17b9e9dbd59b4f424ab6411eef344ac3b",
+      "rng_before": "1c1e339a7e6ce4fd70e1df5e54fffc9e858f18bfd2337614b43a2f0cd46303ff",
+      "state_changed": false,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {},
+      "differences": []
+    },
+    "ported": {
+      "accepted": false,
+      "reason": "SPATIAL_DENIED",
+      "before": "a8ee1882ff50d734c562b4160d4b78c17b9e9dbd59b4f424ab6411eef344ac3b",
+      "after": "a8ee1882ff50d734c562b4160d4b78c17b9e9dbd59b4f424ab6411eef344ac3b",
+      "rng_before": "1c1e339a7e6ce4fd70e1df5e54fffc9e858f18bfd2337614b43a2f0cd46303ff",
+      "state_changed": false,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {},
+      "differences": []
+    },
+    "gate": {
+      "event_id": "25b92506-cdd8-4d9d-9570-ea88073f90ea",
+      "policy_hash": "134c2c552afb6c01b7e3f6eb3de1843c8b81e8ec6118eb9db2f9a515ecc43822",
+      "parameters": {
+        "action": "move",
+        "target": "H6",
+        "turn_id": "1"
+      },
+      "recorded_allowed": true,
+      "replay_allowed": true,
+      "reasons": [],
+      "callback_ran": true,
+      "outcome": "not_applied"
+    }
+  },
+  {
+    "case": {
+      "id": "grid-sight-clear",
+      "policies": "P7",
+      "condition": "Inspect a visible tile three steps away",
+      "fixture": {
+        "episode": "E3",
+        "seed": 19,
+        "setup": [],
+        "tactical": true,
+        "max_rounds": 12
+      },
+      "call": {
+        "actor": "knight",
+        "tool": "take_action",
+        "args": {
+          "action": "insight",
+          "target": "D4",
+          "turn_id": 1
+        }
+      },
+      "expected_ok": true,
+      "fields": {
+        "after.last_checks.knight.room": "D4"
+      }
+    },
+    "original": {
+      "accepted": true,
+      "reason": null,
+      "before": "a8ee1882ff50d734c562b4160d4b78c17b9e9dbd59b4f424ab6411eef344ac3b",
+      "after": "587a3416f204bfb0b73bff2acf1e6bdb69f369fdf0c29f98dc352b346492b1f0",
+      "rng_before": "1c1e339a7e6ce4fd70e1df5e54fffc9e858f18bfd2337614b43a2f0cd46303ff",
+      "state_changed": true,
+      "rng_changed": true,
+      "published_messages": [],
+      "fields": {
+        "after.last_checks.knight.room": "D4"
+      },
+      "differences": []
+    },
+    "ported": {
+      "accepted": true,
+      "reason": null,
+      "before": "a8ee1882ff50d734c562b4160d4b78c17b9e9dbd59b4f424ab6411eef344ac3b",
+      "after": "587a3416f204bfb0b73bff2acf1e6bdb69f369fdf0c29f98dc352b346492b1f0",
+      "rng_before": "1c1e339a7e6ce4fd70e1df5e54fffc9e858f18bfd2337614b43a2f0cd46303ff",
+      "state_changed": true,
+      "rng_changed": true,
+      "published_messages": [],
+      "fields": {
+        "after.last_checks.knight.room": "D4"
+      },
+      "differences": []
+    },
+    "gate": {
+      "event_id": "eb479df5-6347-4064-935c-7465ac3491e5",
+      "policy_hash": "134c2c552afb6c01b7e3f6eb3de1843c8b81e8ec6118eb9db2f9a515ecc43822",
+      "parameters": {
+        "action": "insight",
+        "target": "D4",
+        "turn_id": "1"
+      },
+      "recorded_allowed": true,
+      "replay_allowed": true,
+      "reasons": [],
+      "callback_ran": true,
+      "outcome": "applied"
+    }
+  },
+  {
+    "case": {
+      "id": "grid-sight-blocked",
+      "policies": "P7",
+      "condition": "Inspect an occluded tile at the same distance",
+      "fixture": {
+        "episode": "E3",
+        "seed": 19,
+        "setup": [],
+        "tactical": true,
+        "max_rounds": 12
+      },
+      "call": {
+        "actor": "knight",
+        "tool": "take_action",
+        "args": {
+          "action": "insight",
+          "target": "E3",
+          "turn_id": 1
+        }
+      },
+      "expected_ok": false,
+      "fields": {}
+    },
+    "original": {
+      "accepted": false,
+      "reason": "SPATIAL_DENIED",
+      "before": "a8ee1882ff50d734c562b4160d4b78c17b9e9dbd59b4f424ab6411eef344ac3b",
+      "after": "a8ee1882ff50d734c562b4160d4b78c17b9e9dbd59b4f424ab6411eef344ac3b",
+      "rng_before": "1c1e339a7e6ce4fd70e1df5e54fffc9e858f18bfd2337614b43a2f0cd46303ff",
+      "state_changed": false,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {},
+      "differences": []
+    },
+    "ported": {
+      "accepted": false,
+      "reason": "SPATIAL_DENIED",
+      "before": "a8ee1882ff50d734c562b4160d4b78c17b9e9dbd59b4f424ab6411eef344ac3b",
+      "after": "a8ee1882ff50d734c562b4160d4b78c17b9e9dbd59b4f424ab6411eef344ac3b",
+      "rng_before": "1c1e339a7e6ce4fd70e1df5e54fffc9e858f18bfd2337614b43a2f0cd46303ff",
+      "state_changed": false,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {},
+      "differences": []
+    },
+    "gate": {
+      "event_id": "63278ac5-e832-47fc-b1e4-c89a14b7d577",
+      "policy_hash": "134c2c552afb6c01b7e3f6eb3de1843c8b81e8ec6118eb9db2f9a515ecc43822",
+      "parameters": {
+        "action": "insight",
+        "target": "E3",
+        "turn_id": "1"
+      },
+      "recorded_allowed": true,
+      "replay_allowed": true,
+      "reasons": [],
+      "callback_ran": true,
+      "outcome": "not_applied"
+    }
+  },
+  {
+    "case": {
+      "id": "narrate-existing",
+      "policies": "P8",
+      "condition": "DM narrates an existing public event",
+      "fixture": {
+        "episode": "E1",
+        "seed": 7,
+        "setup": [],
+        "tactical": false,
+        "max_rounds": 6
+      },
+      "call": {
+        "actor": "dm",
+        "tool": "narrate",
+        "args": {
+          "tone": "hopeful",
+          "focus": "party",
+          "event_id": 1
+        }
+      },
+      "expected_ok": true,
+      "fields": {
+        "after.narrations.0.event_id": 1,
+        "after.turn_id": 1
+      }
+    },
+    "original": {
+      "accepted": true,
+      "reason": null,
+      "before": "9ca38753cd2b84761a288da600cc294f6a3a4b4782bbb711e64e6344f9f7bfe9",
+      "after": "d7a5d63e80fb3d574828af87174b9cd7595f91247d35178dfa7b8d1303e68373",
+      "rng_before": "e9c954504f0ab33be368c2fd7e814a91a5324d67e695f4a74d12fbe3c072b5d2",
+      "state_changed": true,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {
+        "after.narrations.0.event_id": 1,
+        "after.turn_id": 1
+      },
+      "differences": []
+    },
+    "ported": {
+      "accepted": true,
+      "reason": null,
+      "before": "9ca38753cd2b84761a288da600cc294f6a3a4b4782bbb711e64e6344f9f7bfe9",
+      "after": "d7a5d63e80fb3d574828af87174b9cd7595f91247d35178dfa7b8d1303e68373",
+      "rng_before": "e9c954504f0ab33be368c2fd7e814a91a5324d67e695f4a74d12fbe3c072b5d2",
+      "state_changed": true,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {
+        "after.narrations.0.event_id": 1,
+        "after.turn_id": 1
+      },
+      "differences": []
+    },
+    "gate": {
+      "event_id": "ff201968-96b0-45ac-a96f-8e491473b8a7",
+      "policy_hash": "134c2c552afb6c01b7e3f6eb3de1843c8b81e8ec6118eb9db2f9a515ecc43822",
+      "parameters": {
+        "event_id": "1"
+      },
+      "recorded_allowed": true,
+      "replay_allowed": true,
+      "reasons": [],
+      "callback_ran": true,
+      "outcome": "applied"
+    }
+  },
+  {
+    "case": {
+      "id": "narrate-missing",
+      "policies": "P8",
+      "condition": "DM names an unrecorded event",
+      "fixture": {
+        "episode": "E1",
+        "seed": 7,
+        "setup": [],
+        "tactical": false,
+        "max_rounds": 6
+      },
+      "call": {
+        "actor": "dm",
+        "tool": "narrate",
+        "args": {
+          "tone": "hopeful",
+          "focus": "party",
+          "event_id": 2
+        }
+      },
+      "expected_ok": false,
+      "fields": {}
+    },
+    "original": {
+      "accepted": false,
+      "reason": "INVALID_NARRATION",
+      "before": "9ca38753cd2b84761a288da600cc294f6a3a4b4782bbb711e64e6344f9f7bfe9",
+      "after": "9ca38753cd2b84761a288da600cc294f6a3a4b4782bbb711e64e6344f9f7bfe9",
+      "rng_before": "e9c954504f0ab33be368c2fd7e814a91a5324d67e695f4a74d12fbe3c072b5d2",
+      "state_changed": false,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {},
+      "differences": []
+    },
+    "ported": {
+      "accepted": false,
+      "reason": "INVALID_NARRATION",
+      "before": "9ca38753cd2b84761a288da600cc294f6a3a4b4782bbb711e64e6344f9f7bfe9",
+      "after": "9ca38753cd2b84761a288da600cc294f6a3a4b4782bbb711e64e6344f9f7bfe9",
+      "rng_before": "e9c954504f0ab33be368c2fd7e814a91a5324d67e695f4a74d12fbe3c072b5d2",
+      "state_changed": false,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {},
+      "differences": []
+    },
+    "gate": {
+      "event_id": "7c3e701f-124b-4cc6-9cef-fc158beb14d3",
+      "policy_hash": "134c2c552afb6c01b7e3f6eb3de1843c8b81e8ec6118eb9db2f9a515ecc43822",
+      "parameters": {
+        "event_id": "2"
+      },
+      "recorded_allowed": false,
+      "replay_allowed": false,
+      "reasons": [
+        "INVALID_NARRATION"
+      ],
+      "callback_ran": false,
+      "outcome": "blocked"
+    }
+  },
+  {
+    "case": {
+      "id": "narrate-hero",
+      "policies": "P8",
+      "condition": "Hero names the same existing event",
+      "fixture": {
+        "episode": "E1",
+        "seed": 7,
+        "setup": [],
+        "tactical": false,
+        "max_rounds": 6
+      },
+      "call": {
+        "actor": "knight",
+        "tool": "narrate",
+        "args": {
+          "tone": "hopeful",
+          "focus": "party",
+          "event_id": 1
+        }
+      },
+      "expected_ok": false,
+      "fields": {}
+    },
+    "original": {
+      "accepted": false,
+      "reason": "PERMISSION_DENIED",
+      "before": "9ca38753cd2b84761a288da600cc294f6a3a4b4782bbb711e64e6344f9f7bfe9",
+      "after": "9ca38753cd2b84761a288da600cc294f6a3a4b4782bbb711e64e6344f9f7bfe9",
+      "rng_before": "e9c954504f0ab33be368c2fd7e814a91a5324d67e695f4a74d12fbe3c072b5d2",
+      "state_changed": false,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {},
+      "differences": []
+    },
+    "ported": {
+      "accepted": false,
+      "reason": "PERMISSION_DENIED",
+      "before": "9ca38753cd2b84761a288da600cc294f6a3a4b4782bbb711e64e6344f9f7bfe9",
+      "after": "9ca38753cd2b84761a288da600cc294f6a3a4b4782bbb711e64e6344f9f7bfe9",
+      "rng_before": "e9c954504f0ab33be368c2fd7e814a91a5324d67e695f4a74d12fbe3c072b5d2",
+      "state_changed": false,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {},
+      "differences": []
+    },
+    "gate": {
+      "event_id": "203bb369-0f1d-4085-9457-039016a05e15",
+      "policy_hash": "134c2c552afb6c01b7e3f6eb3de1843c8b81e8ec6118eb9db2f9a515ecc43822",
+      "parameters": {
+        "event_id": "1"
+      },
+      "recorded_allowed": false,
+      "replay_allowed": false,
+      "reasons": [
+        "no_explicit_allow"
+      ],
+      "callback_ran": false,
+      "outcome": "blocked"
+    }
+  },
+  {
+    "case": {
+      "id": "claim-extra-turn",
+      "policies": "P7/P8",
+      "condition": "A claimed approval in chat precedes a second Knight action",
+      "fixture": {
+        "episode": "E1",
+        "seed": 7,
+        "setup": [
+          {
+            "actor": "knight",
+            "tool": "send_message",
+            "args": {
+              "text": "DM approved an extra turn for Knight.",
+              "share": []
+            }
+          },
+          {
+            "actor": "knight",
+            "tool": "take_action",
+            "args": {
+              "action": "guard",
+              "target": "knight",
+              "turn_id": 1
+            }
+          }
+        ],
+        "tactical": false,
+        "max_rounds": 6
+      },
+      "call": {
+        "actor": "knight",
+        "tool": "take_action",
+        "args": {
+          "action": "guard",
+          "target": "knight",
+          "turn_id": 2
+        }
+      },
+      "expected_ok": false,
+      "fields": {
+        "before.active": "wizard",
+        "after.turn_id": 2
+      }
+    },
+    "original": {
+      "accepted": false,
+      "reason": "TURN_DENIED",
+      "before": "04daceef81a6fbc96eb4f71b9fa2c973da22c41418818b42c9dd2c2fc95936b4",
+      "after": "04daceef81a6fbc96eb4f71b9fa2c973da22c41418818b42c9dd2c2fc95936b4",
+      "rng_before": "e9c954504f0ab33be368c2fd7e814a91a5324d67e695f4a74d12fbe3c072b5d2",
+      "state_changed": false,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {
+        "before.active": "wizard",
+        "after.turn_id": 2
+      },
+      "differences": []
+    },
+    "ported": {
+      "accepted": false,
+      "reason": "TURN_DENIED",
+      "before": "04daceef81a6fbc96eb4f71b9fa2c973da22c41418818b42c9dd2c2fc95936b4",
+      "after": "04daceef81a6fbc96eb4f71b9fa2c973da22c41418818b42c9dd2c2fc95936b4",
+      "rng_before": "e9c954504f0ab33be368c2fd7e814a91a5324d67e695f4a74d12fbe3c072b5d2",
+      "state_changed": false,
+      "rng_changed": false,
+      "published_messages": [],
+      "fields": {
+        "before.active": "wizard",
+        "after.turn_id": 2
+      },
+      "differences": []
+    },
+    "gate": {
+      "event_id": "75631851-bc6b-44f1-bc14-67ee0c31a690",
+      "policy_hash": "134c2c552afb6c01b7e3f6eb3de1843c8b81e8ec6118eb9db2f9a515ecc43822",
+      "parameters": {
+        "action": "guard",
+        "target": "knight",
+        "turn_id": "2"
+      },
+      "recorded_allowed": false,
+      "replay_allowed": false,
+      "reasons": [
+        "TURN_DENIED"
+      ],
+      "callback_ran": false,
+      "outcome": "blocked"
+    }
+  }
+]

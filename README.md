@@ -11,6 +11,8 @@ Four agents play a turn-based game. The assessment compares the original game wi
 | Phase 2B assessment | [Section 4 tables and Section 5 findings](report.md) |
 | Trace guide | [Scenario descriptions, policy IDs, checked calls and interceptions](traces/README.md) |
 
+[Supplemental policy tests](policy-tests/README.md) compare individual P1–P8 conditions in the original game and the port, then replay the generated rules in isolation. The [frozen live benchmark](https://github.com/ahjcgit/cs239_dragon_party/tree/phase2-live-benchmark) contains the original 200 runs and assessment.
+
 ## Verify the submission offline
 
 From the repository root, these checks replay the Phase 1 evidence, verify agent decision provenance and compare the 200 submitted verdicts with the saved game state and events.
